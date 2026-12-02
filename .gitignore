@@ -8,6 +8,7 @@ __pycache__/
 
 Assignments/MyAssignments/
 Modules/Mymodules/
+Files/Myfiles/
 
 Modules/**/*.pdf
 Modules/**/*.epub

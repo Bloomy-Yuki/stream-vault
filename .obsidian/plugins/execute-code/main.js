@@ -13993,6 +13993,8 @@ async function handleExecution(block) {
       return runCode(s.octavePath, s.octaveArgs, s.octaveFileExtension, block, { shell: true, transform: (code) => expandOctavePlot(code) });
     case "maxima":
       return runCode(s.maximaPath, s.maximaArgs, s.maximaFileExtension, block, { shell: true, transform: (code) => expandMaximaPlot(code) });
+    case "lean":
+      return runCode(s.leanPath, s.leanArgs, "lean", block);
     case "racket":
       return runCode(s.racketPath, s.racketArgs, s.racketFileExtension, block, { shell: true });
     case "applescript":
