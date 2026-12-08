@@ -1,9 +1,12 @@
 import {
 	App,
+	finishRenderMath,
+	loadMathJax,
 	MarkdownPostProcessorContext,
 	Notice,
 	Plugin,
 	PluginSettingTab,
+	renderMath,
 	Setting,
 } from "obsidian";
 import {
@@ -47,6 +50,33 @@ import {
 import { marchingSquares, niceLevels, Polyline, robustRange, sampleGrid, viridis } from "./implicit";
 import { Arrow, fieldArrows, isPhaseLine, parsePhaseSystem, PlaneField, traceOrbit } from "./fields";
 import {
+	continuousAt,
+	findBraceGroups,
+	findDiscontinuities,
+	findExtrema,
+	findInflections,
+	findRoots,
+	formatCoordinate,
+	makeAntiderivative,
+	MarkedPoint,
+	parsePiecewise,
+	piecewiseToConditional,
+} from "./analysis";
+import {
+	AxisOptions,
+	defaultAxisOptions,
+	fitEqualAspect,
+	hasMath,
+	logRange,
+	logTicks,
+	parseAxisOption,
+	piTicks,
+	splitMath,
+	texToPlain,
+	Tick,
+	visibleLength,
+} from "./axes";
+import {
 	formatSliderValue,
 	parseParameterLine,
 	parseSliderSpec,
@@ -64,6 +94,7 @@ import {
 	solveOde,
 	InitialState,
 } from "./ode";
+import { hermite, laguerre, legendre } from "./orthopoly";
 
 /**
  * Replacement for mathjs' zeta, passed in through the evaluation scope.
@@ -103,7 +134,7 @@ function betaAny(a: unknown, b: unknown): unknown {
 }
 
 /** Functions that override or extend mathjs wherever plot expressions are evaluated. */
-const SCOPE_OVERRIDES = { zeta: fastZeta, erf: erfAny, beta: betaAny };
+const SCOPE_OVERRIDES = { zeta: fastZeta, erf: erfAny, beta: betaAny, laguerre, legendre, hermite };
 
 /**
  * Per-block evaluation context: parameters (`a = 2`, sliders) and user functions
@@ -115,6 +146,8 @@ interface BlockContext {
 	defs: Map<string, UserFunction>;
 	/** Changes whenever a parameter value changes; part of image cache keys. */
 	key: string;
+	/** Counter for the helper functions behind piecewise definitions. */
+	pieces?: number;
 }
 
 /** Slider shown above a plot. */
@@ -145,6 +178,7 @@ interface QuickPlotSettings {
 	complexStyle: ComplexStyle;
 	complexQuality: number;
 	showExportButtons: boolean;
+	markDiscontinuities: boolean;
 }
 
 const DEFAULT_SETTINGS: QuickPlotSettings = {
@@ -180,6 +214,7 @@ const DEFAULT_SETTINGS: QuickPlotSettings = {
 	complexStyle: "bands",
 	complexQuality: 0.5,
 	showExportButtons: true,
+	markDiscontinuities: true,
 };
 
 const NAMED_COLORS_DARK: Record<string, string> = {
@@ -243,7 +278,8 @@ interface ParsedItem {
 		| "vfield"
 		| "phase"
 		| "riemann"
-		| "cgrid";
+		| "cgrid"
+		| "marks";
 	/** True if the line set a line style in brackets (inequalities default to dashed/solid by strictness). */
 	lineStyleExplicit?: boolean;
 	/** Implicit curves and regions: F(x, y) = lhs - rhs, region test by relation. */
@@ -264,6 +300,14 @@ interface ParsedItem {
 	secondColor?: string;
 	/** Dots drawn with the item (tangent point, Taylor centre). */
 	markers?: Array<{ x: number; y: number }>;
+	/** roots / extrema / inflections / intersect: finds the points in the visible x-range. */
+	markFinder?: (lo: number, hi: number) => MarkedPoint[];
+	/** Show coordinates next to found points (off with [nolabel]). */
+	showCoords?: boolean;
+	/** Coordinate labels, placed together with the other labels; set while drawing. */
+	pointLabels?: Array<{ x: number; y: number; text: string }>;
+	/** Plain functions: look for jumps, holes and poles. Returns likely spots in [lo, hi]. */
+	discontinuityHints?: (lo: number, hi: number) => number[];
 	/** Preferred label position in SVG coordinates, set while drawing. */
 	labelHint?: LabelCandidate;
 	/** Evaluation context of the block (for heatmap cache keys and hover). */
@@ -346,6 +390,12 @@ export default class QuickPlotPlugin extends Plugin {
 
 	async onload() {
 		await this.loadSettings();
+		// Labels may contain $...$; make sure MathJax is available before the first render.
+		try {
+			await loadMathJax();
+		} catch {
+			// Plain-text labels still work.
+		}
 
 		this.registerMarkdownCodeBlockProcessor(
 			this.settings.codeBlockLanguage.trim() || "plot",
@@ -470,14 +520,83 @@ export default class QuickPlotPlugin extends Plugin {
 				cls: "qp-slider-value",
 				text: formatSliderValue(value, s.step),
 			});
+			// Unsnapped position while playing, so small steps per frame add up.
+			let pos = value;
 			input.addEventListener("input", () => {
 				const v = Number(input.value);
+				pos = v;
 				values[s.name] = v;
 				readout.setText(formatSliderValue(v, s.step));
 				redraw();
 			});
+			if (s.play) this.addPlayButton(row, input, s, () => pos, (v) => {
+				pos = v;
+				const snapped = Number(
+					Math.min(s.max, Math.max(s.min, s.min + Math.round((v - s.min) / s.step) * s.step)).toFixed(10)
+				);
+				if (snapped === values[s.name]) return;
+				values[s.name] = snapped;
+				input.value = String(snapped);
+				readout.setText(formatSliderValue(snapped, s.step));
+				redraw();
+			});
 		}
 		this.renderPlot(lines, host, values);
+	}
+
+	/**
+	 * ▶/⏸ button that sweeps a slider through its range in `duration` seconds, looping
+	 * (or going back and forth with `bounce`). Stops when the block leaves the page.
+	 */
+	private addPlayButton(
+		row: HTMLElement,
+		input: HTMLInputElement,
+		s: SliderDef,
+		getPos: () => number,
+		setPos: (v: number) => void
+	) {
+		const button = row.createEl("button", { cls: "qp-play", text: "▶" });
+		button.setAttribute("aria-label", `Play ${s.name}`);
+		let playing = false;
+		let dir = 1;
+		let last = 0;
+		const span = s.max - s.min;
+		const speed = span / (s.duration ?? 5); // units per second
+		const stop = () => {
+			playing = false;
+			button.setText("▶");
+			button.setAttribute("aria-label", `Play ${s.name}`);
+		};
+		const frame = (now: number) => {
+			if (!playing) return;
+			if (!input.isConnected) return stop();
+			const dt = Math.min(0.1, (now - last) / 1000);
+			last = now;
+			let v = getPos() + dir * speed * dt;
+			if (v > s.max) {
+				if (s.bounce) {
+					v = 2 * s.max - v;
+					dir = -1;
+				} else v = s.min + (v - s.max);
+			} else if (v < s.min) {
+				if (s.bounce) {
+					v = 2 * s.min - v;
+					dir = 1;
+				} else v = s.max - (s.min - v);
+			}
+			setPos(Math.min(s.max, Math.max(s.min, v)));
+			window.requestAnimationFrame(frame);
+		};
+		button.addEventListener("click", () => {
+			if (playing) return stop();
+			playing = true;
+			button.setText("\u23f8");
+			button.setAttribute("aria-label", `Pause ${s.name}`);
+			// Starting at the end of a looping sweep: begin again from the start.
+			if (!s.bounce && getPos() >= s.max) setPos(s.min);
+			last = performance.now();
+			window.requestAnimationFrame(frame);
+		});
 	}
 
 	/** Slider definitions in a block, in order. Bounds may use earlier parameters. */
@@ -542,8 +661,15 @@ export default class QuickPlotPlugin extends Plugin {
 				Object.entries(ctx.scope).filter(([, v]) => typeof v === "number")
 			);
 
+			const axes: AxisOptions = defaultAxisOptions();
 			lines.forEach((line, idx) => {
 				if (paramLines.has(idx)) return;
+				try {
+					if (parseAxisOption(line, axes)) return;
+				} catch (err) {
+					errors.push(`Line ${idx + 1} ("${line}"): ${(err as Error).message}`);
+					return;
+				}
 				const heightMatch = line.match(/^height\s*:\s*(.+?)\s*(?:px)?$/i);
 				if (heightMatch) {
 					const h = Number(heightMatch[1]);
@@ -633,7 +759,30 @@ export default class QuickPlotPlugin extends Plugin {
 							);
 				layout = { ...layout, forceYTicks: true, imaginaryTicks: true };
 			} else {
-				bounds = manualBounds ?? this.computeAxisBounds(items);
+				// Log axes: only for kinds drawn curve by curve, not for grids and rasters.
+				if (axes.logX || axes.logY) {
+					const unsupported = drawnItems.find(
+						(it) =>
+							["implicit", "inequality", "contour", "heatmap", "vfield", "phase"].includes(it.kind) ||
+							(it.kind === "ode" && it.odeField)
+					);
+					const m = manualBounds as AxisBounds | null;
+					if (unsupported) {
+						errors.push(`log axes can't be combined with "${unsupported.rawLabel}"; drawing with linear axes`);
+						axes.logX = axes.logY = false;
+					} else if (m && ((axes.logX && m.xMin <= 0) || (axes.logY && m.yMin <= 0))) {
+						errors.push("a log axis needs a range with positive bounds, e.g. range: [0.1, 100, 0.01, 1000]");
+						axes.logX = axes.logY = false;
+					}
+					if (axes.equalAspect && (axes.logX || axes.logY)) {
+						errors.push("aspect: equal can't be combined with log axes");
+						axes.equalAspect = false;
+					}
+				}
+				bounds =
+					axes.logX || axes.logY
+						? this.computeLogBounds(items, manualBounds, axes)
+						: manualBounds ?? this.computeAxisBounds(items);
 				layout =
 					fixedHeight !== null
 						? {
@@ -641,9 +790,24 @@ export default class QuickPlotPlugin extends Plugin {
 								forceYTicks: true,
 							}
 						: DEFAULT_LAYOUT;
+				if (axes.equalAspect) {
+					const fit = fitEqualAspect(
+						bounds,
+						PLOT_WIDTH,
+						COMPLEX_MIN_PLOT_HEIGHT,
+						COMPLEX_MAX_PLOT_HEIGHT,
+						fixedHeight !== null ? fixedHeight - PLOT_TOP - LAYOUT_BOTTOM_MARGIN : null
+					);
+					bounds = fit.window;
+					layout = { ...layoutForPlotHeight(fit.plotHeight), forceYTicks: true };
+				}
 			}
 
-			const svg = this.buildSvgElement(drawnItems, bounds, isDark, layout, complexItem);
+			if (axes.title) {
+				const title = wrapper.createDiv({ cls: "qp-title" });
+				this.fillMathText(title, axes.title);
+			}
+			const svg = this.buildSvgElement(drawnItems, bounds, isDark, layout, complexItem, axes);
 			wrapper.appendChild(svg);
 
 			const toolbar = wrapper.createDiv({ cls: "qp-toolbar" });
@@ -674,10 +838,14 @@ export default class QuickPlotPlugin extends Plugin {
 					if (rect.width === 0 || rect.height === 0) return;
 					const svgX = ((e.clientX - rect.left) / rect.width) * SVG_WIDTH;
 					const svgY = ((e.clientY - rect.top) / rect.height) * layout.svgHeight;
-					const mathX =
-						bounds.xMin + ((svgX - PLOT_LEFT) / PLOT_WIDTH) * (bounds.xMax - bounds.xMin);
-					const mathY =
-						bounds.yMax - ((svgY - PLOT_TOP) / layout.plotHeight) * (bounds.yMax - bounds.yMin);
+					const fx = (svgX - PLOT_LEFT) / PLOT_WIDTH;
+					const fy = (svgY - PLOT_TOP) / layout.plotHeight;
+					const mathX = axes.logX
+						? bounds.xMin * Math.pow(bounds.xMax / bounds.xMin, fx)
+						: bounds.xMin + fx * (bounds.xMax - bounds.xMin);
+					const mathY = axes.logY
+						? bounds.yMax * Math.pow(bounds.yMin / bounds.yMax, fy)
+						: bounds.yMax - fy * (bounds.yMax - bounds.yMin);
 					if (complexItem?.fn) {
 						const w = this.safeEvalComplex(complexItem.fn, mathX, mathY);
 						const wText = w ? formatComplex(w.re, w.im) : "undefined";
@@ -703,9 +871,10 @@ export default class QuickPlotPlugin extends Plugin {
 								extra += `   F = (${this.formatValue(p)}, ${this.formatValue(q)})`;
 							}
 						}
+						const coord = (v: number, log: boolean) => (log ? this.formatValue(v) : v.toFixed(2));
 						const pos = layout.imaginaryTicks
 							? `w = ${formatComplex(mathX, mathY)}`
-							: `(${mathX.toFixed(2)}, ${mathY.toFixed(2)})`;
+							: `(${coord(mathX, axes.logX)}, ${coord(mathY, axes.logY)})`;
 						badge.setText(pos + extra);
 					}
 				});
@@ -725,7 +894,7 @@ export default class QuickPlotPlugin extends Plugin {
 					swatch.setCssProps({
 						"--qp-swatch-color": item.color,
 					});
-					entry.createSpan({ text: item.label || item.rawLabel });
+					this.fillMathText(entry.createSpan(), item.label || item.rawLabel);
 				}
 			}
 
@@ -733,16 +902,24 @@ export default class QuickPlotPlugin extends Plugin {
 				const errBox = wrapper.createDiv({ cls: "qp-error" });
 				errBox.setText(errors.join("\n"));
 			}
+			if (this.mathRendered) {
+				this.mathRendered = false;
+				void finishRenderMath();
+			}
 		} catch (fatal) {
 			const errBox = container.createDiv({ cls: "qp-error" });
-			errBox.setText(`QuickPlot render error: ${(fatal as Error).message}`);
-			console.error("[QuickPlot]", fatal);
+			errBox.setText(`Plot MD render error: ${(fatal as Error).message}`);
+			console.error("[Plot MD]", fatal);
 		}
 	}
 
 	private parseLine(line: string, index: number, isDark: boolean, ctx: BlockContext): ParsedItem {
 		const match = line.match(/^(.*?)(?:\s*\[([^\]]+)\])?\s*$/);
-		const rawBody = (match?.[1] ?? line).trim();
+		const sourceBody = (match?.[1] ?? line).trim();
+		// Piecewise parts {cond: expr, ...} become helper calls, so the rest of the parser
+		// never sees their <, <= and colons.
+		const piecewise = this.expandPiecewise(sourceBody, ctx);
+		const rawBody = piecewise.body;
 		let bracketContent = match?.[2] ?? "";
 
 		let explicitColor: string | undefined = undefined;
@@ -756,6 +933,7 @@ export default class QuickPlotPlugin extends Plugin {
 		let fieldRequested = false;
 		let unitArrows = false;
 		let riemannRule: RiemannRule = "mid";
+		let showCoords = true;
 
 		if (bracketContent) {
 			const quoteMatch = bracketContent.match(/(['"])(.*?)\1/);
@@ -788,6 +966,8 @@ export default class QuickPlotPlugin extends Plugin {
 					}
 				} else if (lower === "label") {
 					autoLabelRequested = true;
+				} else if (lower === "nolabel" || lower === "nolabels") {
+					showCoords = false;
 				} else if (lower === "field") {
 					fieldRequested = true;
 				} else if (lower === "unit") {
@@ -812,12 +992,12 @@ export default class QuickPlotPlugin extends Plugin {
 		}
 
 		if (label === undefined && autoLabelRequested) {
-			label = rawBody;
+			label = sourceBody;
 		}
 
 		const color = this.resolveColor(explicitColor, index, isDark);
 		const base: Omit<ParsedItem, "kind"> = {
-			rawLabel: rawBody,
+			rawLabel: sourceBody,
 			color,
 			lineStyle,
 			lineStyleExplicit,
@@ -881,6 +1061,64 @@ export default class QuickPlotPlugin extends Plugin {
 				fn: this.jsFunction((x) => f0 + m * (x - a)),
 				markers: [{ x: a, y: f0 }],
 			};
+		}
+		if (call && callName === "integral") {
+			const args = this.splitTopLevelArgs(call.args);
+			if (args.length < 2 || args.length > 3) throw new Error("Use integral(f(x), a) or integral(f(x), a, b)");
+			const fn = this.cx(this.asFunctionOfX(args[0], ctx), ctx);
+			fn.evaluate({ x: 0.37 });
+			const f = (x: number) => this.safeEval(fn, { x }) ?? NaN;
+			const a = this.num(args[1], ctx, "lower bound");
+			if (args.length === 2) {
+				// F(x) = ∫_a^x f, with a dot at (a, 0).
+				return {
+					...base,
+					kind: "function",
+					fn: this.jsFunction(makeAntiderivative(f, a)),
+					markers: [{ x: a, y: 0 }],
+				};
+			}
+			const b = this.num(args[2], ctx, "upper bound");
+			const value = makeAntiderivative(f, a, Math.abs(b - a) / 4000 || 1)(b);
+			return {
+				...base,
+				kind: "area",
+				fn,
+				areaRange: [Math.min(a, b), Math.max(a, b)],
+				label: label ?? `∫ ≈ ${Number.isFinite(value) ? this.formatValue(value) : "undefined"}`,
+			};
+		}
+		if (call && ["roots", "zeros", "extrema", "inflections", "intersect"].includes(callName ?? "")) {
+			const args = this.splitTopLevelArgs(call.args);
+			const wanted = callName === "intersect" ? 2 : 1;
+			if (args.length !== wanted) {
+				throw new Error(callName === "intersect" ? "Use intersect(f(x), g(x))" : `Use ${callName}(f(x))`);
+			}
+			const expr = this.asFunctionOfX(args[0], ctx);
+			const fn = this.cx(expr, ctx);
+			fn.evaluate({ x: 0.37 });
+			const f = (x: number) => this.safeEval(fn, { x }) ?? NaN;
+			let markFinder: (lo: number, hi: number) => MarkedPoint[];
+			if (callName === "roots" || callName === "zeros") {
+				markFinder = (lo, hi) =>
+					findRoots(f, lo, hi, { touching: true }).map((x) => ({ x, y: 0, kind: "root" }));
+			} else if (callName === "intersect") {
+				const gn = this.cx(this.asFunctionOfX(args[1], ctx), ctx);
+				gn.evaluate({ x: 0.37 });
+				const g = (x: number) => this.safeEval(gn, { x }) ?? NaN;
+				const diff = (x: number) => f(x) - g(x);
+				markFinder = (lo, hi) =>
+					findRoots(diff, lo, hi, { touching: true })
+						.filter((x) => continuousAt(f, x, hi - lo) && continuousAt(g, x, hi - lo))
+						.map((x) => ({ x, y: f(x), kind: "intersection" }));
+			} else {
+				const order: 1 | 2 = callName === "extrema" ? 1 : 2;
+				const dn = this.derivativeFunction(expr, order, ctx);
+				const d = (x: number) => this.safeEval(dn, { x }) ?? NaN;
+				markFinder = (lo, hi) =>
+					order === 1 ? findExtrema(f, d, lo, hi) : findInflections(f, d, lo, hi);
+			}
+			return { ...base, kind: "marks", fn, markFinder, showCoords };
 		}
 		if (call && callName === "taylor") {
 			const args = this.splitTopLevelArgs(call.args);
@@ -1052,7 +1290,278 @@ export default class QuickPlotPlugin extends Plugin {
 		}
 
 		compiled.evaluate({ x: 1 });
-		return { ...base, kind: "function", fn: compiled };
+		return {
+			...base,
+			kind: "function",
+			fn: compiled,
+			discontinuityHints: this.denominatorHints(normalized, ctx, piecewise.hints),
+		};
+	}
+
+	// ---------------------------------------------------------------------------------------
+	// Labels with inline math ($...$)
+	// ---------------------------------------------------------------------------------------
+
+	/** Set when MathJax output was produced, so its stylesheet gets flushed after the render. */
+	private mathRendered = false;
+
+	/** Fills an HTML element with text, rendering $...$ parts with Obsidian's MathJax. */
+	private fillMathText(el: HTMLElement, text: string) {
+		if (!hasMath(text)) {
+			el.setText(text);
+			return;
+		}
+		for (const part of splitMath(text)) {
+			if (!part.math) {
+				el.appendChild(document.createTextNode(part.text));
+				continue;
+			}
+			try {
+				el.appendChild(renderMath(part.text, false));
+				this.mathRendered = true;
+			} catch {
+				el.appendChild(document.createTextNode(texToPlain(`$${part.text}$`)));
+			}
+		}
+	}
+
+	/**
+	 * A text label in the SVG. Plain labels are SVG <text>; labels with $...$ become a
+	 * <foreignObject> holding MathJax output, with a plain-text fallback for export.
+	 */
+	private svgLabel(
+		text: string,
+		x: number,
+		y: number,
+		anchor: "start" | "middle" | "end",
+		style: { color: string; halo: string; size: number; weight?: string; haloWidth?: number }
+	): SVGElement {
+		const ns = "http://www.w3.org/2000/svg";
+		if (!hasMath(text)) {
+			const t = document.createElementNS(ns, "text");
+			t.setAttribute("x", x.toFixed(1));
+			t.setAttribute("y", y.toFixed(1));
+			t.setAttribute("text-anchor", anchor);
+			t.setAttribute("fill", style.color);
+			t.setAttribute("stroke", style.halo);
+			t.setAttribute("stroke-width", String(style.haloWidth ?? 4.5));
+			t.setAttribute("stroke-linejoin", "round");
+			t.setAttribute("paint-order", "stroke fill");
+			t.setAttribute("font-family", TIKZ_FONT_FAMILY);
+			t.setAttribute("font-size", String(style.size));
+			if (style.weight) t.setAttribute("font-weight", style.weight);
+			t.textContent = text;
+			return t;
+		}
+		const width = 480;
+		const height = style.size * 2.4;
+		const fo = document.createElementNS(ns, "foreignObject");
+		const left = anchor === "start" ? x : anchor === "end" ? x - width : x - width / 2;
+		fo.setAttribute("x", left.toFixed(1));
+		fo.setAttribute("y", (y - style.size * 1.55).toFixed(1));
+		fo.setAttribute("width", String(width));
+		fo.setAttribute("height", height.toFixed(1));
+		fo.setAttribute("data-qp-plain", texToPlain(text));
+		fo.setAttribute("data-qp-anchor", anchor);
+		fo.setAttribute("data-qp-x", x.toFixed(1));
+		fo.setAttribute("data-qp-y", y.toFixed(1));
+		fo.setAttribute("data-qp-color", style.color);
+		fo.setAttribute("data-qp-size", String(style.size));
+		fo.classList.add("qp-math-label");
+		const div = document.createElement("div");
+		div.classList.add("qp-math-label-inner");
+		div.setCssProps({
+			"--qp-label-color": style.color,
+			"--qp-label-halo": style.halo,
+			"--qp-label-size": `${style.size}px`,
+			"--qp-label-align": anchor === "start" ? "flex-start" : anchor === "end" ? "flex-end" : "center",
+		});
+		this.fillMathText(div, text);
+		fo.appendChild(div);
+		return fo;
+	}
+
+	/** Copy of the SVG for export: math labels become plain <text> (MathJax HTML can't be embedded). */
+	private exportableSvg(svg: SVGSVGElement): SVGSVGElement {
+		const clone = svg.cloneNode(true) as SVGSVGElement;
+		for (const fo of Array.from(clone.querySelectorAll("foreignObject.qp-math-label"))) {
+			const t = this.svgLabel(
+				fo.getAttribute("data-qp-plain") ?? "",
+				Number(fo.getAttribute("data-qp-x")),
+				Number(fo.getAttribute("data-qp-y")),
+				(fo.getAttribute("data-qp-anchor") ?? "start") as "start" | "middle" | "end",
+				{
+					color: fo.getAttribute("data-qp-color") ?? "currentColor",
+					halo: "none",
+					size: Number(fo.getAttribute("data-qp-size") ?? 18),
+					haloWidth: 0,
+				}
+			);
+			fo.replaceWith(t);
+		}
+		return clone;
+	}
+
+	// ---------------------------------------------------------------------------------------
+	// Log axes
+	// ---------------------------------------------------------------------------------------
+
+	/** Window for blocks with a log axis: decades around the visible values. */
+	private computeLogBounds(items: ParsedItem[], manual: AxisBounds | null, axes: AxisOptions): AxisBounds {
+		const linear = this.computeAxisBounds(items);
+		let [xMin, xMax] = manual ? [manual.xMin, manual.xMax] : [linear.xMin, linear.xMax];
+		if (axes.logX && !manual) {
+			const xs: number[] = [];
+			for (const it of items) {
+				if (it.point) xs.push(it.point.x);
+				if (it.areaRange) xs.push(...it.areaRange);
+				for (const m of it.markers ?? []) xs.push(m.x);
+			}
+			[xMin, xMax] = logRange(xs.concat([0.1, 100]), [0.1, 100]);
+		}
+		if (manual) return { xMin, xMax, yMin: manual.yMin, yMax: manual.yMax };
+		if (!axes.logY) return { xMin, xMax, yMin: linear.yMin, yMax: linear.yMax };
+		const ys: number[] = [];
+		const n = 400;
+		const xAt = (i: number) =>
+			axes.logX ? xMin * Math.pow(xMax / xMin, i / n) : xMin + ((xMax - xMin) * i) / n;
+		for (const it of items) {
+			if (it.point) ys.push(it.point.y);
+			for (const m of it.markers ?? []) ys.push(m.y);
+			if ((it.kind === "function" || it.kind === "area" || it.kind === "riemann") && it.fn) {
+				for (let i = 0; i <= n; i++) {
+					const y = this.safeEval(it.fn, { x: xAt(i) });
+					if (y !== null) ys.push(y);
+				}
+			} else if (it.kind === "parametric" && it.paramX && it.paramY && it.paramRange) {
+				const [t0, t1] = it.paramRange;
+				for (let i = 0; i <= n; i++) {
+					const y = this.safeEval(it.paramY, { t: t0 + ((t1 - t0) * i) / n });
+					if (y !== null) ys.push(y);
+				}
+			}
+		}
+		const [yMin, yMax] = logRange(ys, [0.1, 100]);
+		return { xMin, xMax, yMin, yMax };
+	}
+
+	// ---------------------------------------------------------------------------------------
+	// Piecewise definitions
+	// ---------------------------------------------------------------------------------------
+
+	/**
+	 * Replaces each `{cond: expr, ..., expr}` in a line by a call `__pwN(x)` of a helper function
+	 * in the block scope. Returns the new line and the x-values where conditions switch
+	 * (from comparisons of x with a constant), used to place jump dots exactly.
+	 */
+	private expandPiecewise(body: string, ctx: BlockContext): { body: string; hints: number[] } {
+		if (!body.includes("{")) return { body, hints: [] };
+		const hints: number[] = [];
+		let out = body;
+		for (const [start, end] of findBraceGroups(body).reverse()) {
+			const pieces = parsePiecewise(body.slice(start, end));
+			if (!pieces) continue;
+			const source = piecewiseToConditional(pieces);
+			const compiled = this.cx(source, ctx);
+			// Pass on only the variables the pieces use (x, y, t), so a y-free piece works in
+			// a function of x, a t-only piece in a parametric curve, and both in heatmaps.
+			const used = new Set(
+				(parse(this.prepare(source, ctx)) as unknown as { filter(cb: (n: { type: string; name?: string }) => boolean): { name?: string }[] })
+					.filter((n) => n.type === "SymbolNode")
+					.map((n) => n.name)
+			);
+			const vars = ["x", "y", "t"].filter((v) => used.has(v));
+			const name = `__pw${(ctx.pieces = (ctx.pieces ?? 0) + 1)}`;
+			ctx.scope[name] = (...args: unknown[]) =>
+				compiled.evaluate(Object.fromEntries(vars.map((v, i) => [v, args[i]])));
+			// Probe so bad syntax inside the braces is reported on this line.
+			compiled.evaluate(Object.fromEntries(vars.map((v) => [v, 0.37])));
+			for (const p of pieces) if (p.cond) hints.push(...this.conditionBoundaries(p.cond, ctx));
+			out = out.slice(0, start) + `${name}(${vars.join(", ")})` + out.slice(end);
+		}
+		return { body: out, hints };
+	}
+
+	/** Constants c in comparisons like x < c, c <= x < d, x == c. */
+	private conditionBoundaries(cond: string, ctx: BlockContext): number[] {
+		const out: number[] = [];
+		const relational = new Set(["smaller", "larger", "smallerEq", "largerEq", "equal", "unequal"]);
+		type N = { type: string; name?: string; fn?: string; args?: N[]; params?: N[]; filter(cb: (n: N) => boolean): N[] };
+		const isX = (n: N) => n.type === "SymbolNode" && n.name === "x";
+		const mentionsX = (n: N) => n.filter((m) => isX(m)).length > 0;
+		const tryPair = (a: N, b: N) => {
+			if (isX(a) && !mentionsX(b)) {
+				try {
+					const v = Number(this.bindScope(compile(b.toString()), ctx).evaluate());
+					if (Number.isFinite(v)) out.push(v);
+				} catch {
+					// not a constant
+				}
+			}
+		};
+		try {
+			const root = parse(this.prepare(cond.replace(/≤/g, "<=").replace(/≥/g, ">="), ctx)) as unknown as N;
+			root.filter(() => true).forEach((n) => {
+				const operands =
+					n.type === "RelationalNode" ? n.params : n.type === "OperatorNode" && relational.has(String(n.fn)) ? n.args : null;
+				if (!operands) return;
+				for (let i = 0; i + 1 < operands.length; i++) {
+					tryPair(operands[i], operands[i + 1]);
+					tryPair(operands[i + 1], operands[i]);
+				}
+			});
+		} catch {
+			// hints are optional
+		}
+		return out;
+	}
+
+	/**
+	 * Likely discontinuities of an expression in [lo, hi]: zeros of denominators (including
+	 * those of tan, cot, sec, csc and of user functions called as f(x)), plus fixed hints.
+	 */
+	private denominatorHints(expr: string, ctx: BlockContext, fixed: number[]): (lo: number, hi: number) => number[] {
+		type N = { type: string; op?: string; name?: string; fn?: { name?: string }; args?: N[]; filter(cb: (n: N) => boolean): N[]; toString(): string };
+		const denominators: string[] = [];
+		const visit = (node: N, depth: number) => {
+			if (depth > 4) return;
+			node.filter(() => true).forEach((n) => {
+				if (n.type === "OperatorNode" && n.op === "/" && n.args?.[1]) denominators.push(n.args[1].toString());
+				if (n.type === "OperatorNode" && n.op === "^" && n.args?.[1]) {
+					// x^(-1), x^-2
+					const ex = n.args[1].toString().replace(/[()\s]/g, "");
+					if (/^-\d/.test(ex) && n.args[0]) denominators.push(n.args[0].toString());
+				}
+				if (n.type === "FunctionNode" && n.args?.length === 1) {
+					const name = n.fn?.name ?? "";
+					const arg = n.args[0].toString();
+					if (name === "tan" || name === "sec") denominators.push(`cos(${arg})`);
+					if (name === "cot" || name === "csc") denominators.push(`sin(${arg})`);
+					const def = ctx.defs.get(name);
+					if (def && def.param === "x" && arg.trim() === "x") {
+						visit(def.body as unknown as N, depth + 1);
+					}
+				}
+			});
+		};
+		try {
+			visit(parse(expr) as unknown as N, 0);
+		} catch {
+			// no hints
+		}
+		const fns = denominators.slice(0, 12).flatMap((d) => {
+			try {
+				const fn = this.bindScope(compile(d), ctx);
+				return [(x: number) => this.safeEval(fn, { x }) ?? NaN];
+			} catch {
+				return [];
+			}
+		});
+		return (lo, hi) => {
+			const out = fixed.filter((h) => h > lo && h < hi);
+			for (const g of fns) out.push(...findRoots(g, lo, hi, { samples: 800, touching: true }).slice(0, 80));
+			return out;
+		};
 	}
 
 	// ---------------------------------------------------------------------------------------
@@ -1170,6 +1679,8 @@ export default class QuickPlotPlugin extends Plugin {
 				return derivativeAt(node, "x", x, order, ctx);
 			} catch (err) {
 				if (err instanceof UnsupportedError) return numeric(x);
+				// Kinks like abs at 0: the derivative does not exist at this one point.
+				if (err instanceof RangeError) return NaN;
 				throw err;
 			}
 		});
@@ -1926,17 +2437,17 @@ export default class QuickPlotPlugin extends Plugin {
 
 	private async copySvg(svg: SVGSVGElement) {
 		try {
-			await navigator.clipboard.writeText(new XMLSerializer().serializeToString(svg));
-			new Notice("QuickPlot: SVG copied to the clipboard");
+			await navigator.clipboard.writeText(new XMLSerializer().serializeToString(this.exportableSvg(svg)));
+			new Notice("Plot MD: SVG copied to the clipboard");
 		} catch (err) {
-			new Notice(`QuickPlot: could not copy SVG (${(err as Error).message})`);
+			new Notice(`Plot MD: could not copy SVG (${(err as Error).message})`);
 		}
 	}
 
 	/** Rasterises the plot at 2× and copies it as a PNG, on the note's background color. */
 	private async copyPng(svg: SVGSVGElement, svgHeight: number, isDark: boolean) {
 		try {
-			const source = new XMLSerializer().serializeToString(svg);
+			const source = new XMLSerializer().serializeToString(this.exportableSvg(svg));
 			const img = new Image();
 			await new Promise<void>((resolve, reject) => {
 				img.onload = () => resolve();
@@ -1958,9 +2469,9 @@ export default class QuickPlotPlugin extends Plugin {
 			const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
 			if (!blob) throw new Error("PNG encoding failed");
 			await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-			new Notice("QuickPlot: PNG copied to the clipboard");
+			new Notice("Plot MD: PNG copied to the clipboard");
 		} catch (err) {
-			new Notice(`QuickPlot: could not copy PNG (${(err as Error).message})`);
+			new Notice(`Plot MD: could not copy PNG (${(err as Error).message})`);
 		}
 	}
 
@@ -1979,6 +2490,8 @@ export default class QuickPlotPlugin extends Plugin {
 			toSvgY: (my: number) => number;
 			dashArray: string | null;
 			haloColor: string;
+			dotGroup: SVGGElement;
+			logY: boolean;
 		}
 	): boolean {
 		const { ns, bounds, plotHeight, toSvgX, toSvgY, haloColor } = g;
@@ -2095,6 +2608,32 @@ export default class QuickPlotPlugin extends Plugin {
 				});
 				return true;
 			}
+			case "marks": {
+				if (!item.markFinder) return true;
+				const inWindow = (p: MarkedPoint) =>
+					Number.isFinite(p.y) && p.y >= bounds.yMin && p.y <= bounds.yMax && (!g.logY || p.y > 0);
+				const pts = item.markFinder(bounds.xMin, bounds.xMax).filter(inWindow);
+				for (const p of pts) {
+					const dot = document.createElementNS(ns, "circle");
+					dot.setAttribute("cx", toSvgX(p.x).toFixed(1));
+					dot.setAttribute("cy", toSvgY(p.y).toFixed(1));
+					dot.setAttribute("r", String(width * 1.7));
+					dot.setAttribute("fill", item.color);
+					dot.setAttribute("stroke", haloColor);
+					dot.setAttribute("stroke-width", "1.5");
+					g.dotGroup.appendChild(dot);
+				}
+				// Coordinates next to each point, unless there are too many to read.
+				item.pointLabels =
+					item.showCoords !== false && pts.length <= 12
+						? pts.map((p) => ({
+								x: p.x,
+								y: p.y,
+								text: `(${formatCoordinate(p.x)}, ${formatCoordinate(p.y)})`,
+							}))
+						: [];
+				return true;
+			}
 			default:
 				return false;
 		}
@@ -2115,7 +2654,8 @@ export default class QuickPlotPlugin extends Plugin {
 		bounds: AxisBounds,
 		isDark: boolean,
 		layout: Layout,
-		complexItem: ParsedItem | null
+		complexItem: ParsedItem | null,
+		axes: AxisOptions = defaultAxisOptions()
 	): SVGSVGElement {
 		const { svgHeight, plotBottom, plotHeight } = layout;
 		// "complexMode" styles axes for an opaque image underneath: domain colorings and heatmaps.
@@ -2140,10 +2680,19 @@ export default class QuickPlotPlugin extends Plugin {
 				: "#d4d4d4";
 		const haloColor = isDark ? "#1e1e22" : "#ffffff";
 
-		const toSvgX = (mx: number) =>
-			PLOT_LEFT + ((mx - bounds.xMin) / (bounds.xMax - bounds.xMin)) * PLOT_WIDTH;
-		const toSvgY = (my: number) =>
-			PLOT_TOP + ((bounds.yMax - my) / (bounds.yMax - bounds.yMin)) * plotHeight;
+		// Log axes map log10 of the value linearly; values ≤ 0 land far outside (clipped).
+		const lx0 = Math.log10(bounds.xMin);
+		const lx1 = Math.log10(bounds.xMax);
+		const ly0 = Math.log10(bounds.yMin);
+		const ly1 = Math.log10(bounds.yMax);
+		const toSvgX = axes.logX
+			? (mx: number) =>
+					mx > 0 ? PLOT_LEFT + ((Math.log10(mx) - lx0) / (lx1 - lx0)) * PLOT_WIDTH : PLOT_LEFT - 10000
+			: (mx: number) => PLOT_LEFT + ((mx - bounds.xMin) / (bounds.xMax - bounds.xMin)) * PLOT_WIDTH;
+		const toSvgY = axes.logY
+			? (my: number) =>
+					my > 0 ? PLOT_TOP + ((ly1 - Math.log10(my)) / (ly1 - ly0)) * plotHeight : plotBottom + 10000
+			: (my: number) => PLOT_TOP + ((bounds.yMax - my) / (bounds.yMax - bounds.yMin)) * plotHeight;
 
 		const originX = Math.max(PLOT_LEFT, Math.min(PLOT_RIGHT, toSvgX(0)));
 		const originY = Math.max(PLOT_TOP + 12, Math.min(plotBottom - 12, toSvgY(0)));
@@ -2219,45 +2768,60 @@ export default class QuickPlotPlugin extends Plugin {
 		}
 
 		const xStep = this.getNiceStep(bounds.xMax - bounds.xMin, 6);
-		const xTicks: number[] = [];
-		const firstXTick = Math.ceil(bounds.xMin / xStep) * xStep;
-		for (let t = firstXTick; t <= bounds.xMax; t = Number((t + xStep).toFixed(6))) {
-			if (Math.abs(t) > 1e-6 && toSvgX(t) > PLOT_LEFT + 18 && toSvgX(t) < PLOT_RIGHT - 18) {
-				xTicks.push(t);
+		const linearTicks = (lo: number, hi: number, step: number): Tick[] => {
+			const out: Tick[] = [];
+			const first = Math.ceil(lo / step) * step;
+			for (let t = first; t <= hi; t = Number((t + step).toFixed(6))) {
+				if (Math.abs(t) > 1e-6) out.push({ value: t, label: this.formatTickLabel(t) });
 			}
-		}
+			return out;
+		};
+		const xTicks: Tick[] = (
+			axes.logX
+				? logTicks(bounds.xMin, bounds.xMax)
+				: axes.piX
+					? piTicks(bounds.xMin, bounds.xMax)
+					: linearTicks(bounds.xMin, bounds.xMax, xStep)
+		).filter((t) => toSvgX(t.value) > PLOT_LEFT + 18 && toSvgX(t.value) < PLOT_RIGHT - 18);
 
 		// 1. Gridlines
 		const gridGroup = document.createElementNS(ns, "g");
 		for (const tick of xTicks) {
-			const px = toSvgX(tick);
+			const px = toSvgX(tick.value);
 			const line = document.createElementNS(ns, "line");
 			line.setAttribute("x1", px.toFixed(1));
 			line.setAttribute("y1", "10");
 			line.setAttribute("x2", px.toFixed(1));
-			line.setAttribute("y2", String(complexMode ? plotBottom : svgHeight));
+			line.setAttribute("y2", String(complexMode || axes.logY ? plotBottom : svgHeight));
 			line.setAttribute("stroke", gridColor);
 			line.setAttribute("stroke-width", "1.1");
+			if (tick.minor) line.setAttribute("stroke-opacity", "0.45");
 			gridGroup.appendChild(line);
 		}
 
 		const yExpanded =
 			bounds.yMin < this.settings.defaultYMin || bounds.yMax > this.settings.defaultYMax;
-		const yTicks: number[] = [];
-		if (yExpanded || complexMode || layout.forceYTicks) {
+		const yTicks: Tick[] = [];
+		if (yExpanded || complexMode || layout.forceYTicks || axes.logY || axes.piY) {
 			// Complex plots use equal scales on both axes, so aim for the same tick density per
 			// pixel as the real axis, with at least a few ticks on short imaginary axes.
-			const yStep = imaginaryAxis
-				? this.getNiceStep(
-						bounds.yMax - bounds.yMin,
-						Math.max(3, Math.round((6 * plotHeight) / PLOT_WIDTH))
-					)
-				: this.getNiceStep(bounds.yMax - bounds.yMin, 5);
-			const firstYTick = Math.ceil(bounds.yMin / yStep) * yStep;
-			for (let t = firstYTick; t <= bounds.yMax; t = Number((t + yStep).toFixed(6))) {
-				if (Math.abs(t) > 1e-6 && toSvgY(t) > PLOT_TOP + 16 && toSvgY(t) < plotBottom - 10) {
+			const yStep = axes.equalAspect
+				? xStep
+				: imaginaryAxis
+					? this.getNiceStep(
+							bounds.yMax - bounds.yMin,
+							Math.max(3, Math.round((6 * plotHeight) / PLOT_WIDTH))
+						)
+					: this.getNiceStep(bounds.yMax - bounds.yMin, 5);
+			const candidates = axes.logY
+				? logTicks(bounds.yMin, bounds.yMax)
+				: axes.piY
+					? piTicks(bounds.yMin, bounds.yMax, 5)
+					: linearTicks(bounds.yMin, bounds.yMax, yStep);
+			for (const t of candidates) {
+				const py = toSvgY(t.value);
+				if (py > PLOT_TOP + 16 && py < plotBottom - 10) {
 					yTicks.push(t);
-					const py = toSvgY(t);
 					const hline = document.createElementNS(ns, "line");
 					hline.setAttribute("x1", String(PLOT_LEFT));
 					hline.setAttribute("y1", py.toFixed(1));
@@ -2266,11 +2830,12 @@ export default class QuickPlotPlugin extends Plugin {
 					hline.setAttribute("stroke", gridColor);
 					hline.setAttribute("stroke-width", "1");
 					hline.setAttribute("stroke-dasharray", "3, 3");
+					if (t.minor) hline.setAttribute("stroke-opacity", "0.45");
 					gridGroup.appendChild(hline);
 				}
 			}
 		}
-		svg.appendChild(gridGroup);
+		if (!axes.hideGrid) svg.appendChild(gridGroup);
 
 		// 2. Shaded Areas / Sets
 		const areaGroup = document.createElementNS(ns, "g");
@@ -2321,6 +2886,9 @@ export default class QuickPlotPlugin extends Plugin {
 
 		// 3. Axes, Ticks, Arrowheads, and TikZ-Style Numbers
 		const axesGroup = document.createElementNS(ns, "g");
+		// x- and y-axis parts go into their own groups, so `axes: x|y|off` can drop either.
+		const xAxisGroup = document.createElementNS(ns, "g");
+		const yAxisGroup = document.createElementNS(ns, "g");
 
 		const xAxis = document.createElementNS(ns, "line");
 		xAxis.setAttribute("x1", String(PLOT_LEFT));
@@ -2329,7 +2897,7 @@ export default class QuickPlotPlugin extends Plugin {
 		xAxis.setAttribute("y2", originY.toFixed(1));
 		xAxis.setAttribute("stroke", axisColor);
 		xAxis.setAttribute("stroke-width", "1.6");
-		axesGroup.appendChild(xAxis);
+		xAxisGroup.appendChild(xAxis);
 
 		const xArrow = document.createElementNS(ns, "polygon");
 		xArrow.setAttribute(
@@ -2337,7 +2905,7 @@ export default class QuickPlotPlugin extends Plugin {
 			`${PLOT_RIGHT + 8},${originY.toFixed(1)} ${PLOT_RIGHT - 5},${(originY - 5.5).toFixed(1)} ${PLOT_RIGHT - 5},${(originY + 5.5).toFixed(1)}`
 		);
 		xArrow.setAttribute("fill", axisColor);
-		axesGroup.appendChild(xArrow);
+		xAxisGroup.appendChild(xArrow);
 
 		const yAxis = document.createElementNS(ns, "line");
 		yAxis.setAttribute("x1", originX.toFixed(1));
@@ -2346,7 +2914,7 @@ export default class QuickPlotPlugin extends Plugin {
 		yAxis.setAttribute("y2", "20");
 		yAxis.setAttribute("stroke", axisColor);
 		yAxis.setAttribute("stroke-width", "1.6");
-		axesGroup.appendChild(yAxis);
+		yAxisGroup.appendChild(yAxis);
 
 		const yArrow = document.createElementNS(ns, "polygon");
 		yArrow.setAttribute(
@@ -2354,10 +2922,11 @@ export default class QuickPlotPlugin extends Plugin {
 			`${originX.toFixed(1)},11 ${(originX - 5.5).toFixed(1)},24 ${(originX + 5.5).toFixed(1)},24`
 		);
 		yArrow.setAttribute("fill", axisColor);
-		axesGroup.appendChild(yArrow);
+		yAxisGroup.appendChild(yArrow);
 
 		for (const tick of xTicks) {
-			const px = toSvgX(tick);
+			if (tick.minor) continue;
+			const px = toSvgX(tick.value);
 
 			const tickMark = document.createElementNS(ns, "line");
 			tickMark.setAttribute("x1", px.toFixed(1));
@@ -2366,7 +2935,7 @@ export default class QuickPlotPlugin extends Plugin {
 			tickMark.setAttribute("y2", (originY + 6).toFixed(1));
 			tickMark.setAttribute("stroke", axisColor);
 			tickMark.setAttribute("stroke-width", "1.6");
-			axesGroup.appendChild(tickMark);
+			xAxisGroup.appendChild(tickMark);
 
 			const label = document.createElementNS(ns, "text");
 			label.setAttribute("x", px.toFixed(1));
@@ -2375,13 +2944,14 @@ export default class QuickPlotPlugin extends Plugin {
 			label.setAttribute("fill", axisColor);
 			label.setAttribute("font-family", TIKZ_FONT_FAMILY);
 			label.setAttribute("font-size", "20");
-			label.textContent = this.formatTickLabel(tick);
+			label.textContent = tick.label;
 			haloTickLabel(label);
-			axesGroup.appendChild(label);
+			xAxisGroup.appendChild(label);
 		}
 
 		for (const tick of yTicks) {
-			const py = toSvgY(tick);
+			if (tick.minor) continue;
+			const py = toSvgY(tick.value);
 
 			const tickMark = document.createElementNS(ns, "line");
 			tickMark.setAttribute("x1", (originX - 5).toFixed(1));
@@ -2390,21 +2960,28 @@ export default class QuickPlotPlugin extends Plugin {
 			tickMark.setAttribute("y2", py.toFixed(1));
 			tickMark.setAttribute("stroke", axisColor);
 			tickMark.setAttribute("stroke-width", "1.5");
-			axesGroup.appendChild(tickMark);
+			yAxisGroup.appendChild(tickMark);
 
+			// With a log x-axis the y-axis sits at the left edge: put the numbers inside.
+			const inside = (axes.logX || axes.logY) && originX < PLOT_LEFT + 30;
 			const label = document.createElementNS(ns, "text");
-			label.setAttribute("x", (originX - 10).toFixed(1));
+			label.setAttribute("x", (inside ? originX + 10 : originX - 10).toFixed(1));
 			label.setAttribute("y", (py + 6).toFixed(1));
-			label.setAttribute("text-anchor", "end");
+			label.setAttribute("text-anchor", inside ? "start" : "end");
 			label.setAttribute("fill", axisColor);
 			label.setAttribute("font-family", TIKZ_FONT_FAMILY);
 			label.setAttribute("font-size", "17");
-			label.textContent = imaginaryAxis ? formatImaginaryTick(tick) : this.formatTickLabel(tick);
+			label.textContent = imaginaryAxis ? formatImaginaryTick(tick.value) : tick.label;
 			haloTickLabel(label);
-			axesGroup.appendChild(label);
+			yAxisGroup.appendChild(label);
 		}
 
-		if (bounds.xMin < 0 && bounds.xMax > 0 && bounds.yMin < 0 && bounds.yMax > 0) {
+		if (
+			!axes.hideXAxis &&
+			!axes.hideYAxis &&
+			!axes.logX &&
+			!axes.logY &&
+			bounds.xMin < 0 && bounds.xMax > 0 && bounds.yMin < 0 && bounds.yMax > 0) {
 			const zeroLabel = document.createElementNS(ns, "text");
 			zeroLabel.setAttribute("x", (originX - 10).toFixed(1));
 			zeroLabel.setAttribute("y", (originY + 26).toFixed(1));
@@ -2417,11 +2994,16 @@ export default class QuickPlotPlugin extends Plugin {
 			axesGroup.appendChild(zeroLabel);
 		}
 
+		if (!axes.hideXAxis) axesGroup.appendChild(xAxisGroup);
+		if (!axes.hideYAxis) axesGroup.appendChild(yAxisGroup);
 		svg.appendChild(axesGroup);
 
 		// 4. Plotted Curves, Points, and Asymptotes
 		const plotGroup = document.createElementNS(ns, "g");
 		plotGroup.setAttribute("clip-path", `url(#${clipId})`);
+		// Dots on top of all curves (jumps, holes, found points).
+		const dotGroup = document.createElementNS(ns, "g");
+		dotGroup.setAttribute("clip-path", `url(#${clipId})`);
 
 		for (const item of items) {
 			const dashArray = this.getDashArray(item.lineStyle, this.settings.strokeWidth);
@@ -2435,6 +3017,8 @@ export default class QuickPlotPlugin extends Plugin {
 					toSvgY,
 					dashArray,
 					haloColor,
+					dotGroup,
+					logY: axes.logY,
 				})
 			) {
 				// drawn by drawExtraItem
@@ -2478,7 +3062,26 @@ export default class QuickPlotPlugin extends Plugin {
 					plotGroup.appendChild(dot);
 				}
 			} else if (item.kind === "function" && item.fn) {
-				const d = this.sampleFunctionPath(item.fn, bounds, toSvgX, toSvgY);
+				// Jumps, holes and poles: break the curve there and mark them.
+				let breaks: number[] = [];
+				if (item.discontinuityHints && this.settings.markDiscontinuities && !axes.logX && !axes.logY) {
+					const fn = item.fn;
+					const f = (x: number) => this.safeEval(fn, { x }) ?? NaN;
+					const found = findDiscontinuities(
+						f,
+						bounds.xMin,
+						bounds.xMax,
+						bounds.yMax - bounds.yMin,
+						item.discontinuityHints(bounds.xMin, bounds.xMax)
+					);
+					breaks = found.map((d) => d.x);
+					this.drawDiscontinuities(found, item, plotGroup, dotGroup, { bounds, toSvgX, toSvgY, haloColor, svgHeight });
+				}
+				const d = this.sampleFunctionPath(item.fn, bounds, toSvgX, toSvgY, {
+					logX: axes.logX,
+					logY: axes.logY,
+					breaks,
+				});
 				if (d) {
 					const path = document.createElementNS(ns, "path");
 					path.setAttribute("d", d);
@@ -2555,6 +3158,7 @@ export default class QuickPlotPlugin extends Plugin {
 		}
 
 		svg.appendChild(plotGroup);
+		if (dotGroup.childNodes.length > 0) svg.appendChild(dotGroup);
 
 		// Color bar for the first heatmap: viridis gradient with its value range.
 		if (heatmaps.length > 0) {
@@ -2609,12 +3213,62 @@ export default class QuickPlotPlugin extends Plugin {
 		const labelGroup = document.createElementNS(ns, "g");
 		const placedBoxes: LabelBox[] = [];
 
+		// Axis labels at the ends of the axes.
+		if (axes.xLabel && !axes.hideXAxis) {
+			const x = PLOT_RIGHT - 4;
+			const y = originY - 12;
+			labelGroup.appendChild(
+				this.svgLabel(axes.xLabel, x, y, "end", { color: axisColor, halo: haloColor, size: 19 })
+			);
+			placedBoxes.push(this.makeLabelBox(x, y, visibleLength(axes.xLabel) * 10 + 10, 22, "end"));
+		}
+		if (axes.yLabel && !axes.hideYAxis) {
+			const x = originX + 14;
+			const y = PLOT_TOP + 14;
+			labelGroup.appendChild(
+				this.svgLabel(axes.yLabel, x, y, "start", { color: axisColor, halo: haloColor, size: 19 })
+			);
+			placedBoxes.push(this.makeLabelBox(x, y, visibleLength(axes.yLabel) * 10 + 10, 22, "start"));
+		}
+
+		// Coordinates of found points (roots, extrema, ...), right above each point.
+		const labelledPoints = new Set<string>();
+		for (const item of items) {
+			for (const p of item.pointLabels ?? []) {
+				const sx = toSvgX(p.x);
+				const sy = toSvgY(p.y);
+				// A root that is also an inflection point gets one label.
+				const key = `${p.text}@${sx.toFixed(0)},${sy.toFixed(0)}`;
+				if (labelledPoints.has(key)) continue;
+				labelledPoints.add(key);
+				const w = p.text.length * 8.4 + 6;
+				const nearRight = sx > PLOT_RIGHT - w - 10;
+				const anchor = nearRight ? "end" : "start";
+				const x = nearRight ? sx - 8 : sx + 8;
+				// Try a few spots; skip the label if all of them are taken.
+				for (const y of [sy - 10, sy + 24, sy - 30, sy + 44]) {
+					if (y < PLOT_TOP + 14 || y > svgHeight - 4) continue;
+					const box = this.makeLabelBox(x, y, w, 18, anchor);
+					if (placedBoxes.some((b) => this.boxesOverlap(b, box))) continue;
+					placedBoxes.push(box);
+					labelGroup.appendChild(
+						this.svgLabel(p.text, x, y, anchor, { color: item.color, halo: haloColor, size: 15, haloWidth: 4 })
+					);
+					break;
+				}
+			}
+		}
+
 		for (const item of items) {
 			if (!item.label) continue;
-			const candidate = this.computeLabelPlacement(item, bounds, toSvgX, toSvgY);
+			const candidate = this.computeLabelPlacement(item, bounds, toSvgX, toSvgY, {
+				x: axes.logX,
+				y: axes.logY,
+				plotHeight,
+			});
 			if (!candidate) continue;
 
-			const estWidth = Math.max(28, item.label.length * 10 + 10);
+			const estWidth = Math.max(28, visibleLength(item.label) * 10 + 10);
 			const estHeight = 22;
 
 			let x = candidate.x;
@@ -2640,20 +3294,9 @@ export default class QuickPlotPlugin extends Plugin {
 				}
 			}
 
-			const textEl = document.createElementNS(ns, "text");
-			textEl.setAttribute("x", x.toFixed(1));
-			textEl.setAttribute("y", y.toFixed(1));
-			textEl.setAttribute("text-anchor", anchor);
-			textEl.setAttribute("fill", item.color);
-			textEl.setAttribute("stroke", haloColor);
-			textEl.setAttribute("stroke-width", "4.5");
-			textEl.setAttribute("stroke-linejoin", "round");
-			textEl.setAttribute("paint-order", "stroke fill");
-			textEl.setAttribute("font-family", TIKZ_FONT_FAMILY);
-			textEl.setAttribute("font-size", "20");
-			textEl.setAttribute("font-weight", "500");
-			textEl.textContent = item.label;
-			labelGroup.appendChild(textEl);
+			labelGroup.appendChild(
+				this.svgLabel(item.label, x, y, anchor, { color: item.color, halo: haloColor, size: 20, weight: "500" })
+			);
 		}
 
 		svg.appendChild(labelGroup);
@@ -2664,7 +3307,8 @@ export default class QuickPlotPlugin extends Plugin {
 		item: ParsedItem,
 		bounds: AxisBounds,
 		toSvgX: (mx: number) => number,
-		toSvgY: (my: number) => number
+		toSvgY: (my: number) => number,
+		log?: { x: boolean; y: boolean; plotHeight: number }
 	): LabelCandidate | null {
 		const xSpan = bounds.xMax - bounds.xMin;
 		const ySpan = bounds.yMax - bounds.yMin;
@@ -2777,6 +3421,26 @@ export default class QuickPlotPlugin extends Plugin {
 						anchor: "start",
 					};
 				}
+			}
+
+			if (log && (log.x || log.y)) {
+				// Log axes: search from the right in screen coordinates, so "inside the window"
+				// means the same on every decade.
+				const top = PLOT_TOP + 0.1 * log.plotHeight;
+				const bottom = PLOT_TOP + 0.9 * log.plotHeight;
+				for (let i = 0; i <= 500; i++) {
+					const sx = PLOT_RIGHT - 0.06 * PLOT_WIDTH - (0.88 * PLOT_WIDTH * i) / 500;
+					const frac = (sx - PLOT_LEFT) / PLOT_WIDTH;
+					const x = log.x
+						? bounds.xMin * Math.pow(bounds.xMax / bounds.xMin, frac)
+						: bounds.xMin + frac * xSpan;
+					const y = this.safeEval(item.fn, { x });
+					if (y === null || (log.y && y <= 0)) continue;
+					const sy = toSvgY(y);
+					if (sy < top || sy > bottom) continue;
+					return { x: sx - 10, y: sy - 10, anchor: "end" };
+				}
+				return null;
 			}
 
 			const rightLimit = bounds.xMax - xSpan * 0.06;
@@ -2902,31 +3566,74 @@ export default class QuickPlotPlugin extends Plugin {
 		fn: EvalFunction,
 		bounds: AxisBounds,
 		toSvgX: (mx: number) => number,
-		toSvgY: (my: number) => number
+		toSvgY: (my: number) => number,
+		opts: { logX?: boolean; logY?: boolean; breaks?: number[] } = {}
 	): string {
 		const samples = 2400;
+		const logX = opts.logX === true;
+		const logY = opts.logY === true;
+		// Work in axis units: log10 of the value on a log axis, so pens and jumps behave the same.
+		const T = (v: number): number | null => (logY ? (v > 0 ? Math.log10(v) : null) : v);
+		const yLo = logY ? Math.log10(bounds.yMin) : bounds.yMin;
+		const yHi = logY ? Math.log10(bounds.yMax) : bounds.yMax;
+		const svgY = (t: number) => toSvgY(logY ? Math.pow(10, t) : t);
 		const xSpan = bounds.xMax - bounds.xMin;
-		const ySpan = bounds.yMax - bounds.yMin;
+		const ySpan = yHi - yLo;
 		const dx = xSpan / samples;
+		const lx0 = Math.log10(bounds.xMin);
+		const dlx = (Math.log10(bounds.xMax) - lx0) / samples;
+		const xAt = (i: number) => (logX ? Math.pow(10, lx0 + i * dlx) : bounds.xMin + i * dx);
 		const padY = ySpan * 0.1;
+		const clampT = (t: number) => Math.max(yLo - ySpan * 0.3, Math.min(yHi + ySpan * 0.3, t));
+		const evalT = (x: number) => {
+			const v = this.safeEval(fn, { x });
+			return v === null ? null : T(v);
+		};
+		const breaks = [...(opts.breaks ?? [])].sort((a, b) => a - b);
+		let bi = 0;
 
 		const segments: string[] = [];
 		let penDown = false;
 		let prevY: number | null = null;
 		let prevInBounds = false;
+		// Set right after a discontinuity: the previous point is just right of it, not a sample.
+		let prevXOverride: number | null = null;
 
 		for (let i = 0; i <= samples; i++) {
-			const x = bounds.xMin + i * dx;
-			const y = this.safeEval(fn, { x });
+			const x = xAt(i);
+
+			// Crossing a discontinuity: end the curve just left of it and restart just right of it,
+			// instead of joining the two sides with a steep line.
+			while (bi < breaks.length && breaks[bi] <= x) {
+				const b = breaks[bi++];
+				if (i === 0) continue;
+				const eps = 1e-9 * xSpan;
+				const yl = evalT(b - eps);
+				if (penDown && yl !== null) {
+					segments.push(`L ${toSvgX(b - eps).toFixed(2)} ${svgY(clampT(yl)).toFixed(2)}`);
+				}
+				penDown = false;
+				const yr = evalT(b + eps);
+				prevY = yr;
+				prevInBounds = yr !== null && yr >= yLo - padY && yr <= yHi + padY;
+				prevXOverride = b + eps;
+				if (yr !== null && prevInBounds) {
+					segments.push(`M ${toSvgX(b + eps).toFixed(2)} ${svgY(yr).toFixed(2)}`);
+					penDown = true;
+				}
+			}
+
+			const y = evalT(x);
 
 			if (y === null) {
 				penDown = false;
 				prevY = null;
+				prevXOverride = null;
 				continue;
 			}
 
-			const inBounds = y >= bounds.yMin - padY && y <= bounds.yMax + padY;
-			const isJump = prevY !== null && Math.abs(y - prevY) > ySpan * 1.15;
+			const inBounds = y >= yLo - padY && y <= yHi + padY;
+			const isJump = prevXOverride === null && prevY !== null && Math.abs(y - prevY) > ySpan * 1.15;
 
 			if (isJump) {
 				penDown = false;
@@ -2934,16 +3641,13 @@ export default class QuickPlotPlugin extends Plugin {
 
 			if (inBounds) {
 				const sx = toSvgX(x).toFixed(2);
-				const sy = toSvgY(y).toFixed(2);
+				const sy = svgY(y).toFixed(2);
 
 				if (!penDown) {
 					if (prevY !== null && !isJump && !prevInBounds) {
-						const clampedPrevY = Math.max(
-							bounds.yMin - ySpan * 0.3,
-							Math.min(bounds.yMax + ySpan * 0.3, prevY)
-						);
-						const prevSx = toSvgX(x - dx).toFixed(2);
-						const prevSy = toSvgY(clampedPrevY).toFixed(2);
+						const prevX = prevXOverride ?? (logX ? xAt(i - 1) : x - dx);
+						const prevSx = toSvgX(prevX).toFixed(2);
+						const prevSy = svgY(clampT(prevY)).toFixed(2);
 						segments.push(`M ${prevSx} ${prevSy} L ${sx} ${sy}`);
 					} else {
 						segments.push(`M ${sx} ${sy}`);
@@ -2954,12 +3658,8 @@ export default class QuickPlotPlugin extends Plugin {
 				}
 			} else {
 				if (penDown && !isJump) {
-					const clampedY = Math.max(
-						bounds.yMin - ySpan * 0.3,
-						Math.min(bounds.yMax + ySpan * 0.3, y)
-					);
 					const sx = toSvgX(x).toFixed(2);
-					const sy = toSvgY(clampedY).toFixed(2);
+					const sy = svgY(clampT(y)).toFixed(2);
 					segments.push(`L ${sx} ${sy}`);
 				}
 				penDown = false;
@@ -2967,9 +3667,67 @@ export default class QuickPlotPlugin extends Plugin {
 
 			prevY = y;
 			prevInBounds = inBounds;
+			prevXOverride = null;
 		}
 
 		return segments.join(" ");
+	}
+
+	/** Dashed lines at poles; open and filled dots at jumps, holes and removable points. */
+	private drawDiscontinuities(
+		found: ReturnType<typeof findDiscontinuities>,
+		item: ParsedItem,
+		lineGroup: SVGGElement,
+		dotGroup: SVGGElement,
+		g: {
+			bounds: AxisBounds;
+			toSvgX: (mx: number) => number;
+			toSvgY: (my: number) => number;
+			haloColor: string;
+			svgHeight: number;
+		}
+	) {
+		const ns = "http://www.w3.org/2000/svg";
+		const w = this.settings.strokeWidth;
+		const visible = (y: number | undefined): y is number =>
+			y !== undefined && y >= g.bounds.yMin && y <= g.bounds.yMax;
+		const dot = (x: number, y: number, open: boolean) => {
+			const c = document.createElementNS(ns, "circle");
+			c.setAttribute("cx", g.toSvgX(x).toFixed(1));
+			c.setAttribute("cy", g.toSvgY(y).toFixed(1));
+			c.setAttribute("r", String(w * 1.6));
+			c.setAttribute("fill", open ? g.haloColor : item.color);
+			c.setAttribute("stroke", item.color);
+			c.setAttribute("stroke-width", open ? String(Math.max(1.5, w * 0.7)) : "0");
+			c.classList.add(open ? "qp-open-dot" : "qp-filled-dot");
+			dotGroup.appendChild(c);
+		};
+		const same = (a: number | undefined, b: number | undefined) =>
+			a !== undefined && b !== undefined && Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a));
+		for (const d of found) {
+			if (d.kind === "asymptote") {
+				const px = g.toSvgX(d.x).toFixed(1);
+				const line = document.createElementNS(ns, "line");
+				line.setAttribute("x1", px);
+				line.setAttribute("y1", "10");
+				line.setAttribute("x2", px);
+				line.setAttribute("y2", String(g.svgHeight));
+				line.setAttribute("stroke", item.color);
+				line.setAttribute("stroke-width", "1.2");
+				line.setAttribute("stroke-opacity", "0.55");
+				line.setAttribute("stroke-dasharray", "6, 5");
+				line.classList.add("qp-asymptote");
+				lineGroup.appendChild(line);
+				continue;
+			}
+			// Open dots where a limit is not attained, a filled dot at the actual value.
+			const filled = d.value;
+			const limits = same(d.left, d.right) ? [d.left] : [d.left, d.right];
+			for (const lim of limits) {
+				if (visible(lim) && !same(lim, filled)) dot(d.x, lim, true);
+			}
+			if (visible(filled)) dot(d.x, filled, false);
+		}
 	}
 
 	private getDashArray(style: LineStyle, width: number): string | null {
@@ -3171,6 +3929,18 @@ class QuickPlotSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.showHoverCoords)
 					.onChange(async (value) => {
 						this.plugin.settings.showHoverCoords = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Mark discontinuities")
+			.setDesc("Draws vertical asymptotes as dashed lines, and holes and jumps as open and filled dots.")
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.markDiscontinuities)
+					.onChange(async (value) => {
+						this.plugin.settings.markDiscontinuities = value;
 						await this.plugin.saveSettings();
 					})
 			);

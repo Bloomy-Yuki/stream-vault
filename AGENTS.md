@@ -16,7 +16,7 @@ This is an Obsidian vault (`.obsidian/`, see `Main.md`) for course notes plus a 
 - Install by copying the built `main.js`, `styles.css` and `manifest.json` into `.obsidian/plugins/<plugin-id>/`. Never touch that folder's `data.json` (user settings).
 - Obsidian keeps the old build in memory. After installing, tell the user to toggle the plugin in Settings → Community plugins or run "Reload app without saving".
 - Updating a plugin from the community store overwrites the installed modified build. Reinstall from `plugins/<name>/` afterwards.
-- Document user-facing features of a modified plugin in the vault `README.md` (Plotting section for QuickPlot), with a test-view block for each feature.
+- Document user-facing features of a modified plugin in the plugin's own docs. For QuickPlot (published as the fork Plot MD, https://github.com/Bloomy-Yuki/plot-md, local clone `../plot-md`): `README.md` (overview with screenshots), `doc.md` (full reference) and `examples.md` (a test-view block for each feature). After changing `plugins/quickplot/`, rsync it (without `node_modules/`) into the clone and push there too.
 - Keep `node_modules/` out of the repo. Don't push to or open PRs against the upstream plugin repos without asking.
 
 ## Commands

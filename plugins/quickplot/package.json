@@ -1,7 +1,7 @@
 {
-	"name": "obsidian-quickplot",
-	"version": "1.0.2",
-	"description": "A blazing fast, publication-grade SVG plotter for functions, points, and sets.",
+	"name": "plot-md",
+	"version": "1.1.0",
+	"description": "Fast math plots from plain formulas: functions, complex domain coloring, ODEs, implicit curves, calculus, heatmaps, sliders and export.",
 	"main": "main.js",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",

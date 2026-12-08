@@ -49,10 +49,18 @@ export interface SliderSpec {
 	min: number;
 	max: number;
 	step: number;
+	/** Show a ▶ button that sweeps the value through the range. */
+	play?: boolean;
+	/** Seconds for one sweep from min to max (default 5). */
+	duration?: number;
+	/** Sweep back and forth instead of jumping back to min. */
+	bounce?: boolean;
 }
 
 /**
- * Reads `slider`, `slider: a..b` and `step: s` from a parameter's options.
+ * Reads `slider`, `slider: a..b`, `step: s` and the animation options `play`,
+ * `duration: s` (or `play: s`) and `bounce` from a parameter's options.
+ * Any animation option implies `slider`.
  * `evalNumber` turns bound expressions like `2*pi` into numbers.
  * Returns null when the options do not ask for a slider.
  */
@@ -66,7 +74,26 @@ export function parseSliderSpec(
 	let min = Math.min(0, value - 5);
 	let max = Math.max(1, value + 5);
 	let step: number | null = null;
+	let play = false;
+	let bounce = false;
+	let duration: number | null = null;
 	for (const tok of tokens) {
+		const durM = tok.match(/^(?:duration|play)\s*:\s*(.+?)\s*s?$/i);
+		if (/^(play|animate)$/i.test(tok)) {
+			wanted = play = true;
+			continue;
+		}
+		if (/^bounce$/i.test(tok)) {
+			wanted = play = bounce = true;
+			continue;
+		}
+		if (durM) {
+			const d = evalNumber(durM[1]);
+			if (!(Number.isFinite(d) && d > 0)) throw new Error(`duration must be a positive number of seconds`);
+			wanted = play = true;
+			duration = d;
+			continue;
+		}
 		const range = tok.match(/^slider\s*:\s*(.+?)\s*\.\.\s*(.+)$/i);
 		const stepM = tok.match(/^step\s*:\s*(.+)$/i);
 		if (range) {
@@ -87,7 +114,13 @@ export function parseSliderSpec(
 		}
 	}
 	if (!wanted) return null;
-	return { min, max, step: step ?? niceSliderStep(max - min) };
+	const spec: SliderSpec = { min, max, step: step ?? niceSliderStep(max - min) };
+	if (play) {
+		spec.play = true;
+		spec.duration = duration ?? 5;
+		if (bounce) spec.bounce = true;
+	}
+	return spec;
 }
 
 /** About 200 positions across the range, rounded to 1, 2 or 5 × 10^k. */

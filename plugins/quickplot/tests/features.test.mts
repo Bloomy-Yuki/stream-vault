@@ -220,6 +220,12 @@ test("parseSliderSpec", () => {
 	const s = parseSliderSpec("slider", 1, ev);
 	assert.ok(s && s.min === -4 && s.max === 6);
 	assert.throws(() => parseSliderSpec("slider: 3..1", 1, ev));
+	assert.deepEqual(parseSliderSpec("slider: 0..2, play", 1, ev), { min: 0, max: 2, step: 0.01, play: true, duration: 5 });
+	assert.deepEqual(parseSliderSpec("slider: 0..2, duration: 3s, bounce", 1, ev), {
+		min: 0, max: 2, step: 0.01, play: true, duration: 3, bounce: true,
+	});
+	assert.equal(parseSliderSpec("play: 2", 1, ev)?.duration, 2); // play implies slider
+	assert.throws(() => parseSliderSpec("slider, duration: 0", 1, ev));
 	assert.equal(niceSliderStep(10), 0.05);
 	assert.equal(formatSliderValue(1.23456, 0.01), "1.23");
 	assert.equal(formatSliderValue(3, 1), "3");

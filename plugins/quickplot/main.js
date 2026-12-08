@@ -14132,8 +14132,8 @@ var createInvmod = /* @__PURE__ */ factory(name71, dependencies72, (_ref) => {
   function invmodUnchecked(a, b) {
     if (isZero2(b)) return NaN;
     a = mod3(a, b);
-    var _xgcd$valueOf = xgcd2(a, b).valueOf(), _xgcd$valueOf2 = _slicedToArray(_xgcd$valueOf, 2), gcd3 = _xgcd$valueOf2[0], inv2 = _xgcd$valueOf2[1];
-    if (!equalScalar2(gcd3, 1)) return NaN;
+    var _xgcd$valueOf = xgcd2(a, b).valueOf(), _xgcd$valueOf2 = _slicedToArray(_xgcd$valueOf, 2), gcd4 = _xgcd$valueOf2[0], inv2 = _xgcd$valueOf2[1];
+    if (!equalScalar2(gcd4, 1)) return NaN;
     return mod3(inv2, b);
   }
 });
@@ -30933,12 +30933,12 @@ var createCsAmd = /* @__PURE__ */ factory(name234, dependencies235, (_ref) => {
     var next = 2 * (n + 1);
     var head = 3 * (n + 1);
     var elen = 4 * (n + 1);
-    var degree = 5 * (n + 1);
+    var degree2 = 5 * (n + 1);
     var w = 6 * (n + 1);
     var hhead = 7 * (n + 1);
     var last = P5;
-    var mark = _initializeQuotientGraph(n, cptr, W, len, head, last, next, hhead, nv, w, elen, degree);
-    var nel = _initializeDegreeLists(n, cptr, W, degree, elen, w, dense, nv, head, last, next);
+    var mark = _initializeQuotientGraph(n, cptr, W, len, head, last, next, hhead, nv, w, elen, degree2);
+    var nel = _initializeDegreeLists(n, cptr, W, degree2, elen, w, dense, nv, head, last, next);
     var mindeg = 0;
     var i2, j, k, k1, k2, e3, pj, ln2, nvi, pk, eln, p1, p2, pn, h, d;
     while (nel < n) {
@@ -30979,7 +30979,7 @@ var createCsAmd = /* @__PURE__ */ factory(name234, dependencies235, (_ref) => {
           if (last[i2] !== -1) {
             W[next + last[i2]] = W[next + i2];
           } else {
-            W[head + W[degree + i2]] = W[next + i2];
+            W[head + W[degree2 + i2]] = W[next + i2];
           }
         }
         if (e3 !== k) {
@@ -30990,7 +30990,7 @@ var createCsAmd = /* @__PURE__ */ factory(name234, dependencies235, (_ref) => {
       if (elenk !== 0) {
         cnz = pk2;
       }
-      W[degree + k] = dk;
+      W[degree2 + k] = dk;
       cptr[k] = pk1;
       W[len + k] = pk2 - pk1;
       W[elen + k] = -2;
@@ -31007,7 +31007,7 @@ var createCsAmd = /* @__PURE__ */ factory(name234, dependencies235, (_ref) => {
           if (W[w + e3] >= mark) {
             W[w + e3] -= nvi;
           } else if (W[w + e3] !== 0) {
-            W[w + e3] = W[degree + e3] + wnvi;
+            W[w + e3] = W[degree2 + e3] + wnvi;
           }
         }
       }
@@ -31052,7 +31052,7 @@ var createCsAmd = /* @__PURE__ */ factory(name234, dependencies235, (_ref) => {
           W[nv + i2] = 0;
           W[elen + i2] = -1;
         } else {
-          W[degree + i2] = Math.min(W[degree + i2], d);
+          W[degree2 + i2] = Math.min(W[degree2 + i2], d);
           cindex[pn] = cindex[p3];
           cindex[p3] = cindex[p1];
           cindex[p1] = k;
@@ -31063,7 +31063,7 @@ var createCsAmd = /* @__PURE__ */ factory(name234, dependencies235, (_ref) => {
           last[i2] = h;
         }
       }
-      W[degree + k] = dk;
+      W[degree2 + k] = dk;
       lemax = Math.max(lemax, dk);
       mark = _wclear(mark + lemax, lemax, W, w, n);
       for (pk = pk1; pk < pk2; pk++) {
@@ -31108,7 +31108,7 @@ var createCsAmd = /* @__PURE__ */ factory(name234, dependencies235, (_ref) => {
           continue;
         }
         W[nv + i2] = nvi;
-        d = W[degree + i2] + dk - nvi;
+        d = W[degree2 + i2] + dk - nvi;
         d = Math.min(d, n - nel - nvi);
         if (W[head + d] !== -1) {
           last[W[head + d]] = i2;
@@ -31117,7 +31117,7 @@ var createCsAmd = /* @__PURE__ */ factory(name234, dependencies235, (_ref) => {
         last[i2] = -1;
         W[head + d] = i2;
         mindeg = Math.min(mindeg, d);
-        W[degree + i2] = d;
+        W[degree2 + i2] = d;
         cindex[p++] = i2;
       }
       W[nv + k] = nvk;
@@ -31184,7 +31184,7 @@ var createCsAmd = /* @__PURE__ */ factory(name234, dependencies235, (_ref) => {
     }
     return multiply2(at, a);
   }
-  function _initializeQuotientGraph(n, cptr, W, len, head, last, next, hhead, nv, w, elen, degree) {
+  function _initializeQuotientGraph(n, cptr, W, len, head, last, next, hhead, nv, w, elen, degree2) {
     for (var k = 0; k < n; k++) {
       W[len + k] = cptr[k + 1] - cptr[k];
     }
@@ -31197,7 +31197,7 @@ var createCsAmd = /* @__PURE__ */ factory(name234, dependencies235, (_ref) => {
       W[nv + i2] = 1;
       W[w + i2] = 1;
       W[elen + i2] = 0;
-      W[degree + i2] = W[len + i2];
+      W[degree2 + i2] = W[len + i2];
     }
     var mark = _wclear(0, 0, W, w, n);
     W[elen + n] = -2;
@@ -31205,10 +31205,10 @@ var createCsAmd = /* @__PURE__ */ factory(name234, dependencies235, (_ref) => {
     W[w + n] = 0;
     return mark;
   }
-  function _initializeDegreeLists(n, cptr, W, degree, elen, w, dense, nv, head, last, next) {
+  function _initializeDegreeLists(n, cptr, W, degree2, elen, w, dense, nv, head, last, next) {
     var nel = 0;
     for (var i2 = 0; i2 < n; i2++) {
-      var d = W[degree + i2];
+      var d = W[degree2 + i2];
       if (d === 0) {
         W[elen + i2] = -2;
         nel++;
@@ -37200,7 +37200,7 @@ var createMedian = /* @__PURE__ */ factory(name261, dependencies262, (_ref) => {
 var name262 = "mad";
 var dependencies263 = ["typed", "abs", "map", "median", "subtract"];
 var createMad = /* @__PURE__ */ factory(name262, dependencies263, (_ref) => {
-  var typed3 = _ref.typed, abs3 = _ref.abs, map3 = _ref.map, median2 = _ref.median, subtract2 = _ref.subtract;
+  var typed3 = _ref.typed, abs3 = _ref.abs, map3 = _ref.map, median3 = _ref.median, subtract2 = _ref.subtract;
   return typed3(name262, {
     // mad([a, b, c, d, ...])
     "Array | Matrix": _mad,
@@ -37215,8 +37215,8 @@ var createMad = /* @__PURE__ */ factory(name262, dependencies263, (_ref) => {
       throw new Error("Cannot calculate median absolute deviation (mad) of an empty array");
     }
     try {
-      var med = median2(array);
-      return median2(map3(array, function(value) {
+      var med = median3(array);
+      return median3(map3(array, function(value) {
         return abs3(subtract2(value, med));
       }));
     } catch (err) {
@@ -45672,6 +45672,681 @@ function fieldArrows(field, box, cols, rows, unit2, fill = 0.8) {
   return arrows;
 }
 
+// src/analysis.ts
+var GL_NODES = [0, -0.5384693101056831, 0.5384693101056831, -0.906179845938664, 0.906179845938664];
+var GL_WEIGHTS = [0.5688888888888889, 0.4786286704993665, 0.4786286704993665, 0.2369268850561891, 0.2369268850561891];
+function gaussLegendre(f, lo, hi) {
+  const mid = (lo + hi) / 2;
+  const half = (hi - lo) / 2;
+  let s = 0;
+  for (let i2 = 0; i2 < 5; i2++) s += GL_WEIGHTS[i2] * f(mid + half * GL_NODES[i2]);
+  return s * half;
+}
+function adaptiveIntegral(f, lo, hi, whole = gaussLegendre(f, lo, hi), depth = 0) {
+  const mid = (lo + hi) / 2;
+  const l = gaussLegendre(f, lo, mid);
+  const r = gaussLegendre(f, mid, hi);
+  const sum3 = l + r;
+  if (!Number.isFinite(sum3)) return NaN;
+  if (Math.abs(sum3 - whole) <= 1e-11 * Math.max(1, Math.abs(sum3))) return sum3;
+  if (depth >= 45) return Math.abs(sum3) < 1e-6 ? sum3 : NaN;
+  return adaptiveIntegral(f, lo, mid, l, depth + 1) + adaptiveIntegral(f, mid, hi, r, depth + 1);
+}
+function makeAntiderivative(f, a, h = 0.02, maxCells = 2e5) {
+  const right = [0];
+  const left = [0];
+  const extend2 = (table, dir, k) => {
+    while (table.length <= k) {
+      const j = table.length - 1;
+      const lo = a + dir * j * h;
+      const hi = a + dir * (j + 1) * h;
+      table.push(table[j] + dir * adaptiveIntegral(f, Math.min(lo, hi), Math.max(lo, hi)));
+    }
+  };
+  return (x) => {
+    if (!Number.isFinite(x)) return NaN;
+    const u = (x - a) / h;
+    const k = Math.floor(Math.abs(u));
+    if (k > maxCells) return NaN;
+    if (u >= 0) {
+      extend2(right, 1, k);
+      const start2 = a + k * h;
+      return x === start2 ? right[k] : right[k] + adaptiveIntegral(f, start2, x);
+    }
+    extend2(left, -1, k);
+    const start = a - k * h;
+    return x === start ? left[k] : left[k] - adaptiveIntegral(f, x, start);
+  };
+}
+function bisect(f, a, b, fa) {
+  for (let i2 = 0; i2 < 80; i2++) {
+    const m = (a + b) / 2;
+    if (m === a || m === b) break;
+    const fm = f(m);
+    if (!Number.isFinite(fm)) return m;
+    if (fm === 0) return m;
+    if (Math.sign(fm) === Math.sign(fa)) {
+      a = m;
+      fa = fm;
+    } else {
+      b = m;
+    }
+  }
+  return (a + b) / 2;
+}
+function minAbs(f, a, b) {
+  const g = (Math.sqrt(5) - 1) / 2;
+  let c = b - g * (b - a);
+  let d = a + g * (b - a);
+  for (let i2 = 0; i2 < 90; i2++) {
+    if (Math.abs(f(c)) < Math.abs(f(d))) b = d;
+    else a = c;
+    c = b - g * (b - a);
+    d = a + g * (b - a);
+  }
+  return (a + b) / 2;
+}
+function snap(x, f, tol) {
+  for (const digits2 of [10, 12]) {
+    const s = Number(x.toPrecision(digits2));
+    if (s !== x && Math.abs(f(s)) <= Math.max(Math.abs(f(x)), tol * 1e-3)) return s;
+  }
+  return x;
+}
+function median2(values) {
+  if (values.length === 0) return 0;
+  const s = [...values].sort((p, q) => p - q);
+  return s[Math.floor(s.length / 2)];
+}
+function findRoots(f, lo, hi, opts = {}) {
+  const n = opts.samples ?? 2e3;
+  const xs = [];
+  const ys = [];
+  for (let i2 = 0; i2 <= n; i2++) {
+    const x = lo + (hi - lo) * i2 / n;
+    xs.push(x);
+    ys.push(f(x));
+  }
+  const finite = ys.filter((v) => Number.isFinite(v)).map(Math.abs);
+  const scale2 = Math.max(1, median2(finite));
+  const tol = 1e-7 * scale2;
+  const out = [];
+  const push = (r) => {
+    if (!Number.isFinite(r) || r < lo - 1e-12 || r > hi + 1e-12) return;
+    const snapped = snap(r, f, tol);
+    if (out.some((q) => Math.abs(q - snapped) <= 1e-7 * (hi - lo))) return;
+    out.push(snapped);
+  };
+  for (let i2 = 0; i2 <= n; i2++) {
+    const y = ys[i2];
+    if (y === 0) {
+      const l = ys[i2 - 1];
+      const r = ys[i2 + 1];
+      if (!opts.signChange || Number.isFinite(l) && Number.isFinite(r) && l * r < 0) push(xs[i2]);
+      continue;
+    }
+    if (i2 === 0) continue;
+    const yp = ys[i2 - 1];
+    if (!Number.isFinite(y) || !Number.isFinite(yp) || yp === 0) continue;
+    if (Math.sign(y) !== Math.sign(yp)) {
+      const r = bisect(f, xs[i2 - 1], xs[i2], yp);
+      const fr = f(r);
+      if (Number.isFinite(fr) && Math.abs(fr) <= Math.max(tol, 1e-3 * Math.min(Math.abs(y), Math.abs(yp)))) {
+        push(r);
+      } else if (opts.acceptJump?.(r)) {
+        push(r);
+      }
+    }
+  }
+  if (opts.touching) {
+    for (let i2 = 1; i2 < n; i2++) {
+      const [a, b, c] = [ys[i2 - 1], ys[i2], ys[i2 + 1]];
+      if (![a, b, c].every(Number.isFinite)) continue;
+      if (Math.sign(a) !== Math.sign(c) || a === 0 || c === 0) continue;
+      if (!(Math.abs(b) <= Math.abs(a) && Math.abs(b) <= Math.abs(c))) continue;
+      const r = minAbs(f, xs[i2 - 1], xs[i2 + 1]);
+      const fr = f(r);
+      if (Number.isFinite(fr) && Math.abs(fr) <= tol) push(r);
+    }
+  }
+  return out.sort((p, q) => p - q);
+}
+function continuousAt(f, x, span) {
+  const v = f(x);
+  if (!Number.isFinite(v)) return false;
+  const d = 1e-7 * span;
+  const l = f(x - d);
+  const r = f(x + d);
+  const tol = 1e-4 * Math.max(1, Math.abs(v));
+  return Number.isFinite(l) && Number.isFinite(r) && Math.abs(l - v) <= tol && Math.abs(r - v) <= tol;
+}
+function findExtrema(f, df, lo, hi) {
+  const span = hi - lo;
+  const pts = findRoots(df, lo, hi, { acceptJump: (x) => continuousAt(f, x, span), signChange: true });
+  const out = [];
+  const d = 1e-4 * span;
+  for (const x of pts) {
+    const y = f(x);
+    if (!Number.isFinite(y) || !continuousAt(f, x, span)) continue;
+    const l = df(x - d);
+    const r = df(x + d);
+    let kind;
+    if (l > 0 && r < 0) kind = "max";
+    else if (l < 0 && r > 0) kind = "min";
+    else {
+      const fl = f(x - d);
+      const fr = f(x + d);
+      if (fl < y && fr < y) kind = "max";
+      else if (fl > y && fr > y) kind = "min";
+      else continue;
+    }
+    const px = polishExtremum(f, x, kind, span);
+    if (!isLocalExtremum(f, px, kind, span)) continue;
+    out.push({ x: px, y: f(px), kind });
+  }
+  return out;
+}
+function isLocalExtremum(f, x, kind, span) {
+  const y = f(x);
+  if (!Number.isFinite(y)) return false;
+  const tol = 1e-9 * Math.max(1e-6, Math.abs(y)) + 1e-15;
+  for (const r of [1e-7, 1e-6, 1e-5, 1e-4, 1e-3]) {
+    for (const v of [f(x - r * span), f(x + r * span)]) {
+      if (!Number.isFinite(v)) return false;
+      if (kind === "min" ? v < y - tol : v > y + tol) return false;
+    }
+  }
+  return true;
+}
+function polishExtremum(f, x, kind, span) {
+  const y = f(x);
+  const better = (c) => {
+    const v = f(c);
+    return Number.isFinite(v) && (kind === "min" ? v <= y : v >= y);
+  };
+  const candidates = [0, ...[1, 2, 3, 4, 5, 6, 8, 10].map((d) => Number(x.toPrecision(d)))];
+  for (const c of candidates) {
+    if (c !== x && Math.abs(c - x) <= 1e-3 * span && better(c)) return c;
+  }
+  return x;
+}
+function findInflections(f, d2f, lo, hi) {
+  const span = hi - lo;
+  return findRoots(d2f, lo, hi, { acceptJump: (x) => continuousAt(f, x, span), signChange: true }).filter((x) => continuousAt(f, x, span)).map((x) => ({ x, y: f(x), kind: "inflection" }));
+}
+function oneSided(f, c, dir, span, ySpan) {
+  const near = f(c + dir * 1e-9 * span);
+  const mid = f(c + dir * 1e-7 * span);
+  const far = f(c + dir * 1e-5 * span);
+  if (!Number.isFinite(near) || !Number.isFinite(mid)) return NaN;
+  if (Math.abs(near) > 50 * ySpan && Math.abs(near) > 3 * Math.abs(mid) && Math.abs(mid) >= Math.abs(far)) {
+    return Math.sign(near) * Infinity;
+  }
+  if (Math.abs(near - mid) <= 1e-5 * ySpan && Math.abs(mid - far) <= 0.01 * ySpan + 100 * Math.abs(near - mid)) {
+    return near;
+  }
+  return NaN;
+}
+function classifyPoint(f, c, span, ySpan) {
+  const L = oneSided(f, c, -1, span, ySpan);
+  const R = oneSided(f, c, 1, span, ySpan);
+  const v = f(c);
+  const value = Number.isFinite(v) ? v : void 0;
+  if (Math.abs(L) === Infinity || Math.abs(R) === Infinity) return { x: c, kind: "asymptote" };
+  if (!Number.isFinite(L) || !Number.isFinite(R)) return null;
+  const tol = 1e-6 * Math.max(ySpan, Math.abs(L), Math.abs(R));
+  if (Math.abs(L - R) > tol) return { x: c, kind: "jump", left: L, right: R, value };
+  if (value === void 0) return { x: c, kind: "hole", left: L, right: R };
+  if (Math.abs(value - L) > tol) return { x: c, kind: "removable", left: L, right: R, value };
+  return null;
+}
+function locateJump(f, a, b) {
+  let fa = f(a);
+  let fb = f(b);
+  for (let i2 = 0; i2 < 70; i2++) {
+    const m = (a + b) / 2;
+    if (m === a || m === b) break;
+    const fm = f(m);
+    const dl = Number.isFinite(fa) && Number.isFinite(fm) ? Math.abs(fm - fa) : Infinity;
+    const dr = Number.isFinite(fb) && Number.isFinite(fm) ? Math.abs(fb - fm) : Infinity;
+    if (dl >= dr) {
+      b = m;
+      fb = fm;
+    } else {
+      a = m;
+      fa = fm;
+    }
+  }
+  return (a + b) / 2;
+}
+function findDiscontinuities(f, lo, hi, ySpan, hints = [], samples = 1500, limit = 60) {
+  const span = hi - lo;
+  const candidates = [];
+  const ys = [];
+  const xs = [];
+  for (let i2 = 0; i2 <= samples; i2++) {
+    const x = lo + span * i2 / samples;
+    xs.push(x);
+    ys.push(f(x));
+  }
+  const diff2 = (i2) => i2 >= 1 && i2 <= samples && Number.isFinite(ys[i2]) && Number.isFinite(ys[i2 - 1]) ? Math.abs(ys[i2] - ys[i2 - 1]) : 0;
+  for (let i2 = 1; i2 <= samples; i2++) {
+    const a = ys[i2 - 1];
+    const b = ys[i2];
+    const bothFinite = Number.isFinite(a) && Number.isFinite(b);
+    const d = diff2(i2);
+    const spike = d > 2e-3 * ySpan && d > 2.5 * Math.min(diff2(i2 - 1), diff2(i2 + 1));
+    const pole = Math.sign(a) !== Math.sign(b) && Math.min(Math.abs(a), Math.abs(b)) > 0.5 * ySpan;
+    if (bothFinite && (spike || pole)) {
+      if (candidates.length < 400) candidates.push(locateJump(f, xs[i2 - 1], xs[i2]));
+    }
+    if (i2 < samples && !Number.isFinite(b) && Number.isFinite(a) && Number.isFinite(ys[i2 + 1])) {
+      candidates.push(xs[i2]);
+    }
+  }
+  candidates.push(...hints.filter((h) => h > lo && h < hi));
+  const out = [];
+  for (const raw of candidates.sort((p, q) => p - q)) {
+    if (out.length > limit) return [];
+    let c = Math.abs(raw) <= 1e-9 * span ? 0 : raw;
+    for (const digits2 of [8, 10, 12]) {
+      if (c === 0) break;
+      const s = Number(raw.toPrecision(digits2));
+      if (Math.abs(s - raw) <= 1e-9 * span) {
+        c = s;
+        break;
+      }
+    }
+    if (out.some((d2) => Math.abs(d2.x - c) <= 1e-6 * span)) continue;
+    const d = classifyPoint(f, c, span, ySpan);
+    if (d) out.push(d);
+  }
+  return out.length > limit ? [] : out;
+}
+function splitTop(s, sep) {
+  const out = [];
+  let depth = 0;
+  let cur = "";
+  for (const ch of s) {
+    if ("([{".includes(ch)) depth++;
+    else if (")]}".includes(ch)) depth--;
+    if (ch === sep && depth === 0) {
+      out.push(cur.trim());
+      cur = "";
+    } else cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+function parsePiecewise(body) {
+  const s = body.trim();
+  if (!s.startsWith("{") || !s.endsWith("}")) return null;
+  const parts = splitTop(s.slice(1, -1), ",");
+  if (parts.length === 0) return null;
+  const pieces = [];
+  parts.forEach((part, i2) => {
+    const colon = splitTop(part, ":");
+    if (colon.length === 2) {
+      const cond = /^(else|otherwise)$/i.test(colon[0]) ? null : colon[0];
+      pieces.push({ cond, expr: colon[1] });
+    } else if (colon.length === 1 && i2 === parts.length - 1) {
+      pieces.push({ cond: null, expr: colon[0] });
+    } else {
+      throw new Error(`"${part}" is not a piece; write condition: expression`);
+    }
+  });
+  if (pieces.slice(0, -1).some((p) => p.cond === null)) {
+    throw new Error("only the last piece may have no condition");
+  }
+  return pieces;
+}
+function piecewiseToConditional(pieces) {
+  let out = "NaN";
+  for (let i2 = pieces.length - 1; i2 >= 0; i2--) {
+    const p = pieces[i2];
+    const cond = p.cond?.replace(/≤/g, "<=").replace(/≥/g, ">=").replace(/≠/g, "!=");
+    out = cond === void 0 || cond === null ? `(${p.expr})` : `((${cond}) ? (${p.expr}) : ${out})`;
+  }
+  return out;
+}
+function findBraceGroups(s) {
+  const out = [];
+  let depth = 0;
+  let start = -1;
+  for (let i2 = 0; i2 < s.length; i2++) {
+    if (s[i2] === "{") {
+      if (depth === 0) start = i2;
+      depth++;
+    } else if (s[i2] === "}") {
+      depth--;
+      if (depth === 0 && start >= 0) out.push([start, i2 + 1]);
+      if (depth < 0) throw new Error("unbalanced }");
+    }
+  }
+  if (depth !== 0) throw new Error("unbalanced {");
+  return out;
+}
+function formatCoordinate(v) {
+  if (Math.abs(v) < 1e-12) return "0";
+  const r = Math.round(v);
+  const s = Math.abs(v - r) < 1e-9 * Math.max(1, Math.abs(v)) ? String(r) : String(Number(v.toPrecision(4)));
+  return s.replace(/^-/, "\u2212");
+}
+
+// src/axes.ts
+var MINUS = "\u2212";
+function gcd3(a, b) {
+  a = Math.abs(a);
+  b = Math.abs(b);
+  while (b) [a, b] = [b, a % b];
+  return a;
+}
+function formatPiMultiple(n, d) {
+  if (n === 0) return "0";
+  const g = gcd3(n, d);
+  n /= g;
+  d /= g;
+  const sign4 = n < 0 ? MINUS : "";
+  const a = Math.abs(n);
+  const num2 = a === 1 ? "\u03C0" : `${a}\u03C0`;
+  return d === 1 ? sign4 + num2 : `${sign4}${num2}/${d}`;
+}
+function piTicks(min3, max3, target = 6) {
+  const span = (max3 - min3) / Math.PI;
+  const steps = [[1, 12], [1, 6], [1, 4], [1, 2], [1, 1], [2, 1], [5, 1], [10, 1], [20, 1], [50, 1], [100, 1]];
+  let [p, q] = steps[steps.length - 1];
+  for (const [sp, sq] of steps) {
+    if (span / (sp / sq) <= target + 3) {
+      [p, q] = [sp, sq];
+      break;
+    }
+  }
+  const out = [];
+  const first = Math.ceil(min3 / Math.PI * q / p);
+  const last = Math.floor(max3 / Math.PI * q / p);
+  for (let k = first; k <= last; k++) {
+    if (k === 0) continue;
+    out.push({ value: k * p * Math.PI / q, label: formatPiMultiple(k * p, q) });
+  }
+  return out;
+}
+var SUPERSCRIPT = {
+  "0": "\u2070",
+  "1": "\xB9",
+  "2": "\xB2",
+  "3": "\xB3",
+  "4": "\u2074",
+  "5": "\u2075",
+  "6": "\u2076",
+  "7": "\u2077",
+  "8": "\u2078",
+  "9": "\u2079",
+  "-": "\u207B"
+};
+function formatPow10(k) {
+  if (k >= -3 && k <= 4) return k < 0 ? (10 ** k).toFixed(-k) : String(10 ** k);
+  return "10" + String(k).split("").map((c) => SUPERSCRIPT[c] ?? c).join("");
+}
+function logTicks(min3, max3) {
+  const k0 = Math.ceil(Math.log10(min3) - 1e-9);
+  const k1 = Math.floor(Math.log10(max3) + 1e-9);
+  const decades = k1 - k0;
+  const every = Math.max(1, Math.ceil((decades + 1) / 8));
+  const out = [];
+  for (let k = Math.floor(Math.log10(min3)); k <= k1; k++) {
+    if (k >= k0 && (k - k0) % every === 0) out.push({ value: 10 ** k, label: formatPow10(k) });
+    if (decades <= 6) {
+      for (let m = 2; m <= 9; m++) {
+        const v = m * 10 ** k;
+        if (v > min3 && v < max3) out.push({ value: v, label: "", minor: true });
+      }
+    }
+  }
+  return out;
+}
+function logRange(values, fallback) {
+  const pos = values.filter((v) => Number.isFinite(v) && v > 0).sort((a, b) => a - b);
+  if (pos.length === 0) return fallback;
+  const lo = pos[Math.floor(pos.length * 0.01)];
+  const hi = pos[Math.min(pos.length - 1, Math.ceil(pos.length * 0.99))];
+  let k0 = Math.floor(Math.log10(lo));
+  let k1 = Math.ceil(Math.log10(hi));
+  if (k1 <= k0) k1 = k0 + 1;
+  if (k1 - k0 > 12) k0 = k1 - 12;
+  return [10 ** k0, 10 ** k1];
+}
+function fitEqualAspect(w, plotWidth, minH, maxH, fixedHeight = null) {
+  const xSpan = w.xMax - w.xMin;
+  const ySpan = w.yMax - w.yMin;
+  const wanted = plotWidth * ySpan / xSpan;
+  const h = fixedHeight ?? Math.max(minH, Math.min(maxH, wanted));
+  const out = { ...w };
+  if (h > wanted + 1e-9) {
+    const half = xSpan * h / plotWidth / 2;
+    const mid = (w.yMin + w.yMax) / 2;
+    out.yMin = mid - half;
+    out.yMax = mid + half;
+  } else if (h < wanted - 1e-9) {
+    const half = ySpan * plotWidth / h / 2;
+    const mid = (w.xMin + w.xMax) / 2;
+    out.xMin = mid - half;
+    out.xMax = mid + half;
+  }
+  return { window: out, plotHeight: Math.round(h) };
+}
+function defaultAxisOptions() {
+  return { equalAspect: false, piX: false, piY: false, logX: false, logY: false };
+}
+function parseAxisOption(line, opts) {
+  const m = line.match(/^(aspect|ticks|xticks|yticks|log|scale|xlabel|ylabel|title|axes|axis|grid)\s*:\s*(.*)$/i);
+  if (!m) return false;
+  const key = m[1].toLowerCase();
+  const value = m[2].trim();
+  const v = value.toLowerCase();
+  switch (key) {
+    case "aspect":
+      if (v === "equal" || v === "1") opts.equalAspect = true;
+      else if (v === "auto") opts.equalAspect = false;
+      else throw new Error("use aspect: equal");
+      return true;
+    case "ticks":
+    case "xticks":
+    case "yticks": {
+      const pi3 = v === "pi" || v === "\u03C0";
+      if (!pi3 && v !== "auto") throw new Error(`use ${key}: pi`);
+      if (key !== "yticks") opts.piX = pi3;
+      if (key === "yticks") opts.piY = pi3;
+      return true;
+    }
+    case "log":
+    case "scale": {
+      const axes = v.replace(/^log\s*/, "").replace(/\s|,/g, "");
+      if (!["x", "y", "xy", "yx", "both"].includes(axes)) throw new Error(`use ${key}: x, ${key}: y or ${key}: xy`);
+      opts.logX = axes !== "y";
+      opts.logY = axes !== "x";
+      return true;
+    }
+    case "xlabel":
+      opts.xLabel = value;
+      return true;
+    case "ylabel":
+      opts.yLabel = value;
+      return true;
+    case "title":
+      opts.title = value;
+      return true;
+    case "axes":
+    case "axis": {
+      const show = {
+        on: [true, true],
+        both: [true, true],
+        xy: [true, true],
+        yes: [true, true],
+        true: [true, true],
+        off: [false, false],
+        none: [false, false],
+        hide: [false, false],
+        no: [false, false],
+        false: [false, false],
+        x: [true, false],
+        y: [false, true]
+      };
+      const s = show[v];
+      if (!s) throw new Error(`use ${key}: off, ${key}: x, ${key}: y or ${key}: on`);
+      opts.hideXAxis = !s[0];
+      opts.hideYAxis = !s[1];
+      return true;
+    }
+    case "grid": {
+      if (["off", "none", "hide", "no", "false"].includes(v)) opts.hideGrid = true;
+      else if (["on", "yes", "true", "show"].includes(v)) opts.hideGrid = false;
+      else throw new Error("use grid: off or grid: on");
+      return true;
+    }
+  }
+  return false;
+}
+function splitMath(s) {
+  const out = [];
+  let cur = "";
+  let math2 = false;
+  for (let i2 = 0; i2 < s.length; i2++) {
+    if (s[i2] === "\\" && s[i2 + 1] === "$") {
+      cur += "$";
+      i2++;
+    } else if (s[i2] === "$") {
+      if (cur) out.push({ math: math2, text: cur });
+      cur = "";
+      math2 = !math2;
+    } else cur += s[i2];
+  }
+  if (cur || math2) out.push({ math: false, text: math2 ? "$" + cur : cur });
+  return out;
+}
+function hasMath(s) {
+  return splitMath(s).some((p) => p.math);
+}
+var TEX_SYMBOLS = {
+  alpha: "\u03B1",
+  beta: "\u03B2",
+  gamma: "\u03B3",
+  delta: "\u03B4",
+  epsilon: "\u03B5",
+  varepsilon: "\u03B5",
+  zeta: "\u03B6",
+  eta: "\u03B7",
+  theta: "\u03B8",
+  vartheta: "\u03D1",
+  iota: "\u03B9",
+  kappa: "\u03BA",
+  lambda: "\u03BB",
+  mu: "\u03BC",
+  nu: "\u03BD",
+  xi: "\u03BE",
+  pi: "\u03C0",
+  rho: "\u03C1",
+  sigma: "\u03C3",
+  tau: "\u03C4",
+  phi: "\u03C6",
+  varphi: "\u03C6",
+  chi: "\u03C7",
+  psi: "\u03C8",
+  omega: "\u03C9",
+  Gamma: "\u0393",
+  Delta: "\u0394",
+  Theta: "\u0398",
+  Lambda: "\u039B",
+  Xi: "\u039E",
+  Pi: "\u03A0",
+  Sigma: "\u03A3",
+  Phi: "\u03A6",
+  Psi: "\u03A8",
+  Omega: "\u03A9",
+  infty: "\u221E",
+  cdot: "\xB7",
+  times: "\xD7",
+  pm: "\xB1",
+  mp: "\u2213",
+  le: "\u2264",
+  leq: "\u2264",
+  ge: "\u2265",
+  geq: "\u2265",
+  ne: "\u2260",
+  neq: "\u2260",
+  approx: "\u2248",
+  to: "\u2192",
+  rightarrow: "\u2192",
+  mapsto: "\u21A6",
+  int: "\u222B",
+  sum: "\u03A3",
+  prod: "\u03A0",
+  partial: "\u2202",
+  nabla: "\u2207",
+  sqrt: "\u221A",
+  in: "\u2208",
+  ldots: "\u2026",
+  cdots: "\u22EF",
+  circ: "\u2218",
+  prime: "\u2032",
+  sin: "sin",
+  cos: "cos",
+  tan: "tan",
+  ln: "ln",
+  log: "log",
+  exp: "exp",
+  lim: "lim",
+  max: "max",
+  min: "min",
+  quad: " ",
+  ",": " ",
+  ";": " ",
+  " ": " "
+};
+var SUB = {
+  "0": "\u2080",
+  "1": "\u2081",
+  "2": "\u2082",
+  "3": "\u2083",
+  "4": "\u2084",
+  "5": "\u2085",
+  "6": "\u2086",
+  "7": "\u2087",
+  "8": "\u2088",
+  "9": "\u2089",
+  "+": "\u208A",
+  "-": "\u208B",
+  n: "\u2099",
+  i: "\u1D62",
+  k: "\u2096",
+  x: "\u2093"
+};
+var SUP = { ...SUPERSCRIPT, "+": "\u207A", n: "\u207F", i: "\u2071", "\u2032": "\u2032" };
+function texToPlain(s) {
+  return splitMath(s).map((p) => {
+    if (!p.math) return p.text;
+    let t = p.text;
+    for (let i2 = 0; i2 < 3; i2++) t = t.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "($1)/($2)");
+    t = t.replace(/\\(?:left|right|mathrm|operatorname|mathbf|mathit|text)\b/g, "");
+    t = t.replace(/\\([A-Za-z]+|[,; ])/g, (m, name324) => TEX_SYMBOLS[name324] ?? name324);
+    const script = (map3) => (_m, body) => {
+      const chars = body.split("");
+      if (chars.every((c) => map3[c])) return chars.map((c) => map3[c]).join("");
+      const mark = map3 === SUB ? "_" : "^";
+      return body.length === 1 ? mark + body : `${mark}(${body})`;
+    };
+    t = t.replace(/\^\{([^{}]*)\}/g, script(SUP)).replace(/\^([^({])/g, script(SUP));
+    t = t.replace(/_\{([^{}]*)\}/g, script(SUB)).replace(/_([^({])/g, script(SUB));
+    t = t.replace(/\(([^\s()+\-/]+)\)\/\(([^\s()+\-/]+)\)/g, "$1/$2");
+    return t.replace(/[{}]/g, "");
+  }).join("");
+}
+function visibleLength(s) {
+  return splitMath(s).reduce(
+    (n, p) => n + (p.math ? p.text.replace(/\\[A-Za-z]+/g, "x").replace(/[{}^_\\ ]/g, "").length : p.text.length),
+    0
+  );
+}
+
 // src/params.ts
 function stripInlineComment(line) {
   let quote = null;
@@ -45718,7 +46393,26 @@ function parseSliderSpec(options, value, evalNumber) {
   let min3 = Math.min(0, value - 5);
   let max3 = Math.max(1, value + 5);
   let step = null;
+  let play = false;
+  let bounce = false;
+  let duration = null;
   for (const tok of tokens) {
+    const durM = tok.match(/^(?:duration|play)\s*:\s*(.+?)\s*s?$/i);
+    if (/^(play|animate)$/i.test(tok)) {
+      wanted = play = true;
+      continue;
+    }
+    if (/^bounce$/i.test(tok)) {
+      wanted = play = bounce = true;
+      continue;
+    }
+    if (durM) {
+      const d = evalNumber(durM[1]);
+      if (!(Number.isFinite(d) && d > 0)) throw new Error(`duration must be a positive number of seconds`);
+      wanted = play = true;
+      duration = d;
+      continue;
+    }
     const range2 = tok.match(/^slider\s*:\s*(.+?)\s*\.\.\s*(.+)$/i);
     const stepM = tok.match(/^step\s*:\s*(.+)$/i);
     if (range2) {
@@ -45739,7 +46433,13 @@ function parseSliderSpec(options, value, evalNumber) {
     }
   }
   if (!wanted) return null;
-  return { min: min3, max: max3, step: step ?? niceSliderStep(max3 - min3) };
+  const spec = { min: min3, max: max3, step: step ?? niceSliderStep(max3 - min3) };
+  if (play) {
+    spec.play = true;
+    spec.duration = duration ?? 5;
+    if (bounce) spec.bounce = true;
+  }
+  return spec;
 }
 function niceSliderStep(span) {
   const raw = span / 200;
@@ -45900,6 +46600,74 @@ function interpolateCurve(curve, x) {
   return ys[lo] + t * (ys[hi] - ys[lo]);
 }
 
+// src/orthopoly.ts
+function degree(n, name324) {
+  if (typeof n !== "number" || !Number.isInteger(n) || n < 0) {
+    throw new Error(`${name324}: the degree must be a whole number \u2265 0, got ${String(n)}`);
+  }
+  return n;
+}
+function real(x, name324) {
+  if (typeof x !== "number") throw new Error(`${name324} expects real numbers`);
+  return x;
+}
+function laguerre(k, alphaOrX, maybeX) {
+  const n = degree(k, "laguerre");
+  const alpha = maybeX === void 0 ? 0 : real(alphaOrX, "laguerre");
+  const x = real(maybeX === void 0 ? alphaOrX : maybeX, "laguerre");
+  if (n === 0) return 1;
+  let prev = 1;
+  let cur = 1 + alpha - x;
+  for (let j = 1; j < n; j++) {
+    const next = ((2 * j + 1 + alpha - x) * cur - (j + alpha) * prev) / (j + 1);
+    prev = cur;
+    cur = next;
+  }
+  return cur;
+}
+function legendre(l, mOrX, maybeX) {
+  const deg = degree(l, "legendre");
+  const mRaw = maybeX === void 0 ? 0 : real(mOrX, "legendre");
+  const x = real(maybeX === void 0 ? mOrX : maybeX, "legendre");
+  if (!Number.isInteger(mRaw)) throw new Error("legendre: the order m must be a whole number");
+  if (Math.abs(x) > 1) return NaN;
+  const m = Math.abs(mRaw);
+  if (m > deg) return 0;
+  let pmm = 1;
+  const s = Math.sqrt((1 - x) * (1 + x));
+  for (let i2 = 1; i2 <= m; i2++) pmm *= -(2 * i2 - 1) * s;
+  let value = pmm;
+  if (deg > m) {
+    let prev = pmm;
+    let cur = x * (2 * m + 1) * pmm;
+    for (let j = m + 1; j < deg; j++) {
+      const next = ((2 * j + 1) * x * cur - (j + m) * prev) / (j - m + 1);
+      prev = cur;
+      cur = next;
+    }
+    value = cur;
+  }
+  if (mRaw < 0) {
+    let ratio = 1;
+    for (let i2 = deg - m + 1; i2 <= deg + m; i2++) ratio /= i2;
+    value *= (m % 2 === 0 ? 1 : -1) * ratio;
+  }
+  return value;
+}
+function hermite(n, x) {
+  const deg = degree(n, "hermite");
+  const t = real(x, "hermite");
+  if (deg === 0) return 1;
+  let prev = 1;
+  let cur = 2 * t;
+  for (let j = 1; j < deg; j++) {
+    const next = 2 * t * cur - 2 * j * prev;
+    prev = cur;
+    cur = next;
+  }
+  return cur;
+}
+
 // src/main.ts
 function fastZeta(arg2) {
   const s = toComplexParts(arg2);
@@ -45927,7 +46695,7 @@ function betaAny(a, b) {
   const gab = gamma(add2(a, b));
   return divide2(multiply(ga, gb), gab);
 }
-var SCOPE_OVERRIDES = { zeta: fastZeta, erf: erfAny, beta: betaAny };
+var SCOPE_OVERRIDES = { zeta: fastZeta, erf: erfAny, beta: betaAny, laguerre, legendre, hermite };
 var DEFAULT_SETTINGS = {
   codeBlockLanguage: "plot",
   themeMode: "auto",
@@ -45960,7 +46728,8 @@ var DEFAULT_SETTINGS = {
   maxWidthPx: 0,
   complexStyle: "bands",
   complexQuality: 0.5,
-  showExportButtons: true
+  showExportButtons: true,
+  markDiscontinuities: true
 };
 var NAMED_COLORS_DARK = {
   red: "#ff5a65",
@@ -46021,11 +46790,20 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     this.activeRenderers = /* @__PURE__ */ new Set();
     /** Slider values per code block element, kept across theme re-renders. */
     this.sliderValues = /* @__PURE__ */ new WeakMap();
+    // ---------------------------------------------------------------------------------------
+    // Labels with inline math ($...$)
+    // ---------------------------------------------------------------------------------------
+    /** Set when MathJax output was produced, so its stylesheet gets flushed after the render. */
+    this.mathRendered = false;
     this.complexImageCache = /* @__PURE__ */ new Map();
     this.rasterCache = /* @__PURE__ */ new Map();
   }
   async onload() {
     await this.loadSettings();
+    try {
+      await (0, import_obsidian.loadMathJax)();
+    } catch {
+    }
     this.registerMarkdownCodeBlockProcessor(
       this.settings.codeBlockLanguage.trim() || "plot",
       (source, el, _ctx) => {
@@ -46128,14 +46906,74 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
         cls: "qp-slider-value",
         text: formatSliderValue(value, s.step)
       });
+      let pos = value;
       input.addEventListener("input", () => {
         const v = Number(input.value);
+        pos = v;
         values[s.name] = v;
         readout.setText(formatSliderValue(v, s.step));
         redraw();
       });
+      if (s.play) this.addPlayButton(row2, input, s, () => pos, (v) => {
+        pos = v;
+        const snapped = Number(
+          Math.min(s.max, Math.max(s.min, s.min + Math.round((v - s.min) / s.step) * s.step)).toFixed(10)
+        );
+        if (snapped === values[s.name]) return;
+        values[s.name] = snapped;
+        input.value = String(snapped);
+        readout.setText(formatSliderValue(snapped, s.step));
+        redraw();
+      });
     }
     this.renderPlot(lines, host, values);
+  }
+  /**
+   * ▶/⏸ button that sweeps a slider through its range in `duration` seconds, looping
+   * (or going back and forth with `bounce`). Stops when the block leaves the page.
+   */
+  addPlayButton(row2, input, s, getPos, setPos) {
+    const button = row2.createEl("button", { cls: "qp-play", text: "\u25B6" });
+    button.setAttribute("aria-label", `Play ${s.name}`);
+    let playing = false;
+    let dir = 1;
+    let last = 0;
+    const span = s.max - s.min;
+    const speed = span / (s.duration ?? 5);
+    const stop = () => {
+      playing = false;
+      button.setText("\u25B6");
+      button.setAttribute("aria-label", `Play ${s.name}`);
+    };
+    const frame = (now) => {
+      if (!playing) return;
+      if (!input.isConnected) return stop();
+      const dt = Math.min(0.1, (now - last) / 1e3);
+      last = now;
+      let v = getPos() + dir * speed * dt;
+      if (v > s.max) {
+        if (s.bounce) {
+          v = 2 * s.max - v;
+          dir = -1;
+        } else v = s.min + (v - s.max);
+      } else if (v < s.min) {
+        if (s.bounce) {
+          v = 2 * s.min - v;
+          dir = 1;
+        } else v = s.max - (s.min - v);
+      }
+      setPos(Math.min(s.max, Math.max(s.min, v)));
+      window.requestAnimationFrame(frame);
+    };
+    button.addEventListener("click", () => {
+      if (playing) return stop();
+      playing = true;
+      button.setText("\u23F8");
+      button.setAttribute("aria-label", `Pause ${s.name}`);
+      if (!s.bounce && getPos() >= s.max) setPos(s.min);
+      last = performance.now();
+      window.requestAnimationFrame(frame);
+    });
   }
   /** Slider definitions in a block, in order. Bounds may use earlier parameters. */
   findSliders(lines) {
@@ -46191,8 +47029,15 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       ctx.key = JSON.stringify(
         Object.entries(ctx.scope).filter(([, v]) => typeof v === "number")
       );
+      const axes = defaultAxisOptions();
       lines.forEach((line, idx) => {
         if (paramLines.has(idx)) return;
+        try {
+          if (parseAxisOption(line, axes)) return;
+        } catch (err) {
+          errors.push(`Line ${idx + 1} ("${line}"): ${err.message}`);
+          return;
+        }
         const heightMatch = line.match(/^height\s*:\s*(.+?)\s*(?:px)?$/i);
         if (heightMatch) {
           const h = Number(heightMatch[1]);
@@ -46267,13 +47112,45 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
         );
         layout = { ...layout, forceYTicks: true, imaginaryTicks: true };
       } else {
-        bounds = manualBounds ?? this.computeAxisBounds(items);
+        if (axes.logX || axes.logY) {
+          const unsupported = drawnItems.find(
+            (it) => ["implicit", "inequality", "contour", "heatmap", "vfield", "phase"].includes(it.kind) || it.kind === "ode" && it.odeField
+          );
+          const m = manualBounds;
+          if (unsupported) {
+            errors.push(`log axes can't be combined with "${unsupported.rawLabel}"; drawing with linear axes`);
+            axes.logX = axes.logY = false;
+          } else if (m && (axes.logX && m.xMin <= 0 || axes.logY && m.yMin <= 0)) {
+            errors.push("a log axis needs a range with positive bounds, e.g. range: [0.1, 100, 0.01, 1000]");
+            axes.logX = axes.logY = false;
+          }
+          if (axes.equalAspect && (axes.logX || axes.logY)) {
+            errors.push("aspect: equal can't be combined with log axes");
+            axes.equalAspect = false;
+          }
+        }
+        bounds = axes.logX || axes.logY ? this.computeLogBounds(items, manualBounds, axes) : manualBounds ?? this.computeAxisBounds(items);
         layout = fixedHeight !== null ? {
           ...layoutForPlotHeight(fixedHeight - PLOT_TOP - LAYOUT_BOTTOM_MARGIN),
           forceYTicks: true
         } : DEFAULT_LAYOUT;
+        if (axes.equalAspect) {
+          const fit = fitEqualAspect(
+            bounds,
+            PLOT_WIDTH,
+            COMPLEX_MIN_PLOT_HEIGHT,
+            COMPLEX_MAX_PLOT_HEIGHT,
+            fixedHeight !== null ? fixedHeight - PLOT_TOP - LAYOUT_BOTTOM_MARGIN : null
+          );
+          bounds = fit.window;
+          layout = { ...layoutForPlotHeight(fit.plotHeight), forceYTicks: true };
+        }
       }
-      const svg = this.buildSvgElement(drawnItems, bounds, isDark, layout, complexItem);
+      if (axes.title) {
+        const title = wrapper.createDiv({ cls: "qp-title" });
+        this.fillMathText(title, axes.title);
+      }
+      const svg = this.buildSvgElement(drawnItems, bounds, isDark, layout, complexItem, axes);
       wrapper.appendChild(svg);
       const toolbar = wrapper.createDiv({ cls: "qp-toolbar" });
       let coordBadge = null;
@@ -46299,8 +47176,10 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
           if (rect.width === 0 || rect.height === 0) return;
           const svgX = (e3.clientX - rect.left) / rect.width * SVG_WIDTH;
           const svgY = (e3.clientY - rect.top) / rect.height * layout.svgHeight;
-          const mathX = bounds.xMin + (svgX - PLOT_LEFT) / PLOT_WIDTH * (bounds.xMax - bounds.xMin);
-          const mathY = bounds.yMax - (svgY - PLOT_TOP) / layout.plotHeight * (bounds.yMax - bounds.yMin);
+          const fx = (svgX - PLOT_LEFT) / PLOT_WIDTH;
+          const fy = (svgY - PLOT_TOP) / layout.plotHeight;
+          const mathX = axes.logX ? bounds.xMin * Math.pow(bounds.xMax / bounds.xMin, fx) : bounds.xMin + fx * (bounds.xMax - bounds.xMin);
+          const mathY = axes.logY ? bounds.yMax * Math.pow(bounds.yMin / bounds.yMax, fy) : bounds.yMax - fy * (bounds.yMax - bounds.yMin);
           if (complexItem?.fn) {
             const w = this.safeEvalComplex(complexItem.fn, mathX, mathY);
             const wText = w ? formatComplex(w.re, w.im) : "undefined";
@@ -46325,7 +47204,8 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
                 extra += `   F = (${this.formatValue(p)}, ${this.formatValue(q)})`;
               }
             }
-            const pos = layout.imaginaryTicks ? `w = ${formatComplex(mathX, mathY)}` : `(${mathX.toFixed(2)}, ${mathY.toFixed(2)})`;
+            const coord = (v, log5) => log5 ? this.formatValue(v) : v.toFixed(2);
+            const pos = layout.imaginaryTicks ? `w = ${formatComplex(mathX, mathY)}` : `(${coord(mathX, axes.logX)}, ${coord(mathY, axes.logY)})`;
             badge.setText(pos + extra);
           }
         });
@@ -46339,22 +47219,28 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
           swatch.setCssProps({
             "--qp-swatch-color": item.color
           });
-          entry.createSpan({ text: item.label || item.rawLabel });
+          this.fillMathText(entry.createSpan(), item.label || item.rawLabel);
         }
       }
       if (errors.length > 0) {
         const errBox = wrapper.createDiv({ cls: "qp-error" });
         errBox.setText(errors.join("\n"));
       }
+      if (this.mathRendered) {
+        this.mathRendered = false;
+        void (0, import_obsidian.finishRenderMath)();
+      }
     } catch (fatal) {
       const errBox = container.createDiv({ cls: "qp-error" });
-      errBox.setText(`QuickPlot render error: ${fatal.message}`);
-      console.error("[QuickPlot]", fatal);
+      errBox.setText(`Plot MD render error: ${fatal.message}`);
+      console.error("[Plot MD]", fatal);
     }
   }
   parseLine(line, index2, isDark, ctx) {
     const match = line.match(/^(.*?)(?:\s*\[([^\]]+)\])?\s*$/);
-    const rawBody = (match?.[1] ?? line).trim();
+    const sourceBody = (match?.[1] ?? line).trim();
+    const piecewise = this.expandPiecewise(sourceBody, ctx);
+    const rawBody = piecewise.body;
     let bracketContent = match?.[2] ?? "";
     let explicitColor = void 0;
     let lineStyle = this.settings.defaultLineStyle;
@@ -46367,6 +47253,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     let fieldRequested = false;
     let unitArrows = false;
     let riemannRule = "mid";
+    let showCoords = true;
     if (bracketContent) {
       const quoteMatch = bracketContent.match(/(['"])(.*?)\1/);
       if (quoteMatch) {
@@ -46392,6 +47279,8 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
           }
         } else if (lower === "label") {
           autoLabelRequested = true;
+        } else if (lower === "nolabel" || lower === "nolabels") {
+          showCoords = false;
         } else if (lower === "field") {
           fieldRequested = true;
         } else if (lower === "unit") {
@@ -46409,11 +47298,11 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       }
     }
     if (label === void 0 && autoLabelRequested) {
-      label = rawBody;
+      label = sourceBody;
     }
     const color = this.resolveColor(explicitColor, index2, isDark);
     const base = {
-      rawLabel: rawBody,
+      rawLabel: sourceBody,
       color,
       lineStyle,
       lineStyleExplicit,
@@ -46471,6 +47360,58 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
         fn: this.jsFunction((x) => f0 + m * (x - a)),
         markers: [{ x: a, y: f0 }]
       };
+    }
+    if (call && callName === "integral") {
+      const args = this.splitTopLevelArgs(call.args);
+      if (args.length < 2 || args.length > 3) throw new Error("Use integral(f(x), a) or integral(f(x), a, b)");
+      const fn = this.cx(this.asFunctionOfX(args[0], ctx), ctx);
+      fn.evaluate({ x: 0.37 });
+      const f = (x) => this.safeEval(fn, { x }) ?? NaN;
+      const a = this.num(args[1], ctx, "lower bound");
+      if (args.length === 2) {
+        return {
+          ...base,
+          kind: "function",
+          fn: this.jsFunction(makeAntiderivative(f, a)),
+          markers: [{ x: a, y: 0 }]
+        };
+      }
+      const b = this.num(args[2], ctx, "upper bound");
+      const value = makeAntiderivative(f, a, Math.abs(b - a) / 4e3 || 1)(b);
+      return {
+        ...base,
+        kind: "area",
+        fn,
+        areaRange: [Math.min(a, b), Math.max(a, b)],
+        label: label ?? `\u222B \u2248 ${Number.isFinite(value) ? this.formatValue(value) : "undefined"}`
+      };
+    }
+    if (call && ["roots", "zeros", "extrema", "inflections", "intersect"].includes(callName ?? "")) {
+      const args = this.splitTopLevelArgs(call.args);
+      const wanted = callName === "intersect" ? 2 : 1;
+      if (args.length !== wanted) {
+        throw new Error(callName === "intersect" ? "Use intersect(f(x), g(x))" : `Use ${callName}(f(x))`);
+      }
+      const expr = this.asFunctionOfX(args[0], ctx);
+      const fn = this.cx(expr, ctx);
+      fn.evaluate({ x: 0.37 });
+      const f = (x) => this.safeEval(fn, { x }) ?? NaN;
+      let markFinder;
+      if (callName === "roots" || callName === "zeros") {
+        markFinder = (lo, hi) => findRoots(f, lo, hi, { touching: true }).map((x) => ({ x, y: 0, kind: "root" }));
+      } else if (callName === "intersect") {
+        const gn = this.cx(this.asFunctionOfX(args[1], ctx), ctx);
+        gn.evaluate({ x: 0.37 });
+        const g = (x) => this.safeEval(gn, { x }) ?? NaN;
+        const diff2 = (x) => f(x) - g(x);
+        markFinder = (lo, hi) => findRoots(diff2, lo, hi, { touching: true }).filter((x) => continuousAt(f, x, hi - lo) && continuousAt(g, x, hi - lo)).map((x) => ({ x, y: f(x), kind: "intersection" }));
+      } else {
+        const order = callName === "extrema" ? 1 : 2;
+        const dn = this.derivativeFunction(expr, order, ctx);
+        const d = (x) => this.safeEval(dn, { x }) ?? NaN;
+        markFinder = (lo, hi) => order === 1 ? findExtrema(f, d, lo, hi) : findInflections(f, d, lo, hi);
+      }
+      return { ...base, kind: "marks", fn, markFinder, showCoords };
     }
     if (call && callName === "taylor") {
       const args = this.splitTopLevelArgs(call.args);
@@ -46628,7 +47569,242 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       return { ...base, kind: "complex", fn: compiled, complexStyle };
     }
     compiled.evaluate({ x: 1 });
-    return { ...base, kind: "function", fn: compiled };
+    return {
+      ...base,
+      kind: "function",
+      fn: compiled,
+      discontinuityHints: this.denominatorHints(normalized, ctx, piecewise.hints)
+    };
+  }
+  /** Fills an HTML element with text, rendering $...$ parts with Obsidian's MathJax. */
+  fillMathText(el, text) {
+    if (!hasMath(text)) {
+      el.setText(text);
+      return;
+    }
+    for (const part of splitMath(text)) {
+      if (!part.math) {
+        el.appendChild(document.createTextNode(part.text));
+        continue;
+      }
+      try {
+        el.appendChild((0, import_obsidian.renderMath)(part.text, false));
+        this.mathRendered = true;
+      } catch {
+        el.appendChild(document.createTextNode(texToPlain(`$${part.text}$`)));
+      }
+    }
+  }
+  /**
+   * A text label in the SVG. Plain labels are SVG <text>; labels with $...$ become a
+   * <foreignObject> holding MathJax output, with a plain-text fallback for export.
+   */
+  svgLabel(text, x, y, anchor, style) {
+    const ns = "http://www.w3.org/2000/svg";
+    if (!hasMath(text)) {
+      const t = document.createElementNS(ns, "text");
+      t.setAttribute("x", x.toFixed(1));
+      t.setAttribute("y", y.toFixed(1));
+      t.setAttribute("text-anchor", anchor);
+      t.setAttribute("fill", style.color);
+      t.setAttribute("stroke", style.halo);
+      t.setAttribute("stroke-width", String(style.haloWidth ?? 4.5));
+      t.setAttribute("stroke-linejoin", "round");
+      t.setAttribute("paint-order", "stroke fill");
+      t.setAttribute("font-family", TIKZ_FONT_FAMILY);
+      t.setAttribute("font-size", String(style.size));
+      if (style.weight) t.setAttribute("font-weight", style.weight);
+      t.textContent = text;
+      return t;
+    }
+    const width = 480;
+    const height = style.size * 2.4;
+    const fo = document.createElementNS(ns, "foreignObject");
+    const left = anchor === "start" ? x : anchor === "end" ? x - width : x - width / 2;
+    fo.setAttribute("x", left.toFixed(1));
+    fo.setAttribute("y", (y - style.size * 1.55).toFixed(1));
+    fo.setAttribute("width", String(width));
+    fo.setAttribute("height", height.toFixed(1));
+    fo.setAttribute("data-qp-plain", texToPlain(text));
+    fo.setAttribute("data-qp-anchor", anchor);
+    fo.setAttribute("data-qp-x", x.toFixed(1));
+    fo.setAttribute("data-qp-y", y.toFixed(1));
+    fo.setAttribute("data-qp-color", style.color);
+    fo.setAttribute("data-qp-size", String(style.size));
+    fo.classList.add("qp-math-label");
+    const div3 = document.createElement("div");
+    div3.classList.add("qp-math-label-inner");
+    div3.setCssProps({
+      "--qp-label-color": style.color,
+      "--qp-label-halo": style.halo,
+      "--qp-label-size": `${style.size}px`,
+      "--qp-label-align": anchor === "start" ? "flex-start" : anchor === "end" ? "flex-end" : "center"
+    });
+    this.fillMathText(div3, text);
+    fo.appendChild(div3);
+    return fo;
+  }
+  /** Copy of the SVG for export: math labels become plain <text> (MathJax HTML can't be embedded). */
+  exportableSvg(svg) {
+    const clone5 = svg.cloneNode(true);
+    for (const fo of Array.from(clone5.querySelectorAll("foreignObject.qp-math-label"))) {
+      const t = this.svgLabel(
+        fo.getAttribute("data-qp-plain") ?? "",
+        Number(fo.getAttribute("data-qp-x")),
+        Number(fo.getAttribute("data-qp-y")),
+        fo.getAttribute("data-qp-anchor") ?? "start",
+        {
+          color: fo.getAttribute("data-qp-color") ?? "currentColor",
+          halo: "none",
+          size: Number(fo.getAttribute("data-qp-size") ?? 18),
+          haloWidth: 0
+        }
+      );
+      fo.replaceWith(t);
+    }
+    return clone5;
+  }
+  // ---------------------------------------------------------------------------------------
+  // Log axes
+  // ---------------------------------------------------------------------------------------
+  /** Window for blocks with a log axis: decades around the visible values. */
+  computeLogBounds(items, manual, axes) {
+    const linear = this.computeAxisBounds(items);
+    let [xMin, xMax] = manual ? [manual.xMin, manual.xMax] : [linear.xMin, linear.xMax];
+    if (axes.logX && !manual) {
+      const xs = [];
+      for (const it of items) {
+        if (it.point) xs.push(it.point.x);
+        if (it.areaRange) xs.push(...it.areaRange);
+        for (const m of it.markers ?? []) xs.push(m.x);
+      }
+      [xMin, xMax] = logRange(xs.concat([0.1, 100]), [0.1, 100]);
+    }
+    if (manual) return { xMin, xMax, yMin: manual.yMin, yMax: manual.yMax };
+    if (!axes.logY) return { xMin, xMax, yMin: linear.yMin, yMax: linear.yMax };
+    const ys = [];
+    const n = 400;
+    const xAt = (i2) => axes.logX ? xMin * Math.pow(xMax / xMin, i2 / n) : xMin + (xMax - xMin) * i2 / n;
+    for (const it of items) {
+      if (it.point) ys.push(it.point.y);
+      for (const m of it.markers ?? []) ys.push(m.y);
+      if ((it.kind === "function" || it.kind === "area" || it.kind === "riemann") && it.fn) {
+        for (let i2 = 0; i2 <= n; i2++) {
+          const y = this.safeEval(it.fn, { x: xAt(i2) });
+          if (y !== null) ys.push(y);
+        }
+      } else if (it.kind === "parametric" && it.paramX && it.paramY && it.paramRange) {
+        const [t0, t1] = it.paramRange;
+        for (let i2 = 0; i2 <= n; i2++) {
+          const y = this.safeEval(it.paramY, { t: t0 + (t1 - t0) * i2 / n });
+          if (y !== null) ys.push(y);
+        }
+      }
+    }
+    const [yMin, yMax] = logRange(ys, [0.1, 100]);
+    return { xMin, xMax, yMin, yMax };
+  }
+  // ---------------------------------------------------------------------------------------
+  // Piecewise definitions
+  // ---------------------------------------------------------------------------------------
+  /**
+   * Replaces each `{cond: expr, ..., expr}` in a line by a call `__pwN(x)` of a helper function
+   * in the block scope. Returns the new line and the x-values where conditions switch
+   * (from comparisons of x with a constant), used to place jump dots exactly.
+   */
+  expandPiecewise(body, ctx) {
+    if (!body.includes("{")) return { body, hints: [] };
+    const hints = [];
+    let out = body;
+    for (const [start, end] of findBraceGroups(body).reverse()) {
+      const pieces = parsePiecewise(body.slice(start, end));
+      if (!pieces) continue;
+      const source = piecewiseToConditional(pieces);
+      const compiled = this.cx(source, ctx);
+      const used = new Set(
+        parse3(this.prepare(source, ctx)).filter((n) => n.type === "SymbolNode").map((n) => n.name)
+      );
+      const vars = ["x", "y", "t"].filter((v) => used.has(v));
+      const name324 = `__pw${ctx.pieces = (ctx.pieces ?? 0) + 1}`;
+      ctx.scope[name324] = (...args) => compiled.evaluate(Object.fromEntries(vars.map((v, i2) => [v, args[i2]])));
+      compiled.evaluate(Object.fromEntries(vars.map((v) => [v, 0.37])));
+      for (const p of pieces) if (p.cond) hints.push(...this.conditionBoundaries(p.cond, ctx));
+      out = out.slice(0, start) + `${name324}(${vars.join(", ")})` + out.slice(end);
+    }
+    return { body: out, hints };
+  }
+  /** Constants c in comparisons like x < c, c <= x < d, x == c. */
+  conditionBoundaries(cond, ctx) {
+    const out = [];
+    const relational = /* @__PURE__ */ new Set(["smaller", "larger", "smallerEq", "largerEq", "equal", "unequal"]);
+    const isX = (n) => n.type === "SymbolNode" && n.name === "x";
+    const mentionsX = (n) => n.filter((m) => isX(m)).length > 0;
+    const tryPair = (a, b) => {
+      if (isX(a) && !mentionsX(b)) {
+        try {
+          const v = Number(this.bindScope(compile(b.toString()), ctx).evaluate());
+          if (Number.isFinite(v)) out.push(v);
+        } catch {
+        }
+      }
+    };
+    try {
+      const root = parse3(this.prepare(cond.replace(/≤/g, "<=").replace(/≥/g, ">="), ctx));
+      root.filter(() => true).forEach((n) => {
+        const operands = n.type === "RelationalNode" ? n.params : n.type === "OperatorNode" && relational.has(String(n.fn)) ? n.args : null;
+        if (!operands) return;
+        for (let i2 = 0; i2 + 1 < operands.length; i2++) {
+          tryPair(operands[i2], operands[i2 + 1]);
+          tryPair(operands[i2 + 1], operands[i2]);
+        }
+      });
+    } catch {
+    }
+    return out;
+  }
+  /**
+   * Likely discontinuities of an expression in [lo, hi]: zeros of denominators (including
+   * those of tan, cot, sec, csc and of user functions called as f(x)), plus fixed hints.
+   */
+  denominatorHints(expr, ctx, fixed) {
+    const denominators = [];
+    const visit = (node, depth) => {
+      if (depth > 4) return;
+      node.filter(() => true).forEach((n) => {
+        if (n.type === "OperatorNode" && n.op === "/" && n.args?.[1]) denominators.push(n.args[1].toString());
+        if (n.type === "OperatorNode" && n.op === "^" && n.args?.[1]) {
+          const ex = n.args[1].toString().replace(/[()\s]/g, "");
+          if (/^-\d/.test(ex) && n.args[0]) denominators.push(n.args[0].toString());
+        }
+        if (n.type === "FunctionNode" && n.args?.length === 1) {
+          const name324 = n.fn?.name ?? "";
+          const arg2 = n.args[0].toString();
+          if (name324 === "tan" || name324 === "sec") denominators.push(`cos(${arg2})`);
+          if (name324 === "cot" || name324 === "csc") denominators.push(`sin(${arg2})`);
+          const def = ctx.defs.get(name324);
+          if (def && def.param === "x" && arg2.trim() === "x") {
+            visit(def.body, depth + 1);
+          }
+        }
+      });
+    };
+    try {
+      visit(parse3(expr), 0);
+    } catch {
+    }
+    const fns = denominators.slice(0, 12).flatMap((d) => {
+      try {
+        const fn = this.bindScope(compile(d), ctx);
+        return [(x) => this.safeEval(fn, { x }) ?? NaN];
+      } catch {
+        return [];
+      }
+    });
+    return (lo, hi) => {
+      const out = fixed.filter((h) => h > lo && h < hi);
+      for (const g of fns) out.push(...findRoots(g, lo, hi, { samples: 800, touching: true }).slice(0, 80));
+      return out;
+    };
   }
   // ---------------------------------------------------------------------------------------
   // Expression helpers: block scope, user functions, derivatives
@@ -46730,6 +47906,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
         return derivativeAt(node, "x", x, order, ctx);
       } catch (err) {
         if (err instanceof UnsupportedError) return numeric3(x);
+        if (err instanceof RangeError) return NaN;
         throw err;
       }
     });
@@ -47366,16 +48543,16 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
   }
   async copySvg(svg) {
     try {
-      await navigator.clipboard.writeText(new XMLSerializer().serializeToString(svg));
-      new import_obsidian.Notice("QuickPlot: SVG copied to the clipboard");
+      await navigator.clipboard.writeText(new XMLSerializer().serializeToString(this.exportableSvg(svg)));
+      new import_obsidian.Notice("Plot MD: SVG copied to the clipboard");
     } catch (err) {
-      new import_obsidian.Notice(`QuickPlot: could not copy SVG (${err.message})`);
+      new import_obsidian.Notice(`Plot MD: could not copy SVG (${err.message})`);
     }
   }
   /** Rasterises the plot at 2× and copies it as a PNG, on the note's background color. */
   async copyPng(svg, svgHeight, isDark) {
     try {
-      const source = new XMLSerializer().serializeToString(svg);
+      const source = new XMLSerializer().serializeToString(this.exportableSvg(svg));
       const img = new Image();
       await new Promise((resolve2, reject) => {
         img.onload = () => resolve2();
@@ -47395,9 +48572,9 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       const blob = await new Promise((resolve2) => canvas.toBlob(resolve2, "image/png"));
       if (!blob) throw new Error("PNG encoding failed");
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      new import_obsidian.Notice("QuickPlot: PNG copied to the clipboard");
+      new import_obsidian.Notice("Plot MD: PNG copied to the clipboard");
     } catch (err) {
-      new import_obsidian.Notice(`QuickPlot: could not copy PNG (${err.message})`);
+      new import_obsidian.Notice(`Plot MD: could not copy PNG (${err.message})`);
     }
   }
   /**
@@ -47515,6 +48692,27 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
         });
         return true;
       }
+      case "marks": {
+        if (!item.markFinder) return true;
+        const inWindow = (p) => Number.isFinite(p.y) && p.y >= bounds.yMin && p.y <= bounds.yMax && (!g.logY || p.y > 0);
+        const pts = item.markFinder(bounds.xMin, bounds.xMax).filter(inWindow);
+        for (const p of pts) {
+          const dot2 = document.createElementNS(ns, "circle");
+          dot2.setAttribute("cx", toSvgX(p.x).toFixed(1));
+          dot2.setAttribute("cy", toSvgY(p.y).toFixed(1));
+          dot2.setAttribute("r", String(width * 1.7));
+          dot2.setAttribute("fill", item.color);
+          dot2.setAttribute("stroke", haloColor);
+          dot2.setAttribute("stroke-width", "1.5");
+          g.dotGroup.appendChild(dot2);
+        }
+        item.pointLabels = item.showCoords !== false && pts.length <= 12 ? pts.map((p) => ({
+          x: p.x,
+          y: p.y,
+          text: `(${formatCoordinate(p.x)}, ${formatCoordinate(p.y)})`
+        })) : [];
+        return true;
+      }
       default:
         return false;
     }
@@ -47528,7 +48726,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     if (norm2 <= 7) return 5 * mag;
     return 10 * mag;
   }
-  buildSvgElement(items, bounds, isDark, layout, complexItem) {
+  buildSvgElement(items, bounds, isDark, layout, complexItem, axes = defaultAxisOptions()) {
     const { svgHeight, plotBottom, plotHeight } = layout;
     const complexMode = complexItem !== null || items.some((it) => it.kind === "heatmap");
     const imaginaryAxis = complexItem !== null || layout.imaginaryTicks === true;
@@ -47542,8 +48740,12 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     const axisColor = isDark ? "#d4d4d8" : "#333333";
     const gridColor = complexMode ? isDark ? "rgba(0, 0, 0, 0.28)" : "rgba(255, 255, 255, 0.45)" : isDark ? "#333842" : "#d4d4d4";
     const haloColor = isDark ? "#1e1e22" : "#ffffff";
-    const toSvgX = (mx) => PLOT_LEFT + (mx - bounds.xMin) / (bounds.xMax - bounds.xMin) * PLOT_WIDTH;
-    const toSvgY = (my) => PLOT_TOP + (bounds.yMax - my) / (bounds.yMax - bounds.yMin) * plotHeight;
+    const lx0 = Math.log10(bounds.xMin);
+    const lx1 = Math.log10(bounds.xMax);
+    const ly0 = Math.log10(bounds.yMin);
+    const ly1 = Math.log10(bounds.yMax);
+    const toSvgX = axes.logX ? (mx) => mx > 0 ? PLOT_LEFT + (Math.log10(mx) - lx0) / (lx1 - lx0) * PLOT_WIDTH : PLOT_LEFT - 1e4 : (mx) => PLOT_LEFT + (mx - bounds.xMin) / (bounds.xMax - bounds.xMin) * PLOT_WIDTH;
+    const toSvgY = axes.logY ? (my) => my > 0 ? PLOT_TOP + (ly1 - Math.log10(my)) / (ly1 - ly0) * plotHeight : plotBottom + 1e4 : (my) => PLOT_TOP + (bounds.yMax - my) / (bounds.yMax - bounds.yMin) * plotHeight;
     const originX = Math.max(PLOT_LEFT, Math.min(PLOT_RIGHT, toSvgX(0)));
     const originY = Math.max(PLOT_TOP + 12, Math.min(plotBottom - 12, toSvgY(0)));
     const haloTickLabel = (el) => {
@@ -47609,37 +48811,40 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       }
     }
     const xStep = this.getNiceStep(bounds.xMax - bounds.xMin, 6);
-    const xTicks = [];
-    const firstXTick = Math.ceil(bounds.xMin / xStep) * xStep;
-    for (let t = firstXTick; t <= bounds.xMax; t = Number((t + xStep).toFixed(6))) {
-      if (Math.abs(t) > 1e-6 && toSvgX(t) > PLOT_LEFT + 18 && toSvgX(t) < PLOT_RIGHT - 18) {
-        xTicks.push(t);
+    const linearTicks = (lo, hi, step) => {
+      const out = [];
+      const first = Math.ceil(lo / step) * step;
+      for (let t = first; t <= hi; t = Number((t + step).toFixed(6))) {
+        if (Math.abs(t) > 1e-6) out.push({ value: t, label: this.formatTickLabel(t) });
       }
-    }
+      return out;
+    };
+    const xTicks = (axes.logX ? logTicks(bounds.xMin, bounds.xMax) : axes.piX ? piTicks(bounds.xMin, bounds.xMax) : linearTicks(bounds.xMin, bounds.xMax, xStep)).filter((t) => toSvgX(t.value) > PLOT_LEFT + 18 && toSvgX(t.value) < PLOT_RIGHT - 18);
     const gridGroup = document.createElementNS(ns, "g");
     for (const tick of xTicks) {
-      const px = toSvgX(tick);
+      const px = toSvgX(tick.value);
       const line = document.createElementNS(ns, "line");
       line.setAttribute("x1", px.toFixed(1));
       line.setAttribute("y1", "10");
       line.setAttribute("x2", px.toFixed(1));
-      line.setAttribute("y2", String(complexMode ? plotBottom : svgHeight));
+      line.setAttribute("y2", String(complexMode || axes.logY ? plotBottom : svgHeight));
       line.setAttribute("stroke", gridColor);
       line.setAttribute("stroke-width", "1.1");
+      if (tick.minor) line.setAttribute("stroke-opacity", "0.45");
       gridGroup.appendChild(line);
     }
     const yExpanded = bounds.yMin < this.settings.defaultYMin || bounds.yMax > this.settings.defaultYMax;
     const yTicks = [];
-    if (yExpanded || complexMode || layout.forceYTicks) {
-      const yStep = imaginaryAxis ? this.getNiceStep(
+    if (yExpanded || complexMode || layout.forceYTicks || axes.logY || axes.piY) {
+      const yStep = axes.equalAspect ? xStep : imaginaryAxis ? this.getNiceStep(
         bounds.yMax - bounds.yMin,
         Math.max(3, Math.round(6 * plotHeight / PLOT_WIDTH))
       ) : this.getNiceStep(bounds.yMax - bounds.yMin, 5);
-      const firstYTick = Math.ceil(bounds.yMin / yStep) * yStep;
-      for (let t = firstYTick; t <= bounds.yMax; t = Number((t + yStep).toFixed(6))) {
-        if (Math.abs(t) > 1e-6 && toSvgY(t) > PLOT_TOP + 16 && toSvgY(t) < plotBottom - 10) {
+      const candidates = axes.logY ? logTicks(bounds.yMin, bounds.yMax) : axes.piY ? piTicks(bounds.yMin, bounds.yMax, 5) : linearTicks(bounds.yMin, bounds.yMax, yStep);
+      for (const t of candidates) {
+        const py = toSvgY(t.value);
+        if (py > PLOT_TOP + 16 && py < plotBottom - 10) {
           yTicks.push(t);
-          const py = toSvgY(t);
           const hline = document.createElementNS(ns, "line");
           hline.setAttribute("x1", String(PLOT_LEFT));
           hline.setAttribute("y1", py.toFixed(1));
@@ -47648,11 +48853,12 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
           hline.setAttribute("stroke", gridColor);
           hline.setAttribute("stroke-width", "1");
           hline.setAttribute("stroke-dasharray", "3, 3");
+          if (t.minor) hline.setAttribute("stroke-opacity", "0.45");
           gridGroup.appendChild(hline);
         }
       }
     }
-    svg.appendChild(gridGroup);
+    if (!axes.hideGrid) svg.appendChild(gridGroup);
     const areaGroup = document.createElementNS(ns, "g");
     areaGroup.setAttribute("clip-path", `url(#${clipId})`);
     for (const item of items) {
@@ -47694,6 +48900,8 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     }
     svg.appendChild(areaGroup);
     const axesGroup = document.createElementNS(ns, "g");
+    const xAxisGroup = document.createElementNS(ns, "g");
+    const yAxisGroup = document.createElementNS(ns, "g");
     const xAxis = document.createElementNS(ns, "line");
     xAxis.setAttribute("x1", String(PLOT_LEFT));
     xAxis.setAttribute("y1", originY.toFixed(1));
@@ -47701,14 +48909,14 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     xAxis.setAttribute("y2", originY.toFixed(1));
     xAxis.setAttribute("stroke", axisColor);
     xAxis.setAttribute("stroke-width", "1.6");
-    axesGroup.appendChild(xAxis);
+    xAxisGroup.appendChild(xAxis);
     const xArrow = document.createElementNS(ns, "polygon");
     xArrow.setAttribute(
       "points",
       `${PLOT_RIGHT + 8},${originY.toFixed(1)} ${PLOT_RIGHT - 5},${(originY - 5.5).toFixed(1)} ${PLOT_RIGHT - 5},${(originY + 5.5).toFixed(1)}`
     );
     xArrow.setAttribute("fill", axisColor);
-    axesGroup.appendChild(xArrow);
+    xAxisGroup.appendChild(xArrow);
     const yAxis = document.createElementNS(ns, "line");
     yAxis.setAttribute("x1", originX.toFixed(1));
     yAxis.setAttribute("y1", String(svgHeight));
@@ -47716,16 +48924,17 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     yAxis.setAttribute("y2", "20");
     yAxis.setAttribute("stroke", axisColor);
     yAxis.setAttribute("stroke-width", "1.6");
-    axesGroup.appendChild(yAxis);
+    yAxisGroup.appendChild(yAxis);
     const yArrow = document.createElementNS(ns, "polygon");
     yArrow.setAttribute(
       "points",
       `${originX.toFixed(1)},11 ${(originX - 5.5).toFixed(1)},24 ${(originX + 5.5).toFixed(1)},24`
     );
     yArrow.setAttribute("fill", axisColor);
-    axesGroup.appendChild(yArrow);
+    yAxisGroup.appendChild(yArrow);
     for (const tick of xTicks) {
-      const px = toSvgX(tick);
+      if (tick.minor) continue;
+      const px = toSvgX(tick.value);
       const tickMark = document.createElementNS(ns, "line");
       tickMark.setAttribute("x1", px.toFixed(1));
       tickMark.setAttribute("y1", (originY - 6).toFixed(1));
@@ -47733,7 +48942,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       tickMark.setAttribute("y2", (originY + 6).toFixed(1));
       tickMark.setAttribute("stroke", axisColor);
       tickMark.setAttribute("stroke-width", "1.6");
-      axesGroup.appendChild(tickMark);
+      xAxisGroup.appendChild(tickMark);
       const label = document.createElementNS(ns, "text");
       label.setAttribute("x", px.toFixed(1));
       label.setAttribute("y", (originY + 28).toFixed(1));
@@ -47741,12 +48950,13 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       label.setAttribute("fill", axisColor);
       label.setAttribute("font-family", TIKZ_FONT_FAMILY);
       label.setAttribute("font-size", "20");
-      label.textContent = this.formatTickLabel(tick);
+      label.textContent = tick.label;
       haloTickLabel(label);
-      axesGroup.appendChild(label);
+      xAxisGroup.appendChild(label);
     }
     for (const tick of yTicks) {
-      const py = toSvgY(tick);
+      if (tick.minor) continue;
+      const py = toSvgY(tick.value);
       const tickMark = document.createElementNS(ns, "line");
       tickMark.setAttribute("x1", (originX - 5).toFixed(1));
       tickMark.setAttribute("y1", py.toFixed(1));
@@ -47754,19 +48964,20 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       tickMark.setAttribute("y2", py.toFixed(1));
       tickMark.setAttribute("stroke", axisColor);
       tickMark.setAttribute("stroke-width", "1.5");
-      axesGroup.appendChild(tickMark);
+      yAxisGroup.appendChild(tickMark);
+      const inside = (axes.logX || axes.logY) && originX < PLOT_LEFT + 30;
       const label = document.createElementNS(ns, "text");
-      label.setAttribute("x", (originX - 10).toFixed(1));
+      label.setAttribute("x", (inside ? originX + 10 : originX - 10).toFixed(1));
       label.setAttribute("y", (py + 6).toFixed(1));
-      label.setAttribute("text-anchor", "end");
+      label.setAttribute("text-anchor", inside ? "start" : "end");
       label.setAttribute("fill", axisColor);
       label.setAttribute("font-family", TIKZ_FONT_FAMILY);
       label.setAttribute("font-size", "17");
-      label.textContent = imaginaryAxis ? formatImaginaryTick(tick) : this.formatTickLabel(tick);
+      label.textContent = imaginaryAxis ? formatImaginaryTick(tick.value) : tick.label;
       haloTickLabel(label);
-      axesGroup.appendChild(label);
+      yAxisGroup.appendChild(label);
     }
-    if (bounds.xMin < 0 && bounds.xMax > 0 && bounds.yMin < 0 && bounds.yMax > 0) {
+    if (!axes.hideXAxis && !axes.hideYAxis && !axes.logX && !axes.logY && bounds.xMin < 0 && bounds.xMax > 0 && bounds.yMin < 0 && bounds.yMax > 0) {
       const zeroLabel = document.createElementNS(ns, "text");
       zeroLabel.setAttribute("x", (originX - 10).toFixed(1));
       zeroLabel.setAttribute("y", (originY + 26).toFixed(1));
@@ -47778,9 +48989,13 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       haloTickLabel(zeroLabel);
       axesGroup.appendChild(zeroLabel);
     }
+    if (!axes.hideXAxis) axesGroup.appendChild(xAxisGroup);
+    if (!axes.hideYAxis) axesGroup.appendChild(yAxisGroup);
     svg.appendChild(axesGroup);
     const plotGroup = document.createElementNS(ns, "g");
     plotGroup.setAttribute("clip-path", `url(#${clipId})`);
+    const dotGroup = document.createElementNS(ns, "g");
+    dotGroup.setAttribute("clip-path", `url(#${clipId})`);
     for (const item of items) {
       const dashArray = this.getDashArray(item.lineStyle, this.settings.strokeWidth);
       if (this.drawExtraItem(item, plotGroup, {
@@ -47790,7 +49005,9 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
         toSvgX,
         toSvgY,
         dashArray,
-        haloColor
+        haloColor,
+        dotGroup,
+        logY: axes.logY
       })) {
       } else if (item.kind === "ode" && item.fn) {
         if (item.odeField) {
@@ -47831,7 +49048,25 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
           plotGroup.appendChild(dot2);
         }
       } else if (item.kind === "function" && item.fn) {
-        const d = this.sampleFunctionPath(item.fn, bounds, toSvgX, toSvgY);
+        let breaks = [];
+        if (item.discontinuityHints && this.settings.markDiscontinuities && !axes.logX && !axes.logY) {
+          const fn = item.fn;
+          const f = (x) => this.safeEval(fn, { x }) ?? NaN;
+          const found = findDiscontinuities(
+            f,
+            bounds.xMin,
+            bounds.xMax,
+            bounds.yMax - bounds.yMin,
+            item.discontinuityHints(bounds.xMin, bounds.xMax)
+          );
+          breaks = found.map((d2) => d2.x);
+          this.drawDiscontinuities(found, item, plotGroup, dotGroup, { bounds, toSvgX, toSvgY, haloColor, svgHeight });
+        }
+        const d = this.sampleFunctionPath(item.fn, bounds, toSvgX, toSvgY, {
+          logX: axes.logX,
+          logY: axes.logY,
+          breaks
+        });
         if (d) {
           const path = document.createElementNS(ns, "path");
           path.setAttribute("d", d);
@@ -47899,6 +49134,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       }
     }
     svg.appendChild(plotGroup);
+    if (dotGroup.childNodes.length > 0) svg.appendChild(dotGroup);
     if (heatmaps.length > 0) {
       const { lo, hi } = heatmaps[0];
       const gradId = `qp-viridis-${Math.random().toString(36).slice(2, 9)}`;
@@ -47948,11 +49184,55 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     }
     const labelGroup = document.createElementNS(ns, "g");
     const placedBoxes = [];
+    if (axes.xLabel && !axes.hideXAxis) {
+      const x = PLOT_RIGHT - 4;
+      const y = originY - 12;
+      labelGroup.appendChild(
+        this.svgLabel(axes.xLabel, x, y, "end", { color: axisColor, halo: haloColor, size: 19 })
+      );
+      placedBoxes.push(this.makeLabelBox(x, y, visibleLength(axes.xLabel) * 10 + 10, 22, "end"));
+    }
+    if (axes.yLabel && !axes.hideYAxis) {
+      const x = originX + 14;
+      const y = PLOT_TOP + 14;
+      labelGroup.appendChild(
+        this.svgLabel(axes.yLabel, x, y, "start", { color: axisColor, halo: haloColor, size: 19 })
+      );
+      placedBoxes.push(this.makeLabelBox(x, y, visibleLength(axes.yLabel) * 10 + 10, 22, "start"));
+    }
+    const labelledPoints = /* @__PURE__ */ new Set();
+    for (const item of items) {
+      for (const p of item.pointLabels ?? []) {
+        const sx = toSvgX(p.x);
+        const sy = toSvgY(p.y);
+        const key = `${p.text}@${sx.toFixed(0)},${sy.toFixed(0)}`;
+        if (labelledPoints.has(key)) continue;
+        labelledPoints.add(key);
+        const w = p.text.length * 8.4 + 6;
+        const nearRight = sx > PLOT_RIGHT - w - 10;
+        const anchor = nearRight ? "end" : "start";
+        const x = nearRight ? sx - 8 : sx + 8;
+        for (const y of [sy - 10, sy + 24, sy - 30, sy + 44]) {
+          if (y < PLOT_TOP + 14 || y > svgHeight - 4) continue;
+          const box = this.makeLabelBox(x, y, w, 18, anchor);
+          if (placedBoxes.some((b) => this.boxesOverlap(b, box))) continue;
+          placedBoxes.push(box);
+          labelGroup.appendChild(
+            this.svgLabel(p.text, x, y, anchor, { color: item.color, halo: haloColor, size: 15, haloWidth: 4 })
+          );
+          break;
+        }
+      }
+    }
     for (const item of items) {
       if (!item.label) continue;
-      const candidate = this.computeLabelPlacement(item, bounds, toSvgX, toSvgY);
+      const candidate = this.computeLabelPlacement(item, bounds, toSvgX, toSvgY, {
+        x: axes.logX,
+        y: axes.logY,
+        plotHeight
+      });
       if (!candidate) continue;
-      const estWidth = Math.max(28, item.label.length * 10 + 10);
+      const estWidth = Math.max(28, visibleLength(item.label) * 10 + 10);
       const estHeight = 22;
       let x = candidate.x;
       let anchor = candidate.anchor;
@@ -47975,25 +49255,14 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
           break;
         }
       }
-      const textEl = document.createElementNS(ns, "text");
-      textEl.setAttribute("x", x.toFixed(1));
-      textEl.setAttribute("y", y.toFixed(1));
-      textEl.setAttribute("text-anchor", anchor);
-      textEl.setAttribute("fill", item.color);
-      textEl.setAttribute("stroke", haloColor);
-      textEl.setAttribute("stroke-width", "4.5");
-      textEl.setAttribute("stroke-linejoin", "round");
-      textEl.setAttribute("paint-order", "stroke fill");
-      textEl.setAttribute("font-family", TIKZ_FONT_FAMILY);
-      textEl.setAttribute("font-size", "20");
-      textEl.setAttribute("font-weight", "500");
-      textEl.textContent = item.label;
-      labelGroup.appendChild(textEl);
+      labelGroup.appendChild(
+        this.svgLabel(item.label, x, y, anchor, { color: item.color, halo: haloColor, size: 20, weight: "500" })
+      );
     }
     svg.appendChild(labelGroup);
     return svg;
   }
-  computeLabelPlacement(item, bounds, toSvgX, toSvgY) {
+  computeLabelPlacement(item, bounds, toSvgX, toSvgY, log5) {
     const xSpan = bounds.xMax - bounds.xMin;
     const ySpan = bounds.yMax - bounds.yMin;
     if (item.kind === "point" && item.point) {
@@ -48093,6 +49362,21 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
           };
         }
       }
+      if (log5 && (log5.x || log5.y)) {
+        const top = PLOT_TOP + 0.1 * log5.plotHeight;
+        const bottom = PLOT_TOP + 0.9 * log5.plotHeight;
+        for (let i2 = 0; i2 <= 500; i2++) {
+          const sx = PLOT_RIGHT - 0.06 * PLOT_WIDTH - 0.88 * PLOT_WIDTH * i2 / 500;
+          const frac = (sx - PLOT_LEFT) / PLOT_WIDTH;
+          const x = log5.x ? bounds.xMin * Math.pow(bounds.xMax / bounds.xMin, frac) : bounds.xMin + frac * xSpan;
+          const y = this.safeEval(item.fn, { x });
+          if (y === null || log5.y && y <= 0) continue;
+          const sy = toSvgY(y);
+          if (sy < top || sy > bottom) continue;
+          return { x: sx - 10, y: sy - 10, anchor: "end" };
+        }
+        return null;
+      }
       const rightLimit = bounds.xMax - xSpan * 0.06;
       const leftLimit = bounds.xMin + xSpan * 0.06;
       const yLow = bounds.yMin + ySpan * 0.1;
@@ -48179,40 +49463,73 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     }
     return segments.join(" ");
   }
-  sampleFunctionPath(fn, bounds, toSvgX, toSvgY) {
+  sampleFunctionPath(fn, bounds, toSvgX, toSvgY, opts = {}) {
     const samples = 2400;
+    const logX = opts.logX === true;
+    const logY = opts.logY === true;
+    const T = (v) => logY ? v > 0 ? Math.log10(v) : null : v;
+    const yLo = logY ? Math.log10(bounds.yMin) : bounds.yMin;
+    const yHi = logY ? Math.log10(bounds.yMax) : bounds.yMax;
+    const svgY = (t) => toSvgY(logY ? Math.pow(10, t) : t);
     const xSpan = bounds.xMax - bounds.xMin;
-    const ySpan = bounds.yMax - bounds.yMin;
+    const ySpan = yHi - yLo;
     const dx = xSpan / samples;
+    const lx0 = Math.log10(bounds.xMin);
+    const dlx = (Math.log10(bounds.xMax) - lx0) / samples;
+    const xAt = (i2) => logX ? Math.pow(10, lx0 + i2 * dlx) : bounds.xMin + i2 * dx;
     const padY = ySpan * 0.1;
+    const clampT = (t) => Math.max(yLo - ySpan * 0.3, Math.min(yHi + ySpan * 0.3, t));
+    const evalT = (x) => {
+      const v = this.safeEval(fn, { x });
+      return v === null ? null : T(v);
+    };
+    const breaks = [...opts.breaks ?? []].sort((a, b) => a - b);
+    let bi = 0;
     const segments = [];
     let penDown = false;
     let prevY = null;
     let prevInBounds = false;
+    let prevXOverride = null;
     for (let i2 = 0; i2 <= samples; i2++) {
-      const x = bounds.xMin + i2 * dx;
-      const y = this.safeEval(fn, { x });
+      const x = xAt(i2);
+      while (bi < breaks.length && breaks[bi] <= x) {
+        const b = breaks[bi++];
+        if (i2 === 0) continue;
+        const eps = 1e-9 * xSpan;
+        const yl = evalT(b - eps);
+        if (penDown && yl !== null) {
+          segments.push(`L ${toSvgX(b - eps).toFixed(2)} ${svgY(clampT(yl)).toFixed(2)}`);
+        }
+        penDown = false;
+        const yr = evalT(b + eps);
+        prevY = yr;
+        prevInBounds = yr !== null && yr >= yLo - padY && yr <= yHi + padY;
+        prevXOverride = b + eps;
+        if (yr !== null && prevInBounds) {
+          segments.push(`M ${toSvgX(b + eps).toFixed(2)} ${svgY(yr).toFixed(2)}`);
+          penDown = true;
+        }
+      }
+      const y = evalT(x);
       if (y === null) {
         penDown = false;
         prevY = null;
+        prevXOverride = null;
         continue;
       }
-      const inBounds = y >= bounds.yMin - padY && y <= bounds.yMax + padY;
-      const isJump = prevY !== null && Math.abs(y - prevY) > ySpan * 1.15;
+      const inBounds = y >= yLo - padY && y <= yHi + padY;
+      const isJump = prevXOverride === null && prevY !== null && Math.abs(y - prevY) > ySpan * 1.15;
       if (isJump) {
         penDown = false;
       }
       if (inBounds) {
         const sx = toSvgX(x).toFixed(2);
-        const sy = toSvgY(y).toFixed(2);
+        const sy = svgY(y).toFixed(2);
         if (!penDown) {
           if (prevY !== null && !isJump && !prevInBounds) {
-            const clampedPrevY = Math.max(
-              bounds.yMin - ySpan * 0.3,
-              Math.min(bounds.yMax + ySpan * 0.3, prevY)
-            );
-            const prevSx = toSvgX(x - dx).toFixed(2);
-            const prevSy = toSvgY(clampedPrevY).toFixed(2);
+            const prevX = prevXOverride ?? (logX ? xAt(i2 - 1) : x - dx);
+            const prevSx = toSvgX(prevX).toFixed(2);
+            const prevSy = svgY(clampT(prevY)).toFixed(2);
             segments.push(`M ${prevSx} ${prevSy} L ${sx} ${sy}`);
           } else {
             segments.push(`M ${sx} ${sy}`);
@@ -48223,20 +49540,58 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
         }
       } else {
         if (penDown && !isJump) {
-          const clampedY = Math.max(
-            bounds.yMin - ySpan * 0.3,
-            Math.min(bounds.yMax + ySpan * 0.3, y)
-          );
           const sx = toSvgX(x).toFixed(2);
-          const sy = toSvgY(clampedY).toFixed(2);
+          const sy = svgY(clampT(y)).toFixed(2);
           segments.push(`L ${sx} ${sy}`);
         }
         penDown = false;
       }
       prevY = y;
       prevInBounds = inBounds;
+      prevXOverride = null;
     }
     return segments.join(" ");
+  }
+  /** Dashed lines at poles; open and filled dots at jumps, holes and removable points. */
+  drawDiscontinuities(found, item, lineGroup, dotGroup, g) {
+    const ns = "http://www.w3.org/2000/svg";
+    const w = this.settings.strokeWidth;
+    const visible = (y) => y !== void 0 && y >= g.bounds.yMin && y <= g.bounds.yMax;
+    const dot2 = (x, y, open) => {
+      const c = document.createElementNS(ns, "circle");
+      c.setAttribute("cx", g.toSvgX(x).toFixed(1));
+      c.setAttribute("cy", g.toSvgY(y).toFixed(1));
+      c.setAttribute("r", String(w * 1.6));
+      c.setAttribute("fill", open ? g.haloColor : item.color);
+      c.setAttribute("stroke", item.color);
+      c.setAttribute("stroke-width", open ? String(Math.max(1.5, w * 0.7)) : "0");
+      c.classList.add(open ? "qp-open-dot" : "qp-filled-dot");
+      dotGroup.appendChild(c);
+    };
+    const same = (a, b) => a !== void 0 && b !== void 0 && Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a));
+    for (const d of found) {
+      if (d.kind === "asymptote") {
+        const px = g.toSvgX(d.x).toFixed(1);
+        const line = document.createElementNS(ns, "line");
+        line.setAttribute("x1", px);
+        line.setAttribute("y1", "10");
+        line.setAttribute("x2", px);
+        line.setAttribute("y2", String(g.svgHeight));
+        line.setAttribute("stroke", item.color);
+        line.setAttribute("stroke-width", "1.2");
+        line.setAttribute("stroke-opacity", "0.55");
+        line.setAttribute("stroke-dasharray", "6, 5");
+        line.classList.add("qp-asymptote");
+        lineGroup.appendChild(line);
+        continue;
+      }
+      const filled = d.value;
+      const limits = same(d.left, d.right) ? [d.left] : [d.left, d.right];
+      for (const lim of limits) {
+        if (visible(lim) && !same(lim, filled)) dot2(d.x, lim, true);
+      }
+      if (visible(filled)) dot2(d.x, filled, false);
+    }
   }
   getDashArray(style, width) {
     switch (style) {
@@ -48341,6 +49696,12 @@ var QuickPlotSettingTab = class extends import_obsidian.PluginSettingTab {
     new import_obsidian.Setting(containerEl).setName("Show hover coordinates").setDesc("Displays live (x, y) cursor coordinates when hovering over a graph.").addToggle(
       (toggle) => toggle.setValue(this.plugin.settings.showHoverCoords).onChange(async (value) => {
         this.plugin.settings.showHoverCoords = value;
+        await this.plugin.saveSettings();
+      })
+    );
+    new import_obsidian.Setting(containerEl).setName("Mark discontinuities").setDesc("Draws vertical asymptotes as dashed lines, and holes and jumps as open and filled dots.").addToggle(
+      (toggle) => toggle.setValue(this.plugin.settings.markDiscontinuities).onChange(async (value) => {
+        this.plugin.settings.markDiscontinuities = value;
         await this.plugin.saveSettings();
       })
     );
