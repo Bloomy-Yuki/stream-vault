@@ -1,20 +1,6 @@
 <h1 align="center">Plot MD</h1>
-<p align="center">
-  Fast, clean math plots in Obsidian. Type a formula in a <code>plot</code> code block, get a vector graph.
-</p>
 
-<img src="imgs/plot_mode.gif" width="100%"/>
-
-````markdown
-```plot
-x^2 - 4
-sin(x) [dashed, "$\sin x$"]
-(2, 0) [red]
-```
-````
-
-One expression per line. No `y =`, no YAML, no menus. Colors are picked for you and adapt to light and dark themes.
-
+---
 Plot MD is a fork of [QuickPlot](https://github.com/pensaci/obsidian-quickplot) by pensaci. It adds complex functions, differential equations, implicit curves, calculus tools, sliders and animation, heatmaps, log axes, export and more.
 
 ## Contents
