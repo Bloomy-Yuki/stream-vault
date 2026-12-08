@@ -172,6 +172,7 @@
 		0 0 2px var(--qp-label-halo);
 }
 
-.qp-math-label-inner mjx-container {
-	margin: 0 0.1em !important;
+/* Three classes deep, so it beats the default MathJax margins on its own. */
+.qp-math-label .qp-math-label-inner .qp-math {
+	margin: 0 0.1em;
 }

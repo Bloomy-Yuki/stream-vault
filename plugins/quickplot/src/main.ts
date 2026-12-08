@@ -1320,7 +1320,10 @@ export default class QuickPlotPlugin extends Plugin {
 				continue;
 			}
 			try {
-				el.appendChild(renderMath(part.text, false));
+				const math = renderMath(part.text, false);
+				// A class of our own, so styles.css can target it without the mjx-container tag.
+				math.addClass("qp-math");
+				el.appendChild(math);
 				this.mathRendered = true;
 			} catch {
 				el.appendChild(document.createTextNode(texToPlain(`$${part.text}$`)));

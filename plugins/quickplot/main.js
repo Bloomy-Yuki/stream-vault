@@ -47587,7 +47587,9 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
         continue;
       }
       try {
-        el.appendChild((0, import_obsidian.renderMath)(part.text, false));
+        const math2 = (0, import_obsidian.renderMath)(part.text, false);
+        math2.addClass("qp-math");
+        el.appendChild(math2);
         this.mathRendered = true;
       } catch {
         el.appendChild(document.createTextNode(texToPlain(`$${part.text}$`)));

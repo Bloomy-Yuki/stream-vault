@@ -2,9 +2,9 @@
 
 <p align="center">Math plots in Obsidian from plain formulas. Type an expression in a <code>plot</code> code block and get a clean vector graph.</p>
 
-<p align="center"><img src="imgs/hero_orbital.png" width="90%"/></p>
+Plot MD draws functions, points, areas, parametric and polar curves, implicit curves, differential equations, vector fields, heatmaps and complex functions. It adds calculus tools, sliders with animation, LaTeX labels and export to SVG or PNG. It works on desktop and mobile.
 
-<p align="center"><sub>A 4d hydrogen orbital, |ψ<sub>420</sub>|², drawn by the block below.</sub></p>
+Plot MD is a fork of [QuickPlot](https://github.com/pensaci/obsidian-quickplot) by pensaci.
 
 ```plot
 n = 4
@@ -14,10 +14,7 @@ aspect: equal
 range: [-3, 3, -1.5, 1.5]
 heatmap((2n sqrt(x^2 + y^2))^(2l) exp(-2n sqrt(x^2 + y^2)) laguerre(n - l - 1, 2l + 1, 2n sqrt(x^2 + y^2))^2 legendre(l, m, x / sqrt(x^2 + y^2))^2)
 ```
-
-Plot MD draws functions, points, areas, parametric and polar curves, implicit curves, differential equations, vector fields, heatmaps and complex functions. It adds calculus tools, sliders with animation, LaTeX labels and export to SVG or PNG. It works on desktop and mobile.
-
-Plot MD is a fork of [QuickPlot](https://github.com/pensaci/obsidian-quickplot) by pensaci.
+<p align="center"><sub>A 4d hydrogen orbital, |ψ<sub>420</sub>|², drawn by the block below.</sub></p>
 
 ## Quick start
 
