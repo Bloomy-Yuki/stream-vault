@@ -8,16 +8,16 @@ This is an Obsidian vault (`.obsidian/`, see `Main.md`) for course notes plus a 
 - `.opencode/skills/`, `.claude/skills/`, and `.agents/skills/` contain relative symlinks to `skills/<name>`. Do not edit through them. A new skill needs a symlink in each of the three folders.
 - `Modules/Mymodules/<Module>/` holds course notes and PDFs. `Assignments/Homework/<attempt>/` holds homework attempts. `Review/Reviews.md` defines the Axolotl flashcard format.
 - `Files/` is the default OCR output folder.
-- `plugins/<name>/` holds the source of modified Obsidian plugins (e.g. QuickPlot with complex plotting, fast `zeta` and `height:`). Edit plugins here, not in `.obsidian/plugins/`.
+- The plotting plugin Plot MD (a fork of QuickPlot) is developed outside the vault, in `../plot-md` (https://github.com/Bloomy-Yuki/plot-md). It is installed from the community store into `.obsidian/plugins/plot-md/`.
 
-## Modified plugins
+## Plot MD (`../plot-md`)
 
-- Build inside `plugins/<name>/` (`npm install` once, then `npm run build`; QuickPlot also has `npm test`).
-- Install by copying the built `main.js`, `styles.css` and `manifest.json` into `.obsidian/plugins/<plugin-id>/`. Never touch that folder's `data.json` (user settings).
+- Build and test there: `npm install` once, then `npm run build` and `npm test`.
+- Releases: bump `manifest.json`, `package.json`, `package-lock.json` and `versions.json`, then `gh release create <ver> main.js manifest.json styles.css` (tag = version, no `v`). The store installs from the release; README changes need no release.
+- To test a build before releasing, copy `main.js`, `styles.css` and `manifest.json` into `.obsidian/plugins/plot-md/`. Never touch that folder's `data.json` (user settings). The next store update overwrites the test build.
 - Obsidian keeps the old build in memory. After installing, tell the user to toggle the plugin in Settings → Community plugins or run "Reload app without saving".
-- Updating a plugin from the community store overwrites the installed modified build. Reinstall from `plugins/<name>/` afterwards.
-- Document user-facing features of a modified plugin in the plugin's own docs. For QuickPlot (published as the fork Plot MD, https://github.com/Bloomy-Yuki/plot-md, local clone `../plot-md`): `README.md` (overview with screenshots), `doc.md` (full reference) and `examples.md` (a test-view block for each feature). After changing `plugins/quickplot/`, rsync it (without `node_modules/`) into the clone and push there too.
-- Keep `node_modules/` out of the repo. Don't push to or open PRs against the upstream plugin repos without asking.
+- Docs: `README.md` (overview with screenshots, shown in the store), `doc.md` (full reference) and `examples.md` (a test-view block for each feature).
+- Keep `node_modules/` out of the repo. Don't push to or open PRs against upstream `pensaci/obsidian-quickplot` without asking.
 
 ## Commands
 
