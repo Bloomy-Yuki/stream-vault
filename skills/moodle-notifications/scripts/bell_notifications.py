@@ -31,6 +31,14 @@ def call(url, token, function, **params):
     return result
 
 
+def webservice_url(config):
+    scheme = "http://" if config.get("use_http") else "https://"
+    path = config.get("moodle_path") or "/"
+    if not path.endswith("/"):
+        path += "/"
+    return f"{scheme}{config['moodle_domain']}{path}webservice/rest/server.php"
+
+
 def plain_text(raw):
     text = html.unescape(re.sub(r"<[^>]+>", " ", raw or ""))
     return re.sub(r"\s+", " ", text).strip()
@@ -119,7 +127,7 @@ def main():
     args = parser.parse_args()
 
     config = json.loads(args.config.read_text(encoding="utf-8"))
-    url = f"https://{config['moodle_domain']}/webservice/rest/server.php"
+    url = webservice_url(config)
     tz = zoneinfo.ZoneInfo(args.tz)
     now = datetime.datetime.now(tz)
 

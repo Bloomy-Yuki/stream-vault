@@ -33,4 +33,4 @@ This is an Obsidian vault (`.obsidian/`, see `Main.md`) for course notes plus a 
 
 ## Git
 
-- `.gitignore` excludes `.obsidian/workspace*.json`, plugin `data.json` files, `Files/`, `Assignments/MyAssignments/`, `Modules/Mymodules/`, and PDFs/EPUBs under `Modules/`. Course notes under `Modules/Mymodules/` are not in the repo; the `My` rule matches case-insensitively.
+- `.gitignore` excludes `.obsidian/workspace*.json`, plugin `data.json` files, `Files/Myfiles/`, `Assignments/MyAssignments/`, `Modules/Mymodules/`, and PDFs/EPUBs under `Modules/`. Personal files (Moodle notification log, notes, images) under `Files/Myfiles/` and course notes under `Modules/Mymodules/` are not in the repo, which is public; a separate `[mM][yY]-*` rule ignores any `my-*` file or folder at any depth, in any case.
