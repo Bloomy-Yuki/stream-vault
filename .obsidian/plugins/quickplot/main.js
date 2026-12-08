@@ -48263,6 +48263,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     const style = item.complexStyle ?? this.settings.complexStyle;
     const key = [
       item.rawLabel,
+      item.ctxKey ?? "",
       style,
       this.settings.logIsBase10,
       bounds.xMin,
