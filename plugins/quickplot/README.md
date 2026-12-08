@@ -56,7 +56,7 @@ Hover over a graph to read off coordinates. Two buttons, **Copy SVG** and **Copy
 
 | Functions | Points and lines | Areas | Parametric curves |
 | :---: | :---: | :---: | :---: |
-| <img src="imgs/f2.png"/> | <img src="imgs/f3.png"/> | <img src="imgs/f6.png"/> | <img src="imgs/f5.png"/> |
+| <img src="imgs/basic_functions.png"/> | <img src="imgs/basic_points.png"/> | <img src="imgs/basic_areas.png"/> | <img src="imgs/basic_parametric.png"/> |
 
 ## What you can plot
 
