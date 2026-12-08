@@ -1,10 +1,44 @@
 <h1 align="center">Plot MD</h1>
 
----
-Plot MD is a fork of [QuickPlot](https://github.com/pensaci/obsidian-quickplot) by pensaci. It adds complex functions, differential equations, implicit curves, calculus tools, sliders and animation, heatmaps, log axes, export and more.
+<p align="center">Math plots in Obsidian from plain formulas. Type an expression in a <code>plot</code> code block and get a clean vector graph.</p>
+
+<p align="center"><img src="imgs/hero_orbital.png" width="90%"/></p>
+
+<p align="center"><sub>A 4d hydrogen orbital, |ψ<sub>420</sub>|², drawn by the block below.</sub></p>
+
+```plot
+n = 4
+l = 2
+m = 0
+aspect: equal
+range: [-3, 3, -1.5, 1.5]
+heatmap((2n sqrt(x^2 + y^2))^(2l) exp(-2n sqrt(x^2 + y^2)) laguerre(n - l - 1, 2l + 1, 2n sqrt(x^2 + y^2))^2 legendre(l, m, x / sqrt(x^2 + y^2))^2)
+```
+
+Plot MD draws functions, points, areas, parametric and polar curves, implicit curves, differential equations, vector fields, heatmaps and complex functions. It adds calculus tools, sliders with animation, LaTeX labels and export to SVG or PNG. It works on desktop and mobile.
+
+Plot MD is a fork of [QuickPlot](https://github.com/pensaci/obsidian-quickplot) by pensaci.
+
+## Quick start
+
+1. Install Plot MD from **Settings → Community plugins → Browse** ([installation](#installation)).
+2. In any note, write a `plot` code block with one expression per line:
+
+````markdown
+```plot
+x^2 - 4
+sin^2(x) + 1
+1/(x - 3)
+```
+````
+
+<img src="imgs/basic_functions.png" width="80%"/>
+
+Each line gets its own color, and the colors adapt to light and dark themes. Hover over a graph to read off coordinates.
 
 ## Contents
 
+- [Quick start](#quick-start)
 - [Installation](#installation)
 - [The basics](#the-basics)
 - [What you can plot](#what-you-can-plot)
@@ -17,27 +51,27 @@ Plot MD is a fork of [QuickPlot](https://github.com/pensaci/obsidian-quickplot) 
 - [Block options](#block-options)
 - [Settings](#settings)
 - [Development](#development)
+- [Feedback](#feedback)
 - [Credits and license](#credits-and-license)
 
 For every function and argument, see the full reference in [`doc.md`](doc.md). For a note that exercises every feature, open [`examples.md`](examples.md) inside a vault.
 
 ## Installation
 
-Plot MD is not in the community store yet. Install it with BRAT or by hand.
+**From Obsidian**
 
-**With BRAT**
+1. Open **Settings → Community plugins** and turn off **Restricted mode** if it's on.
+2. Click **Browse**, search for **Plot MD**, then click **Install** and **Enable**.
 
-1. Install and enable **BRAT** from **Settings → Community plugins**.
-2. Run the command **BRAT: Add a beta plugin for testing** and enter `Bloomy-Yuki/plot-md`.
-3. Enable **Plot MD** under **Settings → Community plugins**.
+You can also open the [plugin page](https://obsidian.md/plugins?id=plot-md) and click **Install** there.
 
 **By hand**
 
-1. Download `main.js`, `manifest.json` and `styles.css` from the latest release.
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/Bloomy-Yuki/plot-md/releases/latest).
 2. Put them in `<your vault>/.obsidian/plugins/plot-md/`.
 3. Reload Obsidian and enable **Plot MD**.
 
-> **Using QuickPlot too?** Both plugins listen to `plot` blocks. Disable one of them, or give Plot MD a different keyword under **Settings → Plot MD → Code block keyword**.
+> **Using QuickPlot too?** Both plugins draw `plot` blocks. Disable one of them, or give Plot MD a different keyword under **Settings → Plot MD → Code block keyword**.
 
 ## The basics
 
@@ -52,7 +86,7 @@ Plot MD is not in the community store yet. Install it with BRAT or by hand.
 
 Without `range:`, every graph starts at $[-15, 15] \times [-5, 5]$, so plots across your notes share a scale. The window grows to fit points, vertices and shaded areas, but not endless waves like $\sin x$.
 
-Hover over a graph to read off coordinates. Two buttons, **Copy SVG** and **Copy PNG**, copy the graph for slides or homework.
+Hovering over a graph also shows two buttons, **Copy SVG** and **Copy PNG**, which copy the graph for slides or homework.
 
 | Functions | Points and lines | Areas | Parametric curves |
 | :---: | :---: | :---: | :---: |
@@ -222,7 +256,7 @@ k = 1 [slider: 0.5..4, bounce, duration: 3s]
 sin(k x)
 ```
 
-Sliders also work in piecewise conditions, so one slider can switch between formulas: `{k == 1: ..., k == 2: ..., ...}`. For example, every hydrogen orbital $|\psi_{n\ell m}|^2$ in one heatmap:
+Sliders also work in piecewise conditions, so one slider can switch between formulas: `{k == 1: ..., k == 2: ..., ...}`. For example, every hydrogen orbital $|\psi_{n\ell m}|^2$ in one heatmap, with sliders for $n$, $\ell$ and $m$:
 
 ```plot
 n = 3 [slider: 1..5, step: 1]
@@ -290,6 +324,10 @@ npm test        # unit tests
 ```
 
 The source is in `src/`. `main.ts` holds the plugin, and the numerical parts (ODEs, implicit curves, complex functions, calculus, analysis, orthogonal polynomials) each have their own module.
+
+## Feedback
+
+Found a bug, or a formula that doesn't plot the way you expect? Open an [issue](https://github.com/Bloomy-Yuki/plot-md/issues) with the code block that causes it.
 
 ## Credits and license
 
