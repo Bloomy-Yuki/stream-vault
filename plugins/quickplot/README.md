@@ -5,7 +5,7 @@
 Plot MD draws functions, points, areas, parametric and polar curves, implicit curves, differential equations, vector fields, heatmaps and complex functions. It adds calculus tools, sliders with animation, LaTeX labels and export to SVG or PNG. It works on desktop and mobile.
 
 Plot MD is a fork of [QuickPlot](https://github.com/pensaci/obsidian-quickplot) by pensaci.
-
+![4d hydrogen orbital](imgs/shot_orbital_420.png)
 ```plot
 n = 4
 l = 2
@@ -238,7 +238,7 @@ A line that uses `z` is drawn as a **domain coloring**. The hue shows the argume
 ## Sliders and animation
 
 Any name you assign becomes a parameter. Add `[slider: min..max]` to get a slider above the plot.
-
+![sin(a x) with its Taylor polynomial](imgs/shot_slider_taylor.png)
 ```plot
 a = 1 [slider: 0..5, step: 0.1]
 n = 3 [slider: 0..15, step: 1]
@@ -247,6 +247,7 @@ taylor(sin(a x), 0, n) [dashed]
 ```
 
 Add `play` for a ▶ button that sweeps the slider. `duration: 10s` sets the speed, and `bounce` sweeps back and forth.
+![sin(k x) with a bouncing slider](imgs/shot_slider_bounce.png)
 
 ```plot
 k = 1 [slider: 0.5..4, bounce, duration: 3s]
@@ -254,6 +255,7 @@ sin(k x)
 ```
 
 Sliders also work in piecewise conditions, so one slider can switch between formulas: `{k == 1: ..., k == 2: ..., ...}`. For example, every hydrogen orbital $|\psi_{n\ell m}|^2$ in one heatmap, with sliders for $n$, $\ell$ and $m$:
+![hydrogen orbital with sliders for n, l and m](imgs/shot_orbital_slider.png)
 
 ```plot
 n = 3 [slider: 1..5, step: 1]
