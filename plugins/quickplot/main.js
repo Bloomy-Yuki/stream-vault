@@ -46690,10 +46690,9 @@ function betaAny(a, b) {
     if (a > 0 && b > 0) return Math.exp(lgamma(a) + lgamma(b) - lgamma(a + b));
     return direct;
   }
-  const ga = gamma(a);
-  const gb = gamma(b);
-  const gab = gamma(add2(a, b));
-  return divide2(multiply(ga, gb), gab);
+  const ca = a;
+  const cb = b;
+  return divide2(multiply(gamma(ca), gamma(cb)), gamma(add2(ca, cb)));
 }
 var SCOPE_OVERRIDES = { zeta: fastZeta, erf: erfAny, beta: betaAny, laguerre, legendre, hermite };
 var DEFAULT_SETTINGS = {
@@ -46866,7 +46865,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     const lines = this.blockLines(source);
     const values = this.sliderValues.get(container) ?? {};
     this.sliderValues.set(container, values);
-    let sliders = [];
+    let sliders;
     try {
       sliders = this.findSliders(lines);
     } catch {
@@ -47632,7 +47631,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     fo.setAttribute("data-qp-color", style.color);
     fo.setAttribute("data-qp-size", String(style.size));
     fo.classList.add("qp-math-label");
-    const div3 = document.createElement("div");
+    const div3 = createDiv();
     div3.classList.add("qp-math-label-inner");
     div3.setCssProps({
       "--qp-label-color": style.color,
@@ -47919,7 +47918,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       return taylorCoefficients(node, "x", a, n, ctx);
     } catch (err) {
       if (err instanceof RangeError) {
-        throw new Error(`no Taylor expansion at x = ${a} (${err.message})`);
+        throw new Error(`no Taylor expansion at x = ${a} (${err.message})`, { cause: err });
       }
       if (!(err instanceof UnsupportedError)) throw err;
     }
@@ -48087,7 +48086,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       s = s.replace(/\blog\s*\(/gi, "log10(");
     }
     s = s.replace(/\bln\s*\(/gi, "log(");
-    s = s.replace(/(?<![A-Za-z_\d.])(\d+(?:\.\d+)?)(?=[a-zA-Z(])/g, "$1*");
+    s = s.replace(/(^|[^A-Za-z_\d.])(\d+(?:\.\d+)?)(?=[a-zA-Z(])/g, "$1$2*");
     s = s.replace(/\)([a-zA-Z0-9(])/g, ")*$1");
     return s;
   }
@@ -48273,7 +48272,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     ].join("|");
     const cached = this.complexImageCache.get(key);
     if (cached) return cached;
-    const canvas = document.createElement("canvas");
+    const canvas = createEl("canvas");
     canvas.width = pixelWidth;
     canvas.height = pixelHeight;
     const ctx = canvas.getContext("2d");
@@ -48298,8 +48297,10 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     ctx.putImageData(image, 0, 0);
     const url = canvas.toDataURL("image/png");
     if (this.complexImageCache.size >= COMPLEX_CACHE_LIMIT) {
-      const oldest = this.complexImageCache.keys().next().value;
-      if (oldest !== void 0) this.complexImageCache.delete(oldest);
+      for (const oldest of this.complexImageCache.keys()) {
+        this.complexImageCache.delete(oldest);
+        break;
+      }
     }
     this.complexImageCache.set(key, url);
     return url;
@@ -48447,7 +48448,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
   }
   /** RGB of any CSS color, via a 1×1 canvas. */
   cssColorToRgb(color) {
-    const canvas = document.createElement("canvas");
+    const canvas = createEl("canvas");
     canvas.width = 1;
     canvas.height = 1;
     try {
@@ -48465,7 +48466,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
   rasterImage(key, width, height, pixel, meta = {}) {
     const cached = this.rasterCache.get(key);
     if (cached) return cached;
-    const canvas = document.createElement("canvas");
+    const canvas = createEl("canvas");
     canvas.width = width;
     canvas.height = height;
     const c = canvas.getContext("2d");
@@ -48486,8 +48487,10 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     c.putImageData(image, 0, 0);
     const entry = { url: canvas.toDataURL("image/png"), ...meta };
     if (this.rasterCache.size >= COMPLEX_CACHE_LIMIT) {
-      const oldest = this.rasterCache.keys().next().value;
-      if (oldest !== void 0) this.rasterCache.delete(oldest);
+      for (const oldest of this.rasterCache.keys()) {
+        this.rasterCache.delete(oldest);
+        break;
+      }
     }
     this.rasterCache.set(key, entry);
     return entry;
@@ -48560,7 +48563,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
         img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
       });
       const scale2 = 2;
-      const canvas = document.createElement("canvas");
+      const canvas = createEl("canvas");
       canvas.width = SVG_WIDTH * scale2;
       canvas.height = svgHeight * scale2;
       const c = canvas.getContext("2d");
@@ -49607,117 +49610,163 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     }
   }
 };
+var SETTING_DEFINITIONS = [
+  {
+    name: "Theme mode",
+    desc: "Auto-detects Obsidian Dark/Light mode or locks to a chosen theme.",
+    control: {
+      type: "dropdown",
+      key: "themeMode",
+      options: {
+        auto: "Auto-detect Obsidian theme",
+        dark: "Dark mode (light gray axes)",
+        light: "Light mode (charcoal axes)"
+      }
+    }
+  },
+  {
+    name: "Auto-expand axes for extrema & points",
+    desc: "Keeps [-15, 15] x [-5, 5] by default, but expands automatically if a vertex, local min/max, point, or set lies outside.",
+    control: { type: "toggle", key: "autoExpandAxes" }
+  },
+  {
+    name: "Dark mode color order",
+    desc: "Comma-separated hex colors used in order (1st, 2nd, 3rd...) in Dark Mode.",
+    control: { type: "text", key: "darkPalette" }
+  },
+  {
+    name: "Light mode color order",
+    desc: "Comma-separated hex colors used in order (1st, 2nd, 3rd...) in Light Mode.",
+    control: { type: "text", key: "lightPalette" }
+  },
+  {
+    name: "Default line style",
+    desc: "Used when no style is specified in brackets.",
+    control: {
+      type: "dropdown",
+      key: "defaultLineStyle",
+      options: { solid: "Solid", dashed: "Dashed", dotted: "Dotted", dashdot: "Dash-dot" }
+    }
+  },
+  {
+    name: "Curve thickness (px)",
+    desc: "Stroke width of plotted curves (default: 2.6).",
+    control: { type: "slider", key: "strokeWidth", min: 1, max: 5, step: 0.2 }
+  },
+  {
+    name: "Code block keyword",
+    desc: "Fenced code block identifier (reload Obsidian after changing).",
+    control: { type: "text", key: "codeBlockLanguage", placeholder: "plot" }
+  },
+  {
+    name: "Interpret log(x) as base-10",
+    desc: "Off: log(x) and ln(x) compute natural log. On: log(x) computes log10(x).",
+    control: { type: "toggle", key: "logIsBase10" }
+  },
+  {
+    name: "Complex plot style",
+    desc: "Domain coloring for f(z) blocks. Bands: hue = arg, brightness bands per power of 2 of |f|. Plain: zeros black, poles white. Phase: hue only. Override per line with [bands], [plain] or [phase].",
+    control: {
+      type: "dropdown",
+      key: "complexStyle",
+      options: {
+        bands: "Bands (enhanced phase portrait)",
+        plain: "Plain (zeros black, poles white)",
+        phase: "Phase only"
+      }
+    }
+  },
+  {
+    name: "Complex plot resolution",
+    desc: "Fraction of full resolution used to sample f(z) (default 0.5). Higher is sharper but slower.",
+    control: { type: "slider", key: "complexQuality", min: 0.2, max: 1, step: 0.1 }
+  },
+  {
+    name: "Show legend below graph",
+    desc: "Displays color-coded labels for each plotted item underneath the SVG.",
+    control: { type: "toggle", key: "showLegend" }
+  },
+  {
+    name: "Show hover coordinates",
+    desc: "Displays live (x, y) cursor coordinates when hovering over a graph.",
+    control: { type: "toggle", key: "showHoverCoords" }
+  },
+  {
+    name: "Mark discontinuities",
+    desc: "Draws vertical asymptotes as dashed lines, and holes and jumps as open and filled dots.",
+    control: { type: "toggle", key: "markDiscontinuities" }
+  },
+  {
+    name: "Show export buttons",
+    desc: "Adds Copy SVG and Copy PNG buttons to the toolbar that appears when hovering over a graph.",
+    control: { type: "toggle", key: "showExportButtons" }
+  },
+  {
+    name: "Max graph width (px)",
+    desc: "Set to 0 to span the full width of your note, or enter a fixed pixel cap.",
+    control: { type: "number", key: "maxWidthPx", min: 0, placeholder: "0" }
+  }
+];
 var QuickPlotSettingTab = class extends import_obsidian.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
   }
+  getSettingDefinitions() {
+    return SETTING_DEFINITIONS;
+  }
+  getControlValue(key) {
+    const value = this.plugin.settings[key];
+    return Array.isArray(value) ? value.join(", ") : value;
+  }
+  async setControlValue(key, value) {
+    const settings = this.plugin.settings;
+    if (key === "darkPalette" || key === "lightPalette") {
+      const colors = String(value).split(",").map((c) => c.trim()).filter(Boolean);
+      if (colors.length === 0) return;
+      settings[key] = colors;
+    } else if (key === "codeBlockLanguage") {
+      settings[key] = String(value).trim() || "plot";
+    } else if (key === "maxWidthPx") {
+      const num2 = Number(value);
+      settings[key] = Number.isFinite(num2) && num2 >= 0 ? num2 : 0;
+    } else {
+      settings[key] = value;
+    }
+    await this.plugin.saveSettings();
+  }
+  /** Fallback for Obsidian before 1.13, which doesn't call getSettingDefinitions(). */
   display() {
     const { containerEl } = this;
     containerEl.empty();
-    new import_obsidian.Setting(containerEl).setName("Theme mode").setDesc("Auto-detects Obsidian Dark/Light mode or locks to a chosen theme.").addDropdown(
-      (drop) => drop.addOption("auto", "Auto-detect Obsidian theme").addOption("dark", "Dark mode (light gray axes)").addOption("light", "Light mode (charcoal axes)").setValue(this.plugin.settings.themeMode).onChange(async (value) => {
-        this.plugin.settings.themeMode = value;
-        await this.plugin.saveSettings();
-      })
-    );
-    new import_obsidian.Setting(containerEl).setName("Auto-expand axes for extrema & points").setDesc(
-      "Keeps [-15, 15] x [-5, 5] by default, but expands automatically if a vertex, local min/max, point, or set lies outside."
-    ).addToggle(
-      (toggle) => toggle.setValue(this.plugin.settings.autoExpandAxes).onChange(async (value) => {
-        this.plugin.settings.autoExpandAxes = value;
-        await this.plugin.saveSettings();
-      })
-    );
-    new import_obsidian.Setting(containerEl).setName("Dark mode color order").setDesc("Comma-separated hex colors used in order (1st, 2nd, 3rd...) in Dark Mode.").addText(
-      (text) => text.setValue(this.plugin.settings.darkPalette.join(", ")).onChange(async (value) => {
-        const colors = value.split(",").map((c) => c.trim()).filter(Boolean);
-        if (colors.length > 0) {
-          this.plugin.settings.darkPalette = colors;
-          await this.plugin.saveSettings();
-        }
-      })
-    );
-    new import_obsidian.Setting(containerEl).setName("Light mode color order").setDesc("Comma-separated hex colors used in order (1st, 2nd, 3rd...) in Light Mode.").addText(
-      (text) => text.setValue(this.plugin.settings.lightPalette.join(", ")).onChange(async (value) => {
-        const colors = value.split(",").map((c) => c.trim()).filter(Boolean);
-        if (colors.length > 0) {
-          this.plugin.settings.lightPalette = colors;
-          await this.plugin.saveSettings();
-        }
-      })
-    );
-    new import_obsidian.Setting(containerEl).setName("Default line style").setDesc("Used when no style is specified in brackets.").addDropdown(
-      (drop) => drop.addOption("solid", "Solid").addOption("dashed", "Dashed").addOption("dotted", "Dotted").addOption("dashdot", "Dash-dot").setValue(this.plugin.settings.defaultLineStyle).onChange(async (value) => {
-        this.plugin.settings.defaultLineStyle = value;
-        await this.plugin.saveSettings();
-      })
-    );
-    new import_obsidian.Setting(containerEl).setName("Curve thickness (px)").setDesc("Stroke width of plotted curves (default: 2.6).").addSlider(
-      (slider) => slider.setLimits(1, 5, 0.2).setValue(this.plugin.settings.strokeWidth).onChange(async (value) => {
-        this.plugin.settings.strokeWidth = value;
-        await this.plugin.saveSettings();
-      })
-    );
-    new import_obsidian.Setting(containerEl).setName("Code block keyword").setDesc("Fenced code block identifier (reload Obsidian after changing).").addText(
-      (text) => text.setPlaceholder("plot").setValue(this.plugin.settings.codeBlockLanguage).onChange(async (value) => {
-        this.plugin.settings.codeBlockLanguage = value.trim() || "plot";
-        await this.plugin.saveSettings();
-      })
-    );
-    new import_obsidian.Setting(containerEl).setName("Interpret log(x) as base-10").setDesc("Off: log(x) and ln(x) compute natural log. On: log(x) computes log10(x).").addToggle(
-      (toggle) => toggle.setValue(this.plugin.settings.logIsBase10).onChange(async (value) => {
-        this.plugin.settings.logIsBase10 = value;
-        await this.plugin.saveSettings();
-      })
-    );
-    new import_obsidian.Setting(containerEl).setName("Complex plot style").setDesc(
-      "Domain coloring for f(z) blocks. Bands: hue = arg, brightness bands per power of 2 of |f|. Plain: zeros black, poles white. Phase: hue only. Override per line with [bands], [plain] or [phase]."
-    ).addDropdown(
-      (drop) => drop.addOption("bands", "Bands (enhanced phase portrait)").addOption("plain", "Plain (zeros black, poles white)").addOption("phase", "Phase only").setValue(this.plugin.settings.complexStyle).onChange(async (value) => {
-        this.plugin.settings.complexStyle = value;
-        await this.plugin.saveSettings();
-      })
-    );
-    new import_obsidian.Setting(containerEl).setName("Complex plot resolution").setDesc(
-      "Fraction of full resolution used to sample f(z) (default 0.5). Higher is sharper but slower."
-    ).addSlider(
-      (slider) => slider.setLimits(0.2, 1, 0.1).setValue(this.plugin.settings.complexQuality).setDynamicTooltip().onChange(async (value) => {
-        this.plugin.settings.complexQuality = value;
-        await this.plugin.saveSettings();
-      })
-    );
-    new import_obsidian.Setting(containerEl).setName("Show legend below graph").setDesc("Displays color-coded labels for each plotted item underneath the SVG.").addToggle(
-      (toggle) => toggle.setValue(this.plugin.settings.showLegend).onChange(async (value) => {
-        this.plugin.settings.showLegend = value;
-        await this.plugin.saveSettings();
-      })
-    );
-    new import_obsidian.Setting(containerEl).setName("Show hover coordinates").setDesc("Displays live (x, y) cursor coordinates when hovering over a graph.").addToggle(
-      (toggle) => toggle.setValue(this.plugin.settings.showHoverCoords).onChange(async (value) => {
-        this.plugin.settings.showHoverCoords = value;
-        await this.plugin.saveSettings();
-      })
-    );
-    new import_obsidian.Setting(containerEl).setName("Mark discontinuities").setDesc("Draws vertical asymptotes as dashed lines, and holes and jumps as open and filled dots.").addToggle(
-      (toggle) => toggle.setValue(this.plugin.settings.markDiscontinuities).onChange(async (value) => {
-        this.plugin.settings.markDiscontinuities = value;
-        await this.plugin.saveSettings();
-      })
-    );
-    new import_obsidian.Setting(containerEl).setName("Show export buttons").setDesc("Adds Copy SVG and Copy PNG buttons to the toolbar that appears when hovering over a graph.").addToggle(
-      (toggle) => toggle.setValue(this.plugin.settings.showExportButtons).onChange(async (value) => {
-        this.plugin.settings.showExportButtons = value;
-        await this.plugin.saveSettings();
-      })
-    );
-    new import_obsidian.Setting(containerEl).setName("Max graph width (px)").setDesc("Set to 0 to span the full width of your note, or enter a fixed pixel cap.").addText(
-      (text) => text.setValue(String(this.plugin.settings.maxWidthPx)).onChange(async (value) => {
-        const num2 = Number(value);
-        this.plugin.settings.maxWidthPx = Number.isFinite(num2) && num2 >= 0 ? num2 : 0;
-        await this.plugin.saveSettings();
-      })
-    );
+    for (const def of SETTING_DEFINITIONS) {
+      const control = def.control;
+      if (!control) continue;
+      const setting = new import_obsidian.Setting(containerEl).setName(def.name);
+      if (def.desc) setting.setDesc(def.desc);
+      const current = this.getControlValue(control.key);
+      const save = (value) => void this.setControlValue(control.key, value);
+      switch (control.type) {
+        case "toggle":
+          setting.addToggle((toggle) => toggle.setValue(Boolean(current)).onChange(save));
+          break;
+        case "dropdown":
+          setting.addDropdown(
+            (drop) => drop.addOptions(control.options).setValue(String(current)).onChange(save)
+          );
+          break;
+        case "slider":
+          setting.addSlider(
+            (slider) => slider.setLimits(control.min, control.max, control.step).setValue(Number(current)).onChange(save)
+          );
+          break;
+        default:
+          setting.addText((text) => {
+            text.setValue(String(current)).onChange(save);
+            if ("placeholder" in control && control.placeholder) text.setPlaceholder(control.placeholder);
+          });
+      }
+    }
   }
 };
 /*! Bundled license information:

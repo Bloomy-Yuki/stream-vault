@@ -8,6 +8,8 @@ import {
 	PluginSettingTab,
 	renderMath,
 	Setting,
+	type SettingDefinition,
+	type SettingDefinitionItem,
 } from "obsidian";
 import {
 	add as mAdd,
@@ -17,6 +19,7 @@ import {
 	erf as mErf,
 	EvalFunction,
 	gamma as mGamma,
+	type Complex,
 	lgamma as mLgamma,
 	multiply as mMultiply,
 	parse,
@@ -127,10 +130,10 @@ function betaAny(a: unknown, b: unknown): unknown {
 		if (a > 0 && b > 0) return Math.exp(mLgamma(a) + mLgamma(b) - mLgamma(a + b));
 		return direct;
 	}
-	const ga = mGamma(a as never);
-	const gb = mGamma(b as never);
-	const gab = mGamma(mAdd(a as never, b as never) as never);
-	return mDivide(mMultiply(ga, gb) as never, gab as never);
+	// Complex (or mixed) arguments: mathjs handles a number next to a Complex at runtime.
+	const ca = a as Complex;
+	const cb = b as Complex;
+	return mDivide(mMultiply(mGamma(ca), mGamma(cb)), mGamma(mAdd(ca, cb)));
 }
 
 /** Functions that override or extend mathjs wherever plot expressions are evaluated. */
@@ -478,7 +481,7 @@ export default class QuickPlotPlugin extends Plugin {
 		const values = this.sliderValues.get(container) ?? {};
 		this.sliderValues.set(container, values);
 
-		let sliders: SliderDef[] = [];
+		let sliders: SliderDef[];
 		try {
 			sliders = this.findSliders(lines);
 		} catch {
@@ -1368,7 +1371,7 @@ export default class QuickPlotPlugin extends Plugin {
 		fo.setAttribute("data-qp-color", style.color);
 		fo.setAttribute("data-qp-size", String(style.size));
 		fo.classList.add("qp-math-label");
-		const div = document.createElement("div");
+		const div = createDiv();
 		div.classList.add("qp-math-label-inner");
 		div.setCssProps({
 			"--qp-label-color": style.color,
@@ -1473,7 +1476,7 @@ export default class QuickPlotPlugin extends Plugin {
 			const vars = ["x", "y", "t"].filter((v) => used.has(v));
 			const name = `__pw${(ctx.pieces = (ctx.pieces ?? 0) + 1)}`;
 			ctx.scope[name] = (...args: unknown[]) =>
-				compiled.evaluate(Object.fromEntries(vars.map((v, i) => [v, args[i]])));
+				compiled.evaluate(Object.fromEntries(vars.map((v, i) => [v, args[i]]))) as unknown;
 			// Probe so bad syntax inside the braces is reported on this line.
 			compiled.evaluate(Object.fromEntries(vars.map((v) => [v, 0.37])));
 			for (const p of pieces) if (p.cond) hints.push(...this.conditionBoundaries(p.cond, ctx));
@@ -1486,7 +1489,15 @@ export default class QuickPlotPlugin extends Plugin {
 	private conditionBoundaries(cond: string, ctx: BlockContext): number[] {
 		const out: number[] = [];
 		const relational = new Set(["smaller", "larger", "smallerEq", "largerEq", "equal", "unequal"]);
-		type N = { type: string; name?: string; fn?: string; args?: N[]; params?: N[]; filter(cb: (n: N) => boolean): N[] };
+		type N = {
+			type: string;
+			name?: string;
+			fn?: string;
+			args?: N[];
+			params?: N[];
+			filter(cb: (n: N) => boolean): N[];
+			toString(): string;
+		};
 		const isX = (n: N) => n.type === "SymbolNode" && n.name === "x";
 		const mentionsX = (n: N) => n.filter((m) => isX(m)).length > 0;
 		const tryPair = (a: N, b: N) => {
@@ -1545,7 +1556,7 @@ export default class QuickPlotPlugin extends Plugin {
 			});
 		};
 		try {
-			visit(parse(expr) as unknown as N, 0);
+			visit(parse(expr), 0);
 		} catch {
 			// no hints
 		}
@@ -1580,9 +1591,9 @@ export default class QuickPlotPlugin extends Plugin {
 
 	private bindScope(fn: EvalFunction, ctx: BlockContext): EvalFunction {
 		return {
-			evaluate: (s?: Record<string, unknown>) =>
-				fn.evaluate({ ...SCOPE_OVERRIDES, ...ctx.scope, ...(s ?? {}) }),
-		} as unknown as EvalFunction;
+			evaluate: (s?: Record<string, unknown>): unknown =>
+				fn.evaluate({ ...SCOPE_OVERRIDES, ...ctx.scope, ...(s ?? {}) }) as unknown,
+		};
 	}
 
 	/** Wraps a JS function of x as an EvalFunction. */
@@ -1591,7 +1602,7 @@ export default class QuickPlotPlugin extends Plugin {
 	}
 
 	private jsScopeFunction(f: (s: Record<string, unknown>) => number): EvalFunction {
-		return { evaluate: (s?: Record<string, unknown>) => f(s ?? {}) } as unknown as EvalFunction;
+		return { evaluate: (s?: Record<string, unknown>) => f(s ?? {}) };
 	}
 
 	/** Evaluates a constant expression (bounds, initial values) in the block scope. */
@@ -1637,9 +1648,9 @@ export default class QuickPlotPlugin extends Plugin {
 	private registerFunction(name: string, param: string, body: string, ctx: BlockContext) {
 		const prepared = this.prepare(body, ctx);
 		const compiled = compile(prepared);
-		ctx.defs.set(name, { param, body: parse(prepared) as unknown as ExprNode });
-		ctx.scope[name] = (arg: unknown) =>
-			compiled.evaluate({ ...SCOPE_OVERRIDES, ...ctx.scope, [param]: arg });
+		ctx.defs.set(name, { param, body: parse(prepared) });
+		ctx.scope[name] = (arg: unknown): unknown =>
+			compiled.evaluate({ ...SCOPE_OVERRIDES, ...ctx.scope, [param]: arg }) as unknown;
 	}
 
 	/** Rewrites f'(…) and f''(…) for user functions f into calls of derivative functions. */
@@ -1656,7 +1667,7 @@ export default class QuickPlotPlugin extends Plugin {
 					const deriv = this.derivativeFunction(`${name}(x)`, order, ctx);
 					ctx.scope[key] = (arg: unknown) => {
 						if (typeof arg !== "number") throw new Error(`${name}${"'".repeat(order)} needs a real argument`);
-						return deriv.evaluate({ x: arg });
+						return deriv.evaluate({ x: arg }) as unknown;
 					};
 				}
 				return `${key}(`;
@@ -1694,7 +1705,7 @@ export default class QuickPlotPlugin extends Plugin {
 			return taylorCoefficients(node, "x", a, n, ctx);
 		} catch (err) {
 			if (err instanceof RangeError) {
-				throw new Error(`no Taylor expansion at x = ${a} (${err.message})`);
+				throw new Error(`no Taylor expansion at x = ${a} (${err.message})`, { cause: err });
 			}
 			if (!(err instanceof UnsupportedError)) throw err;
 		}
@@ -1895,7 +1906,7 @@ export default class QuickPlotPlugin extends Plugin {
 		}
 		s = s.replace(/\bln\s*\(/gi, "log(");
 		// 2x → 2*x, 3(x+1) → 3*(x+1); digits inside names (f2, x1) are left alone.
-		s = s.replace(/(?<![A-Za-z_\d.])(\d+(?:\.\d+)?)(?=[a-zA-Z(])/g, "$1*");
+		s = s.replace(/(^|[^A-Za-z_\d.])(\d+(?:\.\d+)?)(?=[a-zA-Z(])/g, "$1$2*");
 		s = s.replace(/\)([a-zA-Z0-9(])/g, ")*$1");
 		return s;
 	}
@@ -2118,7 +2129,7 @@ export default class QuickPlotPlugin extends Plugin {
 		const cached = this.complexImageCache.get(key);
 		if (cached) return cached;
 
-		const canvas = document.createElement("canvas");
+		const canvas = createEl("canvas");
 		canvas.width = pixelWidth;
 		canvas.height = pixelHeight;
 		const ctx = canvas.getContext("2d");
@@ -2145,8 +2156,10 @@ export default class QuickPlotPlugin extends Plugin {
 		const url = canvas.toDataURL("image/png");
 
 		if (this.complexImageCache.size >= COMPLEX_CACHE_LIMIT) {
-			const oldest = this.complexImageCache.keys().next().value;
-			if (oldest !== undefined) this.complexImageCache.delete(oldest);
+			for (const oldest of this.complexImageCache.keys()) {
+				this.complexImageCache.delete(oldest);
+				break;
+			}
 		}
 		this.complexImageCache.set(key, url);
 		return url;
@@ -2328,7 +2341,7 @@ export default class QuickPlotPlugin extends Plugin {
 
 	/** RGB of any CSS color, via a 1×1 canvas. */
 	private cssColorToRgb(color: string): [number, number, number] {
-		const canvas = document.createElement("canvas");
+		const canvas = createEl("canvas");
 		canvas.width = 1;
 		canvas.height = 1;
 		try {
@@ -2355,7 +2368,7 @@ export default class QuickPlotPlugin extends Plugin {
 	): { url: string; lo?: number; hi?: number } | null {
 		const cached = this.rasterCache.get(key);
 		if (cached) return cached;
-		const canvas = document.createElement("canvas");
+		const canvas = createEl("canvas");
 		canvas.width = width;
 		canvas.height = height;
 		const c = canvas.getContext("2d");
@@ -2376,8 +2389,10 @@ export default class QuickPlotPlugin extends Plugin {
 		c.putImageData(image, 0, 0);
 		const entry = { url: canvas.toDataURL("image/png"), ...meta };
 		if (this.rasterCache.size >= COMPLEX_CACHE_LIMIT) {
-			const oldest = this.rasterCache.keys().next().value;
-			if (oldest !== undefined) this.rasterCache.delete(oldest);
+			for (const oldest of this.rasterCache.keys()) {
+				this.rasterCache.delete(oldest);
+				break;
+			}
 		}
 		this.rasterCache.set(key, entry);
 		return entry;
@@ -2455,7 +2470,7 @@ export default class QuickPlotPlugin extends Plugin {
 				img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
 			});
 			const scale = 2;
-			const canvas = document.createElement("canvas");
+			const canvas = createEl("canvas");
 			canvas.width = SVG_WIDTH * scale;
 			canvas.height = svgHeight * scale;
 			const c = canvas.getContext("2d");
@@ -3745,6 +3760,111 @@ export default class QuickPlotPlugin extends Plugin {
 	}
 }
 
+type SettingKey = keyof QuickPlotSettings;
+
+/**
+ * Every setting, described once. Obsidian 1.13+ renders these itself (and makes them searchable);
+ * on older versions `display()` builds the same controls from this list.
+ * The palettes are stored as arrays but edited as comma-separated text (see getControlValue).
+ */
+const SETTING_DEFINITIONS: SettingDefinition<SettingKey>[] = [
+	{
+		name: "Theme mode",
+		desc: "Auto-detects Obsidian Dark/Light mode or locks to a chosen theme.",
+		control: {
+			type: "dropdown",
+			key: "themeMode",
+			options: {
+				auto: "Auto-detect Obsidian theme",
+				dark: "Dark mode (light gray axes)",
+				light: "Light mode (charcoal axes)",
+			},
+		},
+	},
+	{
+		name: "Auto-expand axes for extrema & points",
+		desc: "Keeps [-15, 15] x [-5, 5] by default, but expands automatically if a vertex, local min/max, point, or set lies outside.",
+		control: { type: "toggle", key: "autoExpandAxes" },
+	},
+	{
+		name: "Dark mode color order",
+		desc: "Comma-separated hex colors used in order (1st, 2nd, 3rd...) in Dark Mode.",
+		control: { type: "text", key: "darkPalette" },
+	},
+	{
+		name: "Light mode color order",
+		desc: "Comma-separated hex colors used in order (1st, 2nd, 3rd...) in Light Mode.",
+		control: { type: "text", key: "lightPalette" },
+	},
+	{
+		name: "Default line style",
+		desc: "Used when no style is specified in brackets.",
+		control: {
+			type: "dropdown",
+			key: "defaultLineStyle",
+			options: { solid: "Solid", dashed: "Dashed", dotted: "Dotted", dashdot: "Dash-dot" },
+		},
+	},
+	{
+		name: "Curve thickness (px)",
+		desc: "Stroke width of plotted curves (default: 2.6).",
+		control: { type: "slider", key: "strokeWidth", min: 1, max: 5, step: 0.2 },
+	},
+	{
+		name: "Code block keyword",
+		desc: "Fenced code block identifier (reload Obsidian after changing).",
+		control: { type: "text", key: "codeBlockLanguage", placeholder: "plot" },
+	},
+	{
+		name: "Interpret log(x) as base-10",
+		desc: "Off: log(x) and ln(x) compute natural log. On: log(x) computes log10(x).",
+		control: { type: "toggle", key: "logIsBase10" },
+	},
+	{
+		name: "Complex plot style",
+		desc: "Domain coloring for f(z) blocks. Bands: hue = arg, brightness bands per power of 2 of |f|. Plain: zeros black, poles white. Phase: hue only. Override per line with [bands], [plain] or [phase].",
+		control: {
+			type: "dropdown",
+			key: "complexStyle",
+			options: {
+				bands: "Bands (enhanced phase portrait)",
+				plain: "Plain (zeros black, poles white)",
+				phase: "Phase only",
+			},
+		},
+	},
+	{
+		name: "Complex plot resolution",
+		desc: "Fraction of full resolution used to sample f(z) (default 0.5). Higher is sharper but slower.",
+		control: { type: "slider", key: "complexQuality", min: 0.2, max: 1, step: 0.1 },
+	},
+	{
+		name: "Show legend below graph",
+		desc: "Displays color-coded labels for each plotted item underneath the SVG.",
+		control: { type: "toggle", key: "showLegend" },
+	},
+	{
+		name: "Show hover coordinates",
+		desc: "Displays live (x, y) cursor coordinates when hovering over a graph.",
+		control: { type: "toggle", key: "showHoverCoords" },
+	},
+	{
+		name: "Mark discontinuities",
+		desc: "Draws vertical asymptotes as dashed lines, and holes and jumps as open and filled dots.",
+		control: { type: "toggle", key: "markDiscontinuities" },
+	},
+	{
+		name: "Show export buttons",
+		desc: "Adds Copy SVG and Copy PNG buttons to the toolbar that appears when hovering over a graph.",
+		control: { type: "toggle", key: "showExportButtons" },
+	},
+	{
+		name: "Max graph width (px)",
+		desc: "Set to 0 to span the full width of your note, or enter a fixed pixel cap.",
+		control: { type: "number", key: "maxWidthPx", min: 0, placeholder: "0" },
+	},
+];
+
 class QuickPlotSettingTab extends PluginSettingTab {
 	plugin: QuickPlotPlugin;
 
@@ -3753,221 +3873,66 @@ class QuickPlotSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return SETTING_DEFINITIONS;
+	}
+
+	getControlValue(key: string): unknown {
+		const value = this.plugin.settings[key as SettingKey];
+		return Array.isArray(value) ? value.join(", ") : value;
+	}
+
+	async setControlValue(key: string, value: unknown): Promise<void> {
+		const settings = this.plugin.settings as unknown as Record<string, unknown>;
+		if (key === "darkPalette" || key === "lightPalette") {
+			const colors = String(value)
+				.split(",")
+				.map((c) => c.trim())
+				.filter(Boolean);
+			if (colors.length === 0) return;
+			settings[key] = colors;
+		} else if (key === "codeBlockLanguage") {
+			settings[key] = String(value).trim() || "plot";
+		} else if (key === "maxWidthPx") {
+			const num = Number(value);
+			settings[key] = Number.isFinite(num) && num >= 0 ? num : 0;
+		} else {
+			settings[key] = value;
+		}
+		await this.plugin.saveSettings();
+	}
+
+	/** Fallback for Obsidian before 1.13, which doesn't call getSettingDefinitions(). */
 	display(): void {
 		const { containerEl } = this;
 		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName("Theme mode")
-			.setDesc("Auto-detects Obsidian Dark/Light mode or locks to a chosen theme.")
-			.addDropdown((drop) =>
-				drop
-					.addOption("auto", "Auto-detect Obsidian theme")
-					.addOption("dark", "Dark mode (light gray axes)")
-					.addOption("light", "Light mode (charcoal axes)")
-					.setValue(this.plugin.settings.themeMode)
-					.onChange(async (value) => {
-						this.plugin.settings.themeMode = value as ThemeMode;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Auto-expand axes for extrema & points")
-			.setDesc(
-				"Keeps [-15, 15] x [-5, 5] by default, but expands automatically if a vertex, local min/max, point, or set lies outside."
-			)
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.autoExpandAxes)
-					.onChange(async (value) => {
-						this.plugin.settings.autoExpandAxes = value;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Dark mode color order")
-			.setDesc("Comma-separated hex colors used in order (1st, 2nd, 3rd...) in Dark Mode.")
-			.addText((text) =>
-				text
-					.setValue(this.plugin.settings.darkPalette.join(", "))
-					.onChange(async (value) => {
-						const colors = value
-							.split(",")
-							.map((c) => c.trim())
-							.filter(Boolean);
-						if (colors.length > 0) {
-							this.plugin.settings.darkPalette = colors;
-							await this.plugin.saveSettings();
-						}
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Light mode color order")
-			.setDesc("Comma-separated hex colors used in order (1st, 2nd, 3rd...) in Light Mode.")
-			.addText((text) =>
-				text
-					.setValue(this.plugin.settings.lightPalette.join(", "))
-					.onChange(async (value) => {
-						const colors = value
-							.split(",")
-							.map((c) => c.trim())
-							.filter(Boolean);
-						if (colors.length > 0) {
-							this.plugin.settings.lightPalette = colors;
-							await this.plugin.saveSettings();
-						}
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Default line style")
-			.setDesc("Used when no style is specified in brackets.")
-			.addDropdown((drop) =>
-				drop
-					.addOption("solid", "Solid")
-					.addOption("dashed", "Dashed")
-					.addOption("dotted", "Dotted")
-					.addOption("dashdot", "Dash-dot")
-					.setValue(this.plugin.settings.defaultLineStyle)
-					.onChange(async (value) => {
-						this.plugin.settings.defaultLineStyle = value as LineStyle;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Curve thickness (px)")
-			.setDesc("Stroke width of plotted curves (default: 2.6).")
-			.addSlider((slider) =>
-				slider
-					.setLimits(1, 5, 0.2)
-					.setValue(this.plugin.settings.strokeWidth)
-					.onChange(async (value) => {
-						this.plugin.settings.strokeWidth = value;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Code block keyword")
-			.setDesc("Fenced code block identifier (reload Obsidian after changing).")
-			.addText((text) =>
-				text
-					.setPlaceholder("plot")
-					.setValue(this.plugin.settings.codeBlockLanguage)
-					.onChange(async (value) => {
-						this.plugin.settings.codeBlockLanguage = value.trim() || "plot";
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Interpret log(x) as base-10")
-			.setDesc("Off: log(x) and ln(x) compute natural log. On: log(x) computes log10(x).")
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.logIsBase10)
-					.onChange(async (value) => {
-						this.plugin.settings.logIsBase10 = value;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Complex plot style")
-			.setDesc(
-				"Domain coloring for f(z) blocks. Bands: hue = arg, brightness bands per power of 2 of |f|. Plain: zeros black, poles white. Phase: hue only. Override per line with [bands], [plain] or [phase]."
-			)
-			.addDropdown((drop) =>
-				drop
-					.addOption("bands", "Bands (enhanced phase portrait)")
-					.addOption("plain", "Plain (zeros black, poles white)")
-					.addOption("phase", "Phase only")
-					.setValue(this.plugin.settings.complexStyle)
-					.onChange(async (value) => {
-						this.plugin.settings.complexStyle = value as ComplexStyle;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Complex plot resolution")
-			.setDesc(
-				"Fraction of full resolution used to sample f(z) (default 0.5). Higher is sharper but slower."
-			)
-			.addSlider((slider) =>
-				slider
-					.setLimits(0.2, 1, 0.1)
-					.setValue(this.plugin.settings.complexQuality)
-					.setDynamicTooltip()
-					.onChange(async (value) => {
-						this.plugin.settings.complexQuality = value;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Show legend below graph")
-			.setDesc("Displays color-coded labels for each plotted item underneath the SVG.")
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.showLegend)
-					.onChange(async (value) => {
-						this.plugin.settings.showLegend = value;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Show hover coordinates")
-			.setDesc("Displays live (x, y) cursor coordinates when hovering over a graph.")
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.showHoverCoords)
-					.onChange(async (value) => {
-						this.plugin.settings.showHoverCoords = value;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Mark discontinuities")
-			.setDesc("Draws vertical asymptotes as dashed lines, and holes and jumps as open and filled dots.")
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.markDiscontinuities)
-					.onChange(async (value) => {
-						this.plugin.settings.markDiscontinuities = value;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Show export buttons")
-			.setDesc("Adds Copy SVG and Copy PNG buttons to the toolbar that appears when hovering over a graph.")
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.showExportButtons)
-					.onChange(async (value) => {
-						this.plugin.settings.showExportButtons = value;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName("Max graph width (px)")
-			.setDesc("Set to 0 to span the full width of your note, or enter a fixed pixel cap.")
-			.addText((text) =>
-				text
-					.setValue(String(this.plugin.settings.maxWidthPx))
-					.onChange(async (value) => {
-						const num = Number(value);
-						this.plugin.settings.maxWidthPx = Number.isFinite(num) && num >= 0 ? num : 0;
-						await this.plugin.saveSettings();
-					})
-			);
+		for (const def of SETTING_DEFINITIONS) {
+			const control = def.control;
+			if (!control) continue;
+			const setting = new Setting(containerEl).setName(def.name);
+			if (def.desc) setting.setDesc(def.desc);
+			const current = this.getControlValue(control.key);
+			const save = (value: unknown) => void this.setControlValue(control.key, value);
+			switch (control.type) {
+				case "toggle":
+					setting.addToggle((toggle) => toggle.setValue(Boolean(current)).onChange(save));
+					break;
+				case "dropdown":
+					setting.addDropdown((drop) =>
+						drop.addOptions(control.options).setValue(String(current)).onChange(save)
+					);
+					break;
+				case "slider":
+					setting.addSlider((slider) =>
+						slider.setLimits(control.min, control.max, control.step).setValue(Number(current)).onChange(save)
+					);
+					break;
+				default:
+					setting.addText((text) => {
+						text.setValue(String(current)).onChange(save);
+						if ("placeholder" in control && control.placeholder) text.setPlaceholder(control.placeholder);
+					});
+			}
+		}
 	}
 }

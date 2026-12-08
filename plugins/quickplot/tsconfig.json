@@ -11,7 +11,7 @@
 		"importHelpers": true,
 		"isolatedModules": true,
 		"strictNullChecks": true,
-		"lib": ["DOM", "ES2020"]
+		"lib": ["DOM", "ES2020", "ES2022.Error"]
 	},
 	"include": ["src/**/*.ts"]
 }

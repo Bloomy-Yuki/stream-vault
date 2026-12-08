@@ -1,6 +1,6 @@
 {
 	"name": "plot-md",
-	"version": "1.1.0",
+	"version": "1.1.1",
 	"description": "Fast math plots from plain formulas: functions, complex domain coloring, ODEs, implicit curves, calculus, heatmaps, sliders and export.",
 	"main": "main.js",
 	"scripts": {
