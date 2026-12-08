@@ -290,3 +290,59 @@ export function zetaComplex(s: ComplexParts): ComplexParts {
 	const mag = Math.exp(lr);
 	return { re: mag * Math.cos(li), im: mag * Math.sin(li) };
 }
+
+// ---------------------------------------------------------------------------
+// Error function for complex arguments (mathjs' erf is real-only).
+//   - Power series erf z = 2/√π Σ (-1)^n z^(2n+1) / (n! (2n+1)) where it is
+//     well conditioned: |z| < 3, or close to the imaginary axis (|Re z| < 1.5),
+//     where the terms do not cancel much.
+//   - Elsewhere (Re z ≥ 1.5, |z| ≥ 3) the continued fraction
+//     erfc z = e^(-z²)/√π · 1/(z + (1/2)/(z + 1/(z + (3/2)/(z + 2/(z + ...)))))
+//     and erf z = 1 - erfc z, with erf(-z) = -erf(z) for Re z < 0.
+// ---------------------------------------------------------------------------
+
+const TWO_OVER_SQRT_PI = 2 / Math.sqrt(Math.PI);
+
+function cMul(a: ComplexParts, b: ComplexParts): ComplexParts {
+	return { re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re };
+}
+
+function erfSeries(z: ComplexParts): ComplexParts {
+	const z2 = cMul(z, z);
+	// term_n = (-1)^n z^(2n+1) / n!
+	let term = { re: z.re, im: z.im };
+	let sum = { re: z.re, im: z.im };
+	for (let n = 1; n < 800; n++) {
+		term = cMul(term, z2);
+		term = { re: -term.re / n, im: -term.im / n };
+		const add = { re: term.re / (2 * n + 1), im: term.im / (2 * n + 1) };
+		sum = { re: sum.re + add.re, im: sum.im + add.im };
+		if (Math.hypot(add.re, add.im) <= 1e-17 * Math.hypot(sum.re, sum.im)) break;
+	}
+	return { re: TWO_OVER_SQRT_PI * sum.re, im: TWO_OVER_SQRT_PI * sum.im };
+}
+
+function erfcContinuedFraction(z: ComplexParts): ComplexParts {
+	// Evaluate bottom-up: t = z + (k/2) / t for k = K..1, then erfc = e^(-z²)/√π / t.
+	let t = { re: z.re, im: z.im };
+	for (let k = 120; k >= 1; k--) {
+		const q = cDiv({ re: k / 2, im: 0 }, t);
+		t = { re: z.re + q.re, im: z.im + q.im };
+	}
+	const z2 = cMul(z, z);
+	const m = Math.exp(-z2.re) / Math.sqrt(Math.PI);
+	const e = { re: m * Math.cos(-z2.im), im: m * Math.sin(-z2.im) };
+	return cDiv(e, t);
+}
+
+/** Error function erf(z) for complex z. */
+export function erfComplex(z: ComplexParts): ComplexParts {
+	if (Number.isNaN(z.re) || Number.isNaN(z.im)) return { re: NaN, im: NaN };
+	if (z.re < 0) {
+		const w = erfComplex({ re: -z.re, im: -z.im });
+		return { re: -w.re, im: -w.im };
+	}
+	if (Math.hypot(z.re, z.im) < 3 || z.re < 1.5) return erfSeries(z);
+	const c = erfcContinuedFraction(z);
+	return { re: 1 - c.re, im: -c.im };
+}

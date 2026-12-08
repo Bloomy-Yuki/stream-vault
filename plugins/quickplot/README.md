@@ -47,7 +47,7 @@ Each line gets plotted on the same axes and automatically cycles through a high-
 ## What You Can Plot
 
 ### Functions
-Write standard math expressions, you don't need `y =` or `f(x) =` (though they work too). Implicit multiplication (`2x`, `3sin(x)`), shorthand trig (`sinx`, `cosx`), absolute values (`|x|`), and comments (`//` or `#`) are all supported.
+Write standard math expressions, you don't need `y =` or `f(x) =` (though they work too). Implicit multiplication (`2x`, `3sin(x)`), shorthand trig (`sinx`, `cosx`), absolute values (`|x|`), and comments are all supported. Comments are lines starting with `//` or `#`, or a trailing `// ...` after an expression (`x^2 // parabola`).
 
 <table>
   <thead>
@@ -258,6 +258,194 @@ exp(1/z) [phase]
 
 > **Performance:** a domain coloring evaluates $f$ once per pixel (about 140,000 times at the default resolution), which takes a fraction of a second for typical functions. Lower **Complex plot resolution** in the settings if a heavy function feels slow; raise it for sharper exports. Images are cached, so switching themes does not recompute them.
 
+### Differential Equations
+Lines starting with `y' =`, `y'' =` or `dy/dx =` are ordinary differential equations. They are solved numerically (classical Runge–Kutta, about 2000 steps across the window, forwards and backwards from each initial point) and each solution is drawn as a curve, with a dot at its initial point.
+
+```plot
+// first order, one solution through (0, 1)
+y' = x - y, y(0) = 1
+// several initial conditions plus the slope field
+y' = y(1 - y), y(0) = 0.1, y(0) = 2 [field]
+// second order: needs y(a) and y'(a)
+y'' = -y - 0.2 y', y(0) = 1, y'(0) = 0
+```
+
+A first-order line without initial conditions, such as `y' = x - y`, draws just its slope field.
+
+- **First order** `y' = f(x, y)`: every `y(a) = b` adds one solution curve. Without any initial condition, the slope field is drawn instead.
+- **Second order** `y'' = f(x, y, y')`: give `y(a) = b` and `y'(a) = c` at the same point. For several curves, repeat the pair; the first `y(…)` goes with the first `y'(…)`, and so on.
+- **`[field]`** draws the slope field (direction field) of a first-order equation in the line's color.
+- **Blow-up:** a solution stops when it runs far out of the window (for example $y' = y^2$ at its vertical asymptote), instead of drawing a false vertical line.
+- `y(1 - y)` means $y \cdot (1 - y)$ here, not a function call. Initial values can be expressions: `y(pi/2) = sqrt(2)`.
+- Hover shows the value of every solution at the cursor's $x$.
+
+### Implicit Curves & Regions
+Any equation that is not of the form `y = f(x)` is drawn as an **implicit curve** $F(x, y) = 0$: circles, conics, elliptic curves, level sets. An **inequality** shades the region where it holds; the boundary is dashed for `<`, `>` and solid for `<=`, `>=` (also `≤`, `≥`).
+
+```plot
+x^2 + y^2 = 4
+y^2 = x^3 - x [red]
+x = y^2 - 3 [green]
+```
+
+```plot
+range: [-4, 4, -3, 3]
+x^2 + y^2 < 4
+y >= sin(x) [green]
+```
+
+| Implicit curves | Regions |
+| :---: | :---: |
+| <img src="imgs/ext_implicit.png" width="95%"/> | <img src="imgs/ext_inequality.png" width="95%"/> |
+
+- `x = 3` is still a vertical line; `x = y^2` (with `y` on the right) is an implicit curve.
+- The curve is traced on a grid (marching squares). False lines at poles, like the jump of $y = 1/x$ across $x = 0$ in `x y = 1`, are removed.
+- Closed curves outside the default window (a circle of radius 8) expand the axes automatically.
+
+### Calculus: Derivatives, Tangents, Taylor Polynomials, Riemann Sums
+Name a function with `f(x) = ...` and later lines can use `f(...)`, its derivatives `f'(x)` and `f''(x)`, and the helpers below. Derivatives are **exact up to rounding** (computed with power-series arithmetic, not finite differences).
+
+```plot
+range: [-3, 3, -4, 6]
+f(x) = x^3 - 3x ["f"]
+f'(x) [dashed, "f'"]
+tangent(f, 1.5) [amber]
+```
+
+```plot
+range: [-7, 7, -3, 3]
+sin(x) [dotted, gray]
+taylor(sin(x), 0, 3)
+taylor(sin(x), 0, 7)
+taylor(sin(x), 0, 11)
+```
+
+| `f`, `f'`, tangent | Taylor polynomials of $\sin$ |
+| :---: | :---: |
+| <img src="imgs/ext_deriv.png" width="95%"/> | <img src="imgs/ext_taylor.png" width="95%"/> |
+
+| Syntax | Draws |
+| :--- | :--- |
+| `f(x) = ...` | the function, and defines `f` for the rest of the block |
+| `f'(x)`, `f''(x)` | first and second derivative (usable inside expressions: `f(x) - f'(x)`) |
+| `d/dx(x^2 sin(x))`, `d^2/dx^2(...)` | derivative of an expression, without naming it |
+| `tangent(f, a)` or `tangent(sin(x), a)` | tangent line at $x = a$, with a dot at the point |
+| `taylor(f, a, n)` | Taylor polynomial of degree $n$ (0–40) around $x = a$, with a dot at the centre |
+| `riemann(f, a, b, n) [rule]` | $n$ rectangles over $[a, b]$ and the value of the sum as a label |
+
+Riemann rules: `left`, `right`, `mid` (default), `trapezoid`, and `lower` / `upper` for Darboux sums (minimum / maximum on each piece, sampled numerically).
+
+```plot
+range: [-0.5, 2.5, -0.5, 4.5]
+riemann(x^2, 0, 2, 8) [left]
+x^2
+```
+
+<img src="imgs/ext_riemann.png" width="60%"/>
+
+> Functions without a series rule (`gamma`, `zeta`, `beta`, `erf`) still work: derivatives fall back to a 5-point finite difference, and Taylor coefficients to the Cauchy integral formula on a circle of radius ½ (exact for functions that are analytic on that disc).
+
+### Parameters & Sliders
+`a = 2` defines a parameter for the whole block, in any order. Add `[slider: min..max]` (optional `step: s`) to get a slider above the plot; dragging it redraws the plot live.
+
+```plot
+a = 1 [slider: 0..5, step: 0.1]
+n = 3 [slider: 0..15, step: 1]
+sin(a x)
+taylor(sin(a x), 0, n) [dashed]
+```
+
+- Parameter names can be any identifier except `x`, `y`, `z`, `t`, `r`, `w`, `e`, `i`, `pi`.
+- Parameters work in expressions, curve ranges (`t: 0..a`), initial conditions, and the arguments of `riemann`, `taylor`, `tangent`, `grid` and so on. Counts like the Taylor degree or the number of Riemann pieces must be whole numbers, so give their sliders `step: 1`. `range:` and `height:` take plain numbers only.
+- `[slider]` without a range uses value ± 5.
+
+### Polar Curves
+`r = f(θ)` draws a polar curve for $\theta \in [0, 2\pi]$. Write the angle as `θ`, `theta` or `t`; change the range with `[θ: a..b]` (or `t: a..b`).
+
+```plot
+range: [-3, 3, -2, 2]
+r = 1 + cos(θ)
+r = θ/6 [θ: 0..6pi, red]
+```
+
+<img src="imgs/ext_polar.png" width="60%"/>
+
+Tip: the axes have different scales by default; add `height:` or a `range:` with the right proportions for true shapes.
+
+### Phase Portraits & Vector Fields
+A planar system `x' = P(x, y), y' = Q(x, y)` (also `dx/dt = ...`) is drawn as a **phase portrait**: list starting points `(x0, y0)` after the equations to trace their orbits, with an arrowhead showing the direction of time. Without starting points you get the direction field; `[field]` adds it to orbits.
+
+```plot
+range: [-7, 7, -3.2, 3.2]
+x' = y, y' = -sin(x), (0.5, 0), (2, 0), (3.1, 0.05), (-6.5, 2.2) [field]
+```
+
+<img src="imgs/ext_phase.png" width="80%"/>
+
+`field(P, Q)` draws any vector field $F(x, y) = (P, Q)$; arrow lengths are proportional to $|F|$, or all equal with `[unit]`.
+
+```plot
+range: [-3, 3, -2, 2]
+field(-y, x)
+```
+
+<img src="imgs/ext_field.png" width="60%"/>
+
+- Orbits are traced by arc length, so slow and fast parts look equally smooth. They stop at equilibria, when they close up, or when they leave the window.
+- Only autonomous systems (no `t` on the right-hand side) can be drawn this way.
+- Hover shows $F = (P, Q)$ at the cursor.
+
+### Contour Lines & Heatmaps
+`contour(f(x, y))` draws about ten labelled level curves; give the levels yourself with `contour(f, 1, 4, 9)`. `heatmap(f(x, y))` colors the plane by value (viridis colormap, with a color bar). The two combine well.
+
+```plot
+range: [-3, 3, -2, 2]
+contour(x^2 - y^2)
+```
+
+```plot
+range: [-6, 6, -3, 3]
+heatmap(sin(x) cos(y))
+contour(sin(x) cos(y), 0) [white]
+```
+
+| `contour` | `heatmap` + zero level |
+| :---: | :---: |
+| <img src="imgs/ext_contour.png" width="95%"/> | <img src="imgs/ext_heatmap.png" width="95%"/> |
+
+The color scale spans the 2nd–98th percentile of the values in the window, so a pole does not wash out the picture. Hover shows $f(x, y)$.
+
+### Conformal Maps & Special Functions
+`grid(f(z))` shows how $f$ maps a square grid: the images of the horizontal lines $\operatorname{Im} z = c$ (first color) and vertical lines $\operatorname{Re} z = c$ (second color) of the square $[-1, 1] \times [-i, i]$, drawn in the $w$-plane with equal axis scales. Choose the source rectangle and the number of lines with `grid(f(z), xMin, xMax, yMin, yMax, lines)`.
+
+```plot
+grid(exp(z), -1, 1, -pi, pi, 12)
+```
+
+<img src="imgs/ext_cgrid_exp.png" width="55%"/>
+
+Special functions (real and complex unless noted):
+
+| Function | Notes |
+| :--- | :--- |
+| `gamma`, `lgamma` | from mathjs |
+| `zeta` | fast built-in Riemann zeta (see above) |
+| `erf` | real: mathjs; complex: built-in (power series near the imaginary axis, continued fraction elsewhere; checked against mpmath to $10^{-13}$) |
+| `beta(a, b)` | Euler Beta $\Gamma(a)\Gamma(b)/\Gamma(a+b)$ |
+
+```plot
+range: [-0.5, 4, -1.5, 3]
+beta(x, 2) ["B(x, 2)"]
+erf(x) ["erf"]
+```
+
+<img src="imgs/ext_sfun.png" width="60%"/>
+
+`erf(z)` also works as a domain coloring: its first non-real zeros sit near $\pm 1.45 \pm 1.88i$.
+
+### Exporting
+Hovering over a graph shows **Copy SVG** and **Copy PNG** buttons next to the coordinates. PNG is rendered at twice the screen resolution on the note's background color, ready to paste into homework or slides. Turn the buttons off in the settings (**Show export buttons**).
+
 ## Styling & Labels
 
 Add optional modifiers inside square brackets `[...]` at the end of any line, in whatever order you want:
@@ -270,6 +458,11 @@ Add optional modifiers inside square brackets `[...]` at the end of any line, in
 | **Auto label** | `label` uses the expression itself as the label | `cos(x) [label]` |
 | **Label position** | `at: <x>` anchors the label at a specific $x$-coordinate | `x^2 ["f(x)", at: -2]` |
 | **Complex style** | `bands`, `plain`, `phase` (complex `z` lines only) | `1/z [plain]` |
+| **Slope / direction field** | `field` (first-order `y' = …` lines and `x' = …, y' = …` systems) | `y' = x - y, y(0) = 1 [field]` |
+| **Equal-length arrows** | `unit` (`field(P, Q)` lines) | `field(x, y) [unit]` |
+| **Riemann rule** | `left`, `right`, `mid`, `trapezoid`, `lower`, `upper` | `riemann(x^2, 0, 2, 8) [left]` |
+| **Parameter range** | `t: a..b` (also `θ: a..b`) for parametric and polar curves | `r = θ [θ: 0..4pi]` |
+| **Slider** | `slider: a..b`, `step: s` (parameter lines only) | `a = 1 [slider: 0..5]` |
 
 ## Axes & Extra Features
 
@@ -350,6 +543,179 @@ z^2 + foo(z)
 x^2 - 4
 1/(x - 3) [dashed]
 (2, 0) [red]
+```
+
+**11. ODE vs. exact solution.** The solid red solution of $y' = -2xy$, $y(0) = 1$ lies exactly on the dotted $e^{-x^2}$.
+
+```plot
+range: [-3, 3, -0.5, 1.5]
+dy/dx = -2 x y, y(0) = 1 [red, "Gaussian"]
+exp(-x^2) [dotted]
+```
+
+**12. Logistic equation with slope field.** Curves from $y(0) = 0.1$ and $y(0) = 2$ both approach $y = 1$; the one from $y(0) = -0.05$ falls away. Short segments along $y = 0$ and $y = 1$ are flat.
+
+```plot
+range: [-6, 6, -1, 3]
+y' = y(1 - y), y(0) = 0.1, y(0) = 2, y(0) = -0.05 [field]
+```
+
+**13. Blow-up.** $y = 1/(1 - x)$ shoots up and stops at the asymptote $x = 1$; it is not continued on the other side.
+
+```plot
+range: [-4, 4, -1, 6]
+y' = y^2, y(0) = 1 [field]
+x = 1 [gray, dotted]
+```
+
+**14. Second order.** Damped oscillator: shrinking waves to the right of $x = 0$, growing ones to the left.
+
+```plot
+y'' = -y - 0.2 y', y(0) = 1, y'(0) = 0
+```
+
+**15. ODE errors.** Two red error lines: the second-order equation is missing $y'(0)$, and `[field]` is refused for a second-order equation.
+
+```plot
+y'' = -y, y(0) = 1
+y'' = -y, y(0) = 0, y'(0) = 1 [field]
+```
+
+**16. Implicit curves.** A circle of radius 2, the two pieces of $y^2 = x^3 - x$ (an oval and an open branch), a sideways parabola, and the two branches of the hyperbola $xy = 1$.
+
+```plot
+range: [-4, 4, -3, 3]
+x^2 + y^2 = 4
+y^2 = x^3 - x [red]
+x = y^2 - 3 [green]
+x y = 1 [purple]
+```
+
+**17. Regions.** A blue disc with a dashed edge (strict `<`) and everything above $\sin x$ in green with a solid edge (`>=`); the overlap is darker.
+
+```plot
+range: [-4, 4, -3, 3]
+x^2 + y^2 < 4
+y >= sin(x) [green]
+```
+
+**18. Derivatives and tangent.** $f = x^3 - 3x$, its dashed derivative crossing zero at $x = \pm1$ (where $f$ has its extrema), the amber tangent touching $f$ at $x = 1.5$, and the dotted second derivative, a straight line through the origin.
+
+```plot
+range: [-3, 3, -4, 6]
+f(x) = x^3 - 3x ["f"]
+f'(x) [dashed, "f'"]
+f''(x) [dotted]
+tangent(f, 1.5) [amber]
+```
+
+**19. Taylor polynomials.** Degrees 3, 7 and 11 of $\sin$ at 0, each hugging the dotted sine on a wider interval. The last line uses the Cauchy-integral fallback for $\Gamma$ and should follow the dotted $\Gamma$ near $x = 2$.
+
+```plot
+range: [-7, 7, -3, 3]
+sin(x) [dotted, gray]
+taylor(sin(x), 0, 3)
+taylor(sin(x), 0, 7)
+taylor(sin(x), 0, 11)
+```
+
+```plot
+range: [0.2, 4, -1, 4]
+gamma(x) [dotted, gray]
+taylor(gamma(x), 2, 4)
+```
+
+**20. `d/dx` and inline comments.** The derivative of $x^2 \sin x$; the comment after `//` is ignored.
+
+```plot
+d/dx(x^2 sin(x)) // = 2x sin x + x^2 cos x
+2x sin(x) + x^2 cos(x) [dotted, gray]
+```
+
+**21. Riemann sums.** Eight left rectangles under $x^2$ and the label `left sum ≈ 2.1875`. Change `left` to `upper` and it reads `≈ 3.1875`.
+
+```plot
+range: [-0.5, 2.5, -0.5, 4.5]
+riemann(x^2, 0, 2, 8) [left]
+x^2
+```
+
+**22. Sliders.** Two sliders above the plot. Dragging `a` changes the frequency, `n` the degree of the dashed Taylor polynomial.
+
+```plot
+a = 1 [slider: 0..5, step: 0.1]
+n = 3 [slider: 0..15, step: 1]
+sin(a x)
+taylor(sin(a x), 0, n) [dashed]
+```
+
+**23. Polar curves.** A cardioid through the origin and a red spiral making three turns.
+
+```plot
+range: [-3, 3, -2, 2]
+r = 1 + cos(θ)
+r = θ/6 [θ: 0..6pi, red]
+```
+
+**24. Phase portrait.** The pendulum: closed orbits around the origin, a wavy orbit above the separatrix moving right, and faint direction arrows.
+
+```plot
+range: [-7, 7, -3.2, 3.2]
+x' = y, y' = -sin(x), (0.5, 0), (2, 0), (3.1, 0.05), (-6.5, 2.2) [field]
+```
+
+**25. Vector fields.** Blue arrows circling the origin, growing outwards; red arrows of equal length pointing away from it.
+
+```plot
+range: [-3, 3, -2, 2]
+field(-y, x)
+field(x, y) [unit, red]
+```
+
+**26. Contours and heatmap.** Hyperbolas labelled with their levels; below, a viridis checkerboard with a color bar and white zero lines on the cell edges.
+
+```plot
+range: [-3, 3, -2, 2]
+contour(x^2 - y^2)
+```
+
+```plot
+range: [-6, 6, -3, 3]
+heatmap(sin(x) cos(y))
+contour(sin(x) cos(y)) [red]
+```
+
+**27. Conformal grids.** $z^2$ maps the square to a lens of orthogonal parabolas; $e^z$ maps a strip to circles and rays. Imaginary ticks read `i`.
+
+```plot
+grid(z^2)
+```
+
+```plot
+grid(exp(z), -1, 1, -pi, pi, 12)
+```
+
+**28. Special functions.** $B(x, 2) = 1/(x(x+1))$ (0.5 at $x = 1$) and $\operatorname{erf}$; then the domain coloring of $\operatorname{erf}(z)$ with zeros at $0$ and near $\pm1.45 \pm 1.88i$.
+
+```plot
+range: [-0.5, 4, -1.5, 3]
+beta(x, 2) ["B(x, 2)"]
+erf(x) ["erf"]
+```
+
+```plot
+range: [-3, 3, -2.5, 2.5]
+erf(z)
+```
+
+**29. Errors.** Five red lines: `g'` without a definition, `taylor` of $|x|$ at its kink, a reversed Riemann interval, a non-autonomous system, and a chained inequality.
+
+```plot
+g'(x)
+taylor(abs(x), 0, 3)
+riemann(x^2, 2, 0, 4)
+x' = y, y' = -x + t
+x < y < 2
 ```
 
 ## Installation

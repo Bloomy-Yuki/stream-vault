@@ -1,22 +1,69 @@
 import {
 	App,
 	MarkdownPostProcessorContext,
+	Notice,
 	Plugin,
 	PluginSettingTab,
 	Setting,
 } from "obsidian";
-import { compile, complex, EvalFunction } from "mathjs";
+import {
+	add as mAdd,
+	compile,
+	complex,
+	divide as mDivide,
+	erf as mErf,
+	EvalFunction,
+	gamma as mGamma,
+	lgamma as mLgamma,
+	multiply as mMultiply,
+	parse,
+} from "mathjs";
 import {
 	COMPLEX_STYLES,
 	ComplexStyle,
 	domainColor,
 	equalAspectPlotHeight,
+	erfComplex,
 	formatComplex,
 	formatImaginaryTick,
 	toComplexParts,
 	usesComplexVariable,
 	zetaComplex,
 } from "./complex";
+import {
+	cauchyCoefficients,
+	derivativeAt,
+	evalPolynomial,
+	ExprNode,
+	numericDerivative,
+	RIEMANN_RULES,
+	RiemannPiece,
+	RiemannRule,
+	riemannSum,
+	taylorCoefficients,
+	UnsupportedError,
+	UserFunction,
+} from "./calculus";
+import { marchingSquares, niceLevels, Polyline, robustRange, sampleGrid, viridis } from "./implicit";
+import { Arrow, fieldArrows, isPhaseLine, parsePhaseSystem, PlaneField, traceOrbit } from "./fields";
+import {
+	formatSliderValue,
+	parseParameterLine,
+	parseSliderSpec,
+	SliderSpec,
+	stripInlineComment,
+} from "./params";
+import {
+	groupConditions,
+	interpolateCurve,
+	isOdeLine,
+	OdeCurve,
+	OdeOrder,
+	OdeRhs,
+	parseOdeSpec,
+	solveOde,
+	InitialState,
+} from "./ode";
 
 /**
  * Replacement for mathjs' zeta, passed in through the evaluation scope.
@@ -32,8 +79,49 @@ function fastZeta(arg: unknown): unknown {
 	return complex(w.re, w.im);
 }
 
-/** Functions that override mathjs built-ins wherever plot expressions are evaluated. */
-const SCOPE_OVERRIDES = { zeta: fastZeta };
+/** erf for real and complex arguments (mathjs' erf is real-only). */
+function erfAny(arg: unknown): unknown {
+	if (typeof arg === "number") return mErf(arg);
+	const z = toComplexParts(arg);
+	if (!z) throw new Error("erf expects a number or a complex number");
+	const w = erfComplex(z);
+	return complex(w.re, w.im);
+}
+
+/** Euler Beta function B(a, b) = Γ(a) Γ(b) / Γ(a + b), real or complex. */
+function betaAny(a: unknown, b: unknown): unknown {
+	if (typeof a === "number" && typeof b === "number") {
+		const direct = mGamma(a) * mGamma(b) / mGamma(a + b);
+		if (Number.isFinite(direct)) return direct;
+		if (a > 0 && b > 0) return Math.exp(mLgamma(a) + mLgamma(b) - mLgamma(a + b));
+		return direct;
+	}
+	const ga = mGamma(a as never);
+	const gb = mGamma(b as never);
+	const gab = mGamma(mAdd(a as never, b as never) as never);
+	return mDivide(mMultiply(ga, gb) as never, gab as never);
+}
+
+/** Functions that override or extend mathjs wherever plot expressions are evaluated. */
+const SCOPE_OVERRIDES = { zeta: fastZeta, erf: erfAny, beta: betaAny };
+
+/**
+ * Per-block evaluation context: parameters (`a = 2`, sliders) and user functions
+ * (`f(x) = ...`, plus their derivatives `f'`, `f''`). Every expression compiled for the
+ * block sees this scope.
+ */
+interface BlockContext {
+	scope: Record<string, unknown>;
+	defs: Map<string, UserFunction>;
+	/** Changes whenever a parameter value changes; part of image cache keys. */
+	key: string;
+}
+
+/** Slider shown above a plot. */
+interface SliderDef extends SliderSpec {
+	name: string;
+	value: number;
+}
 
 type LineStyle = "solid" | "dashed" | "dotted" | "dashdot";
 type ThemeMode = "auto" | "dark" | "light";
@@ -56,6 +144,7 @@ interface QuickPlotSettings {
 	maxWidthPx: number;
 	complexStyle: ComplexStyle;
 	complexQuality: number;
+	showExportButtons: boolean;
 }
 
 const DEFAULT_SETTINGS: QuickPlotSettings = {
@@ -90,6 +179,7 @@ const DEFAULT_SETTINGS: QuickPlotSettings = {
 	maxWidthPx: 0,
 	complexStyle: "bands",
 	complexQuality: 0.5,
+	showExportButtons: true,
 };
 
 const NAMED_COLORS_DARK: Record<string, string> = {
@@ -127,6 +217,8 @@ const NAMED_COLORS_LIGHT: Record<string, string> = {
 };
 
 const LINE_STYLES: Set<string> = new Set(["solid", "dashed", "dotted", "dashdot"]);
+/** Matches a free variable y (not part of a longer name). */
+const USES_Y = /(^|[^A-Za-z0-9_])y([^A-Za-z0-9_]|$)/;
 
 interface AxisBounds {
 	xMin: number;
@@ -136,7 +228,52 @@ interface AxisBounds {
 }
 
 interface ParsedItem {
-	kind: "function" | "point" | "vline" | "area" | "parametric" | "complex";
+	kind:
+		| "function"
+		| "point"
+		| "vline"
+		| "area"
+		| "parametric"
+		| "complex"
+		| "ode"
+		| "implicit"
+		| "inequality"
+		| "contour"
+		| "heatmap"
+		| "vfield"
+		| "phase"
+		| "riemann"
+		| "cgrid";
+	/** True if the line set a line style in brackets (inequalities default to dashed/solid by strictness). */
+	lineStyleExplicit?: boolean;
+	/** Implicit curves and regions: F(x, y) = lhs - rhs, region test by relation. */
+	relation?: "<" | "<=" | ">" | ">=";
+	/** Explicit contour levels. */
+	levels?: number[];
+	/** Vector fields: equal-length arrows. */
+	unitArrows?: boolean;
+	/** Phase portraits: starting points. */
+	phaseStarts?: Array<{ x: number; y: number }>;
+	riemannRule?: RiemannRule;
+	riemannN?: number;
+	riemannSum?: number;
+	riemannPieces?: RiemannPiece[];
+	/** Conformal grid: source rectangle and number of lines; second color for the vertical lines. */
+	gridSource?: AxisBounds;
+	gridLines?: number;
+	secondColor?: string;
+	/** Dots drawn with the item (tangent point, Taylor centre). */
+	markers?: Array<{ x: number; y: number }>;
+	/** Preferred label position in SVG coordinates, set while drawing. */
+	labelHint?: LabelCandidate;
+	/** Evaluation context of the block (for heatmap cache keys and hover). */
+	ctxKey?: string;
+	/** Differential equations: y' = f(x, y) or y'' = f(x, y, y'). */
+	odeOrder?: OdeOrder;
+	odeStarts?: InitialState[];
+	odeField?: boolean;
+	/** Solutions computed while drawing; reused by the hover readout. */
+	odeCurves?: OdeCurve[];
 	complexStyle?: ComplexStyle;
 	rawLabel: string;
 	color: string;
@@ -181,6 +318,8 @@ interface Layout {
 	plotHeight: number;
 	/** Label the y-axis even in the default window (set by the `height:` option). */
 	forceYTicks?: boolean;
+	/** Label the y-axis as imaginary (conformal grids in the w-plane). */
+	imaginaryTicks?: boolean;
 }
 
 const DEFAULT_LAYOUT: Layout = { svgHeight: 320, plotBottom: 310, plotHeight: 310 - PLOT_TOP };
@@ -266,8 +405,108 @@ export default class QuickPlotPlugin extends Plugin {
 		return palette[index % palette.length] || (isDark ? "#ff5a65" : "#cc0011");
 	}
 
+	/** Slider values per code block element, kept across theme re-renders. */
+	private sliderValues: WeakMap<HTMLElement, Record<string, number>> = new WeakMap();
+
+	/** Splits a block into lines, dropping blank lines and full-line or trailing comments. */
+	private blockLines(source: string): string[] {
+		return source
+			.split("\n")
+			.map((l) => l.trim())
+			.filter((l) => l.length > 0 && !l.startsWith("//") && !l.startsWith("#"))
+			.map((l) => stripInlineComment(l))
+			.filter((l) => l.length > 0);
+	}
+
+	/**
+	 * Renders a code block. Sliders (`a = 1 [slider: 0..5]`) get a panel above the plot;
+	 * moving one redraws only the plot below it, so the slider keeps its drag.
+	 */
 	private renderGraphBlock(source: string, container: HTMLElement) {
 		container.empty();
+		const lines = this.blockLines(source);
+		const values = this.sliderValues.get(container) ?? {};
+		this.sliderValues.set(container, values);
+
+		let sliders: SliderDef[] = [];
+		try {
+			sliders = this.findSliders(lines);
+		} catch {
+			sliders = [];
+		}
+		if (sliders.length === 0) {
+			this.renderPlot(lines, container, values);
+			return;
+		}
+
+		const panel = container.createDiv({ cls: "qp-sliders" });
+		if (this.settings.maxWidthPx > 0) {
+			panel.setCssProps({ "--qp-max-width": `${this.settings.maxWidthPx}px` });
+		}
+		const host = container.createDiv();
+		let pending = false;
+		const redraw = () => {
+			if (pending) return;
+			pending = true;
+			window.requestAnimationFrame(() => {
+				pending = false;
+				this.renderPlot(lines, host, values);
+			});
+		};
+		for (const s of sliders) {
+			const current = values[s.name];
+			const value =
+				current !== undefined && current >= s.min && current <= s.max ? current : s.value;
+			values[s.name] = value;
+			const row = panel.createDiv({ cls: "qp-slider" });
+			row.createSpan({ cls: "qp-slider-name", text: `${s.name} =` });
+			const input = row.createEl("input");
+			input.type = "range";
+			input.min = String(s.min);
+			input.max = String(s.max);
+			input.step = String(s.step);
+			input.value = String(value);
+			const readout = row.createSpan({
+				cls: "qp-slider-value",
+				text: formatSliderValue(value, s.step),
+			});
+			input.addEventListener("input", () => {
+				const v = Number(input.value);
+				values[s.name] = v;
+				readout.setText(formatSliderValue(v, s.step));
+				redraw();
+			});
+		}
+		this.renderPlot(lines, host, values);
+	}
+
+	/** Slider definitions in a block, in order. Bounds may use earlier parameters. */
+	private findSliders(lines: string[]): SliderDef[] {
+		const ctx = this.newContext();
+		const out: SliderDef[] = [];
+		for (const raw of lines) {
+			const p = parseParameterLine(raw);
+			if (!p) continue;
+			const evalNumber = (e: string) => Number(this.cx(e, ctx).evaluate());
+			const value = evalNumber(p.expr);
+			if (!Number.isFinite(value)) continue;
+			ctx.scope[p.name] = value;
+			const spec = parseSliderSpec(p.options, value, evalNumber);
+			if (spec) {
+				out.push({ ...spec, name: p.name, value: Math.min(spec.max, Math.max(spec.min, value)) });
+			}
+		}
+		return out;
+	}
+
+	private newContext(): BlockContext {
+		return { scope: {}, defs: new Map(), key: "" };
+	}
+
+	/** Draws the plot of a block into `host`, replacing what was there. */
+	private renderPlot(lines: string[], host: HTMLElement, sliderValues: Record<string, number>) {
+		host.empty();
+		const container = host;
 		try {
 			const isDark = this.isDarkTheme();
 
@@ -278,17 +517,33 @@ export default class QuickPlotPlugin extends Plugin {
 				});
 			}
 
-			const lines = source
-				.split("\n")
-				.map((l) => l.trim())
-				.filter((l) => l.length > 0 && !l.startsWith("//") && !l.startsWith("#"));
-
 			const items: ParsedItem[] = [];
 			const errors: string[] = [];
 			let manualBounds: AxisBounds | null = null;
 			let manualHeight: number | null = null;
+			const ctx = this.newContext();
+
+			// Parameters first, so functions may use parameters defined further down.
+			const paramLines = new Set<number>();
+			lines.forEach((line, idx) => {
+				const p = parseParameterLine(line);
+				if (!p) return;
+				paramLines.add(idx);
+				try {
+					const v =
+						sliderValues[p.name] ?? Number(this.cx(p.expr, ctx).evaluate());
+					if (!Number.isFinite(v)) throw new Error(`"${p.expr}" is not a number`);
+					ctx.scope[p.name] = v;
+				} catch (err) {
+					errors.push(`Line ${idx + 1} ("${line}"): ${(err as Error).message}`);
+				}
+			});
+			ctx.key = JSON.stringify(
+				Object.entries(ctx.scope).filter(([, v]) => typeof v === "number")
+			);
 
 			lines.forEach((line, idx) => {
+				if (paramLines.has(idx)) return;
 				const heightMatch = line.match(/^height\s*:\s*(.+?)\s*(?:px)?$/i);
 				if (heightMatch) {
 					const h = Number(heightMatch[1]);
@@ -315,7 +570,9 @@ export default class QuickPlotPlugin extends Plugin {
 				}
 
 				try {
-					items.push(this.parseLine(line, idx, isDark));
+					const item = this.parseLine(line, idx, isDark, ctx);
+					item.ctxKey = ctx.key;
+					items.push(item);
 				} catch (err) {
 					errors.push(`Line ${idx + 1} ("${line}"): ${(err as Error).message}`);
 				}
@@ -359,6 +616,22 @@ export default class QuickPlotPlugin extends Plugin {
 						COMPLEX_MAX_PLOT_HEIGHT
 					)
 				);
+			} else if (items.some((it) => it.kind === "cgrid")) {
+				// Conformal grids live in the w-plane: fit the image and keep both axes at the same scale.
+				bounds = manualBounds ?? this.computeGridBounds(items);
+				layout =
+					fixedHeight !== null
+						? layoutForPlotHeight(fixedHeight - PLOT_TOP - LAYOUT_BOTTOM_MARGIN)
+						: layoutForPlotHeight(
+								equalAspectPlotHeight(
+									PLOT_WIDTH,
+									bounds.xMax - bounds.xMin,
+									bounds.yMax - bounds.yMin,
+									COMPLEX_MIN_PLOT_HEIGHT,
+									COMPLEX_MAX_PLOT_HEIGHT
+								)
+							);
+				layout = { ...layout, forceYTicks: true, imaginaryTicks: true };
 			} else {
 				bounds = manualBounds ?? this.computeAxisBounds(items);
 				layout =
@@ -379,16 +652,20 @@ export default class QuickPlotPlugin extends Plugin {
 				coordBadge = toolbar.createSpan({ cls: "qp-coords", text: "(0.00, 0.00)" });
 			}
 
-			// const copyBtn = toolbar.createEl("button", {
-			// 	cls: "qp-copy-btn",
-			// 	text: "Copy SVG",
-			// });
-			// copyBtn.addEventListener("click", async () => {
-			// 	const serializer = new XMLSerializer();
-			// 	const svgString = serializer.serializeToString(svg);
-			// 	await navigator.clipboard.writeText(svgString);
-			// 	new Notice("SVG copied to clipboard");
-			// });
+			if (this.settings.showExportButtons) {
+				const svgBtn = toolbar.createEl("button", { cls: "qp-copy-btn", text: "Copy SVG" });
+				svgBtn.addEventListener("click", () => {
+					void this.copySvg(svg);
+				});
+				const pngBtn = toolbar.createEl("button", { cls: "qp-copy-btn", text: "Copy PNG" });
+				pngBtn.addEventListener("click", () => {
+					void this.copyPng(svg, layout.svgHeight, isDark);
+				});
+			}
+
+			// Scalar field for the hover readout (heatmap or contour), and vector fields.
+			const scalarItem = drawnItems.find((it) => it.kind === "heatmap" || it.kind === "contour");
+			const vectorItem = drawnItems.find((it) => it.kind === "vfield" || it.kind === "phase");
 
 			if (coordBadge) {
 				const badge = coordBadge;
@@ -406,7 +683,30 @@ export default class QuickPlotPlugin extends Plugin {
 						const wText = w ? formatComplex(w.re, w.im) : "undefined";
 						badge.setText(`z = ${formatComplex(mathX, mathY)}   f(z) = ${wText}`);
 					} else {
-						badge.setText(`(${mathX.toFixed(2)}, ${mathY.toFixed(2)})`);
+						// Values of the ODE solutions under the cursor, e.g. "y ≈ 0.37" or "y ≈ 0.37, 1.20".
+						const odeValues: string[] = [];
+						for (const it of drawnItems) {
+							for (const c of it.odeCurves ?? []) {
+								const v = interpolateCurve(c, mathX);
+								if (v !== null && Math.abs(v) < 1e6) odeValues.push(v.toFixed(3));
+							}
+						}
+						const shown = odeValues.slice(0, 4).join(", ") + (odeValues.length > 4 ? ", …" : "");
+						let extra = odeValues.length ? `   y(${mathX.toFixed(2)}) ≈ ${shown}` : "";
+						if (scalarItem?.fn) {
+							const v = this.safeEval(scalarItem.fn, { x: mathX, y: mathY });
+							extra += `   f = ${v === null ? "undefined" : this.formatValue(v)}`;
+						} else if (vectorItem?.fn && vectorItem.fn2) {
+							const p = this.safeEval(vectorItem.fn, { x: mathX, y: mathY });
+							const q = this.safeEval(vectorItem.fn2, { x: mathX, y: mathY });
+							if (p !== null && q !== null) {
+								extra += `   F = (${this.formatValue(p)}, ${this.formatValue(q)})`;
+							}
+						}
+						const pos = layout.imaginaryTicks
+							? `w = ${formatComplex(mathX, mathY)}`
+							: `(${mathX.toFixed(2)}, ${mathY.toFixed(2)})`;
+						badge.setText(pos + extra);
 					}
 				});
 			}
@@ -440,18 +740,22 @@ export default class QuickPlotPlugin extends Plugin {
 		}
 	}
 
-	private parseLine(line: string, index: number, isDark: boolean): ParsedItem {
+	private parseLine(line: string, index: number, isDark: boolean, ctx: BlockContext): ParsedItem {
 		const match = line.match(/^(.*?)(?:\s*\[([^\]]+)\])?\s*$/);
 		const rawBody = (match?.[1] ?? line).trim();
 		let bracketContent = match?.[2] ?? "";
 
 		let explicitColor: string | undefined = undefined;
 		let lineStyle: LineStyle = this.settings.defaultLineStyle;
+		let lineStyleExplicit = false;
 		let paramRange: [number, number] = [0, 2 * Math.PI];
 		let label: string | undefined = undefined;
 		let autoLabelRequested = false;
 		let labelAtX: number | undefined = undefined;
 		let complexStyle: ComplexStyle = this.settings.complexStyle;
+		let fieldRequested = false;
+		let unitArrows = false;
+		let riemannRule: RiemannRule = "mid";
 
 		if (bracketContent) {
 			const quoteMatch = bracketContent.match(/(['"])(.*?)\1/);
@@ -467,25 +771,32 @@ export default class QuickPlotPlugin extends Plugin {
 
 			for (const token of tokens) {
 				const lower = token.toLowerCase();
-				const tRangeMatch = lower.match(/^t\s*:\s*(.+)\.\.(.+)$/);
+				const tRangeMatch = lower.match(/^(?:t|θ|theta)\s*:\s*(.+)\.\.(.+)$/);
 				const atMatch = lower.match(/^at\s*:\s*(.+)$/);
 
 				if (tRangeMatch) {
-					const t0 = Number(compile(this.normalizeExpression(tRangeMatch[1])).evaluate());
-					const t1 = Number(compile(this.normalizeExpression(tRangeMatch[2])).evaluate());
-					if (Number.isFinite(t0) && Number.isFinite(t1) && t0 < t1) {
+					const t0 = this.num(tRangeMatch[1], ctx, "start of the range");
+					const t1 = this.num(tRangeMatch[2], ctx, "end of the range");
+					if (t0 < t1) {
 						paramRange = [t0, t1];
 					}
 				} else if (atMatch) {
-					const ax = Number(compile(this.normalizeExpression(atMatch[1])).evaluate());
+					const ax = Number(this.cx(atMatch[1], ctx).evaluate());
 					if (Number.isFinite(ax)) {
 						labelAtX = ax;
 						autoLabelRequested = true;
 					}
 				} else if (lower === "label") {
 					autoLabelRequested = true;
+				} else if (lower === "field") {
+					fieldRequested = true;
+				} else if (lower === "unit") {
+					unitArrows = true;
+				} else if (RIEMANN_RULES.has(lower)) {
+					riemannRule = lower as RiemannRule;
 				} else if (LINE_STYLES.has(lower)) {
 					lineStyle = lower as LineStyle;
+					lineStyleExplicit = true;
 				} else if (COMPLEX_STYLES.has(lower)) {
 					complexStyle = lower as ComplexStyle;
 				} else if (
@@ -505,153 +816,534 @@ export default class QuickPlotPlugin extends Plugin {
 		}
 
 		const color = this.resolveColor(explicitColor, index, isDark);
+		const base: Omit<ParsedItem, "kind"> = {
+			rawLabel: rawBody,
+			color,
+			lineStyle,
+			lineStyleExplicit,
+			explicitColor,
+			colorIndex: index,
+			label,
+			labelAtX,
+		};
 
-		const areaMatch = rawBody.match(/^area\s*\((.+)\)$/i);
-		if (areaMatch) {
-			const args = this.splitTopLevelArgs(areaMatch[1]);
-			if (args.length === 3) {
-				const fn = compile(this.normalizeExpression(args[0]));
-				const a = Number(compile(this.normalizeExpression(args[1])).evaluate());
-				const b = Number(compile(this.normalizeExpression(args[2])).evaluate());
-				if (!Number.isFinite(a) || !Number.isFinite(b)) {
-					throw new Error("Invalid integration bounds in area()");
-				}
-				return {
-					kind: "area",
-					rawLabel: rawBody,
-					color,
-					lineStyle,
-					explicitColor,
-					colorIndex: index,
-					label,
-					labelAtX,
-					fn,
-					areaRange: [Math.min(a, b), Math.max(a, b)],
-				};
-			} else if (args.length === 4) {
-				const fn = compile(this.normalizeExpression(args[0]));
-				const fn2 = compile(this.normalizeExpression(args[1]));
-				const a = Number(compile(this.normalizeExpression(args[2])).evaluate());
-				const b = Number(compile(this.normalizeExpression(args[3])).evaluate());
-				if (!Number.isFinite(a) || !Number.isFinite(b)) {
-					throw new Error("Invalid bounds in area(f, g, a, b)");
-				}
-				return {
-					kind: "area",
-					rawLabel: rawBody,
-					color,
-					lineStyle,
-					explicitColor,
-					colorIndex: index,
-					label,
-					labelAtX,
-					fn,
-					fn2,
-					areaRange: [Math.min(a, b), Math.max(a, b)],
-				};
-			} else {
-				throw new Error("Use area(f(x), a, b) or area(f(x), g(x), a, b)");
-			}
+		// --- Differential equations and planar systems -------------------------------------
+		if (isOdeLine(rawBody)) {
+			return this.parseOdeItem(rawBody, fieldRequested, base, ctx);
+		}
+		if (isPhaseLine(rawBody)) {
+			return this.parsePhaseItem(rawBody, fieldRequested, base, ctx);
 		}
 
+		// --- d/dx(...), d^2/dx^2(...) ------------------------------------------------------------
+		const ddx = rawBody.match(/^d\s*(\^?\s*2)?\s*\/\s*dx\s*(\^?\s*2)?\s*(\(.*\))$/i);
+		if (ddx) {
+			const inner = this.wholeCall(`f${ddx[3]}`);
+			if (!inner) throw new Error("write d/dx(expression)");
+			const order: 1 | 2 = ddx[1] || ddx[2] ? 2 : 1;
+			const fn = this.derivativeFunction(inner.args, order, ctx);
+			fn.evaluate({ x: 0.37 }); // surface unknown symbols
+			return { ...base, kind: "function", fn };
+		}
+
+		// --- Named calls: area, tangent, taylor, riemann, field, contour, heatmap, grid ----------
+		const call = this.wholeCall(rawBody);
+		const callName = call?.name.toLowerCase();
+		if (call && callName === "area") {
+			const args = this.splitTopLevelArgs(call.args);
+			if (args.length === 3) {
+				const fn = this.cx(this.asFunctionOfX(args[0], ctx), ctx);
+				const a = this.num(args[1], ctx, "integration bound");
+				const b = this.num(args[2], ctx, "integration bound");
+				return { ...base, kind: "area", fn, areaRange: [Math.min(a, b), Math.max(a, b)] };
+			} else if (args.length === 4) {
+				const fn = this.cx(this.asFunctionOfX(args[0], ctx), ctx);
+				const fn2 = this.cx(this.asFunctionOfX(args[1], ctx), ctx);
+				const a = this.num(args[2], ctx, "bound");
+				const b = this.num(args[3], ctx, "bound");
+				return { ...base, kind: "area", fn, fn2, areaRange: [Math.min(a, b), Math.max(a, b)] };
+			}
+			throw new Error("Use area(f(x), a, b) or area(f(x), g(x), a, b)");
+		}
+		if (call && callName === "tangent") {
+			const args = this.splitTopLevelArgs(call.args);
+			if (args.length !== 2) throw new Error("Use tangent(f(x), a)");
+			const expr = this.asFunctionOfX(args[0], ctx);
+			const a = this.num(args[1], ctx, "point");
+			const f = this.cx(expr, ctx);
+			const f0 = Number(f.evaluate({ x: a }));
+			if (!Number.isFinite(f0)) throw new Error(`the function is not defined at x = ${a}`);
+			const m = Number(this.derivativeFunction(expr, 1, ctx).evaluate({ x: a }));
+			if (!Number.isFinite(m)) throw new Error(`the function is not differentiable at x = ${a}`);
+			return {
+				...base,
+				kind: "function",
+				fn: this.jsFunction((x) => f0 + m * (x - a)),
+				markers: [{ x: a, y: f0 }],
+			};
+		}
+		if (call && callName === "taylor") {
+			const args = this.splitTopLevelArgs(call.args);
+			if (args.length < 2 || args.length > 3) throw new Error("Use taylor(f(x), a, n)");
+			const expr = this.asFunctionOfX(args[0], ctx);
+			const a = this.num(args[1], ctx, "expansion point");
+			const n = args.length === 3 ? this.num(args[2], ctx, "degree") : 3;
+			if (!Number.isInteger(n) || n < 0 || n > 40) throw new Error("the degree must be a whole number from 0 to 40");
+			const coeffs = this.taylorOf(expr, a, n, ctx);
+			return {
+				...base,
+				kind: "function",
+				fn: this.jsFunction((x) => evalPolynomial(coeffs, a, x)),
+				markers: [{ x: a, y: coeffs[0] }],
+			};
+		}
+		if (call && callName === "riemann") {
+			const args = this.splitTopLevelArgs(call.args);
+			if (args.length < 3 || args.length > 4) throw new Error("Use riemann(f(x), a, b, n)");
+			const fn = this.cx(this.asFunctionOfX(args[0], ctx), ctx);
+			const a = this.num(args[1], ctx, "start");
+			const b = this.num(args[2], ctx, "end");
+			const n = args.length === 4 ? this.num(args[3], ctx, "number of pieces") : 10;
+			if (!(a < b)) throw new Error("the interval must have a < b");
+			if (!Number.isInteger(n) || n < 1 || n > 2000) throw new Error("n must be a whole number from 1 to 2000");
+			const { sum, pieces } = riemannSum((x) => this.safeEval(fn, { x }) ?? NaN, a, b, n, riemannRule);
+			const ruleName = riemannRule === "mid" ? "midpoint" : riemannRule;
+			return {
+				...base,
+				label: label ?? `${ruleName} sum ≈ ${Number.isFinite(sum) ? this.formatValue(sum) : "undefined"}`,
+				kind: "riemann",
+				fn,
+				areaRange: [a, b],
+				riemannRule,
+				riemannN: n,
+				riemannSum: sum,
+				riemannPieces: pieces,
+			};
+		}
+		if (call && callName === "field") {
+			const args = this.splitTopLevelArgs(call.args);
+			if (args.length !== 2) throw new Error("Use field(P(x, y), Q(x, y))");
+			const fn = this.cx(args[0], ctx);
+			const fn2 = this.cx(args[1], ctx);
+			fn.evaluate({ x: 0.31, y: 0.47 });
+			fn2.evaluate({ x: 0.31, y: 0.47 });
+			return { ...base, kind: "vfield", fn, fn2, unitArrows };
+		}
+		if (call && (callName === "contour" || callName === "heatmap")) {
+			const args = this.splitTopLevelArgs(call.args);
+			if (args.length < 1) throw new Error(`Use ${callName}(f(x, y))`);
+			const fn = this.cx(args[0], ctx);
+			fn.evaluate({ x: 0.31, y: 0.47 });
+			if (callName === "heatmap") {
+				if (args.length > 1) throw new Error("Use heatmap(f(x, y))");
+				return { ...base, kind: "heatmap", fn };
+			}
+			const levels = args.slice(1).map((l) => this.num(l, ctx, "contour level"));
+			return { ...base, kind: "contour", fn, levels: levels.length ? levels : undefined };
+		}
+		if (call && callName === "grid") {
+			const args = this.splitTopLevelArgs(call.args);
+			if (![1, 5, 6].includes(args.length)) {
+				throw new Error("Use grid(f(z)) or grid(f(z), xMin, xMax, yMin, yMax, lines)");
+			}
+			const fn = this.cx(args[0], ctx);
+			fn.evaluate({ z: complex(0.37, 0.61) });
+			let source: AxisBounds = { xMin: -1, xMax: 1, yMin: -1, yMax: 1 };
+			if (args.length >= 5) {
+				const [x0, x1, y0, y1] = args.slice(1, 5).map((s) => this.num(s, ctx, "grid bound"));
+				if (!(x0 < x1 && y0 < y1)) throw new Error("grid bounds must satisfy xMin < xMax and yMin < yMax");
+				source = { xMin: x0, xMax: x1, yMin: y0, yMax: y1 };
+			}
+			const lines = args.length === 6 ? this.num(args[5], ctx, "number of lines") : 10;
+			if (!Number.isInteger(lines) || lines < 1 || lines > 60) throw new Error("lines must be a whole number from 1 to 60");
+			return {
+				...base,
+				kind: "cgrid",
+				fn,
+				gridSource: source,
+				gridLines: lines,
+				secondColor: this.resolveColor(undefined, index + 1, isDark),
+			};
+		}
+
+		// --- Polar curves r = f(θ) ---------------------------------------------------------------
+		const polar = rawBody.match(/^r\s*(?:\(\s*(?:θ|theta|t)\s*\))?\s*=\s*(.+)$/i);
+		if (polar) {
+			const rf = this.cx(polar[1].replace(/θ|\btheta\b/gi, "t"), ctx);
+			const radius = (s?: Record<string, unknown>) => Number(rf.evaluate(s));
+			const paramX = this.jsScopeFunction((s) => radius(s) * Math.cos(Number(s.t)));
+			const paramY = this.jsScopeFunction((s) => radius(s) * Math.sin(Number(s.t)));
+			paramX.evaluate({ t: paramRange[0] });
+			return { ...base, kind: "parametric", paramX, paramY, paramRange };
+		}
+
+		// --- Points and parametric curves ------------------------------------------------------
 		const pairMatch = rawBody.match(/^\((.+)\)$/);
 		if (pairMatch) {
 			const args = this.splitTopLevelArgs(pairMatch[1]);
 			if (args.length === 2) {
 				const hasParamT = /(?:^|[^a-zA-Z])t(?![a-zA-Z])/.test(args[0]) || /(?:^|[^a-zA-Z])t(?![a-zA-Z])/.test(args[1]);
 				if (hasParamT) {
-					const paramX = compile(this.normalizeExpression(args[0]));
-					const paramY = compile(this.normalizeExpression(args[1]));
+					const paramX = this.cx(args[0], ctx);
+					const paramY = this.cx(args[1], ctx);
 					paramX.evaluate({ t: paramRange[0] });
 					paramY.evaluate({ t: paramRange[0] });
-					return {
-						kind: "parametric",
-						rawLabel: rawBody,
-						color,
-						lineStyle,
-						explicitColor,
-						colorIndex: index,
-						label,
-						labelAtX,
-						paramX,
-						paramY,
-						paramRange,
-					};
+					return { ...base, kind: "parametric", paramX, paramY, paramRange };
 				} else {
-					const px = Number(compile(this.normalizeExpression(args[0])).evaluate());
-					const py = Number(compile(this.normalizeExpression(args[1])).evaluate());
+					const px = Number(this.cx(args[0], ctx).evaluate());
+					const py = Number(this.cx(args[1], ctx).evaluate());
 					if (!Number.isFinite(px) || !Number.isFinite(py)) {
 						throw new Error("Invalid point coordinates");
 					}
-					return {
-						kind: "point",
-						rawLabel: rawBody,
-						color,
-						lineStyle,
-						explicitColor,
-						colorIndex: index,
-						label,
-						labelAtX,
-						point: { x: px, y: py },
-					};
+					return { ...base, kind: "point", point: { x: px, y: py } };
 				}
 			}
 		}
 
-		const vlineMatch = rawBody.match(/^x\s*=\s*(.+)$/i);
-		if (vlineMatch) {
-			const vx = Number(compile(this.normalizeExpression(vlineMatch[1])).evaluate());
-			if (!Number.isFinite(vx)) {
-				throw new Error("Invalid vertical line value");
-			}
+		// --- Inequalities: shaded regions ---------------------------------------------------------
+		const rel = this.splitRelation(rawBody);
+		if (rel) {
+			const fn = this.cx(`(${rel.lhs}) - (${rel.rhs})`, ctx);
+			fn.evaluate({ x: 0.31, y: 0.47 });
+			const strict = rel.op === "<" || rel.op === ">";
 			return {
-				kind: "vline",
-				rawLabel: rawBody,
-				color,
-				lineStyle,
-				explicitColor,
-				colorIndex: index,
-				label,
-				labelAtX,
-				vlineX: vx,
+				...base,
+				kind: "inequality",
+				fn,
+				relation: rel.op,
+				lineStyle: lineStyleExplicit ? lineStyle : strict ? "dashed" : "solid",
 			};
 		}
 
-		const cleanedExpr = rawBody.replace(/^(?:[yw]|[a-zA-Z]\s*\(\s*[xz]\s*\))\s*=\s*/, "");
-		const normalized = this.normalizeExpression(cleanedExpr);
-		const compiled = compile(normalized);
+		// --- Equations ---------------------------------------------------------------------------
+		const eqParts = rawBody.split("=");
+		let bodyExpr = rawBody;
+		if (eqParts.length === 2) {
+			const lhs = eqParts[0].trim();
+			const rhs = eqParts[1].trim();
+			const rhsHasY = USES_Y.test(rhs);
+			const def = lhs.match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(\s*([xz])\s*\)$/);
+			if (/^x$/i.test(lhs) && !rhsHasY) {
+				const vx = this.num(rhs, ctx, "vertical line value");
+				return { ...base, kind: "vline", vlineX: vx };
+			} else if (def && !rhsHasY) {
+				this.registerFunction(def[1], def[2], rhs, ctx);
+				bodyExpr = rhs;
+			} else if ((lhs === "y" || lhs === "w") && !rhsHasY) {
+				bodyExpr = rhs;
+			} else {
+				// Anything else with one "=" is an implicit curve F(x, y) = 0.
+				const fn = this.cx(`(${lhs}) - (${rhs})`, ctx);
+				fn.evaluate({ x: 0.31, y: 0.47 });
+				return { ...base, kind: "implicit", fn };
+			}
+		} else if (eqParts.length > 2) {
+			throw new Error("a line can contain only one '='");
+		}
+
+		const normalized = this.prepare(bodyExpr, ctx);
+		const compiled = this.bindScope(compile(normalized), ctx);
 
 		if (usesComplexVariable(normalized)) {
 			// Probe once so typos and unknown symbols surface as line errors.
 			// A pole at the probe point is fine; only thrown errors matter.
-			compiled.evaluate({ ...SCOPE_OVERRIDES, z: complex(0.37, 0.61) });
-			return {
-				kind: "complex",
-				rawLabel: rawBody,
-				color,
-				lineStyle,
-				explicitColor,
-				colorIndex: index,
-				label,
-				labelAtX,
-				fn: compiled,
-				complexStyle,
-			};
+			compiled.evaluate({ z: complex(0.37, 0.61) });
+			return { ...base, kind: "complex", fn: compiled, complexStyle };
 		}
 
-		compiled.evaluate({ ...SCOPE_OVERRIDES, x: 1 });
+		compiled.evaluate({ x: 1 });
+		return { ...base, kind: "function", fn: compiled };
+	}
 
+	// ---------------------------------------------------------------------------------------
+	// Expression helpers: block scope, user functions, derivatives
+	// ---------------------------------------------------------------------------------------
+
+	/** Applies the block's prime notation (f'(x) → f__d(x)) and the usual shorthand rewriting. */
+	private prepare(expr: string, ctx: BlockContext): string {
+		return this.normalizeExpression(this.rewritePrimes(expr, ctx));
+	}
+
+	/** Compiles an expression for this block: it sees the block's parameters and user functions. */
+	private cx(expr: string, ctx: BlockContext): EvalFunction {
+		return this.bindScope(compile(this.prepare(expr, ctx)), ctx);
+	}
+
+	private bindScope(fn: EvalFunction, ctx: BlockContext): EvalFunction {
 		return {
-			kind: "function",
-			rawLabel: rawBody,
-			color,
-			lineStyle,
-			explicitColor,
-			colorIndex: index,
-			label,
-			labelAtX,
-			fn: compiled,
+			evaluate: (s?: Record<string, unknown>) =>
+				fn.evaluate({ ...SCOPE_OVERRIDES, ...ctx.scope, ...(s ?? {}) }),
+		} as unknown as EvalFunction;
+	}
+
+	/** Wraps a JS function of x as an EvalFunction. */
+	private jsFunction(f: (x: number) => number): EvalFunction {
+		return this.jsScopeFunction((s) => f(Number(s.x)));
+	}
+
+	private jsScopeFunction(f: (s: Record<string, unknown>) => number): EvalFunction {
+		return { evaluate: (s?: Record<string, unknown>) => f(s ?? {}) } as unknown as EvalFunction;
+	}
+
+	/** Evaluates a constant expression (bounds, initial values) in the block scope. */
+	private num(expr: string, ctx: BlockContext, what: string): number {
+		const v = Number(this.cx(expr, ctx).evaluate());
+		if (!Number.isFinite(v)) throw new Error(`invalid ${what} "${expr}"`);
+		return v;
+	}
+
+	/** `f` → `f(x)` when f is a user function, so tangent(f, 1) and tangent(f(x), 1) both work. */
+	private asFunctionOfX(arg: string, ctx: BlockContext): string {
+		const name = arg.trim();
+		return /^[A-Za-z][A-Za-z0-9_]*$/.test(name) && ctx.defs.has(name) ? `${name}(x)` : arg;
+	}
+
+	/** If the whole string is one call `name(args)`, returns its parts. */
+	private wholeCall(s: string): { name: string; args: string } | null {
+		const m = s.match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(/);
+		if (!m || !s.endsWith(")")) return null;
+		let depth = 0;
+		for (let i = m[0].length - 1; i < s.length; i++) {
+			if (s[i] === "(") depth++;
+			else if (s[i] === ")") {
+				depth--;
+				if (depth === 0 && i !== s.length - 1) return null;
+			}
+		}
+		return depth === 0 ? { name: m[1], args: s.slice(m[0].length, -1) } : null;
+	}
+
+	/** Splits `lhs < rhs` (also <=, >=, >, ≤, ≥). Returns null if there is no relation. */
+	private splitRelation(s: string): { lhs: string; rhs: string; op: "<" | "<=" | ">" | ">=" } | null {
+		const m = s.match(/^([^<>≤≥]+?)\s*(<=|>=|≤|≥|<|>)\s*([^<>≤≥]+)$/);
+		if (!m) {
+			if (/[<>≤≥]/.test(s)) throw new Error("use a single inequality like x^2 + y^2 < 4");
+			return null;
+		}
+		const op = m[2] === "≤" ? "<=" : m[2] === "≥" ? ">=" : (m[2] as "<" | "<=" | ">" | ">=");
+		return { lhs: m[1].trim(), rhs: m[3].trim(), op };
+	}
+
+	/** Registers `name(param) = body` so later lines can call name(...), name'(...), name''(...). */
+	private registerFunction(name: string, param: string, body: string, ctx: BlockContext) {
+		const prepared = this.prepare(body, ctx);
+		const compiled = compile(prepared);
+		ctx.defs.set(name, { param, body: parse(prepared) as unknown as ExprNode });
+		ctx.scope[name] = (arg: unknown) =>
+			compiled.evaluate({ ...SCOPE_OVERRIDES, ...ctx.scope, [param]: arg });
+	}
+
+	/** Rewrites f'(…) and f''(…) for user functions f into calls of derivative functions. */
+	private rewritePrimes(expr: string, ctx: BlockContext): string {
+		return expr.replace(
+			/\b([A-Za-z][A-Za-z0-9_]*)\s*(''|′′|″|'|′)\s*\(/g,
+			(_m, name: string, primes: string) => {
+				const order: 1 | 2 = primes === "'" || primes === "′" ? 1 : 2;
+				if (!ctx.defs.has(name)) {
+					throw new Error(`${name}${"'".repeat(order)}: define ${name}(x) = ... in this block first`);
+				}
+				const key = `${name}__${order === 1 ? "d" : "dd"}`;
+				if (!(key in ctx.scope)) {
+					const deriv = this.derivativeFunction(`${name}(x)`, order, ctx);
+					ctx.scope[key] = (arg: unknown) => {
+						if (typeof arg !== "number") throw new Error(`${name}${"'".repeat(order)} needs a real argument`);
+						return deriv.evaluate({ x: arg });
+					};
+				}
+				return `${key}(`;
+			}
+		);
+	}
+
+	/**
+	 * d^order/dx^order of an expression in x, evaluated pointwise with series arithmetic;
+	 * falls back to finite differences for functions without series rules (gamma, zeta, ...).
+	 */
+	private derivativeFunction(expr: string, order: 1 | 2, ctx: BlockContext): EvalFunction {
+		const prepared = this.prepare(expr, ctx);
+		const node = parse(prepared) as unknown as ExprNode;
+		const plain = this.bindScope(compile(prepared), ctx);
+		const numeric = (x: number) =>
+			numericDerivative((t) => Number(plain.evaluate({ x: t })), x, order);
+		return this.jsFunction((x) => {
+			try {
+				return derivativeAt(node, "x", x, order, ctx);
+			} catch (err) {
+				if (err instanceof UnsupportedError) return numeric(x);
+				throw err;
+			}
+		});
+	}
+
+	/** Taylor coefficients of an expression in x around a, with a Cauchy-integral fallback. */
+	private taylorOf(expr: string, a: number, n: number, ctx: BlockContext): number[] {
+		const prepared = this.prepare(expr, ctx);
+		const node = parse(prepared) as unknown as ExprNode;
+		try {
+			return taylorCoefficients(node, "x", a, n, ctx);
+		} catch (err) {
+			if (err instanceof RangeError) {
+				throw new Error(`no Taylor expansion at x = ${a} (${err.message})`);
+			}
+			if (!(err instanceof UnsupportedError)) throw err;
+		}
+		// Functions like gamma or zeta: use their complex values on a small circle around a.
+		const plain = this.bindScope(compile(prepared), ctx);
+		try {
+			return cauchyCoefficients((re, im) => {
+				try {
+					return toComplexParts(plain.evaluate({ x: complex(re, im) }));
+				} catch {
+					return null;
+				}
+			}, a, n);
+		} catch {
+			throw new Error(`no Taylor expansion at x = ${a}: the function is not analytic there`);
+		}
+	}
+
+	/** Parses `y' = f(x, y), y(a) = b, ...` or `y'' = f(x, y, y'), y(a) = b, y'(a) = c`. */
+	private parseOdeItem(
+		rawBody: string,
+		fieldRequested: boolean,
+		base: Omit<ParsedItem, "kind">,
+		ctx: BlockContext
+	): ParsedItem {
+		const spec = parseOdeSpec(rawBody);
+		if (!spec) throw new Error("not a differential equation");
+		const fn = this.cx(spec.rhs, ctx);
+		// Probe once so unknown symbols surface as line errors.
+		fn.evaluate({ x: 0.31, y: 0.47, yp: 0.23 });
+		if (spec.order === 1 && /\byp\b/.test(spec.rhs)) {
+			throw new Error("y' appears on the right-hand side; did you mean y'' = ...?");
+		}
+		if (spec.order === 2 && fieldRequested) {
+			throw new Error("[field] slope fields are only drawn for first-order equations y' = f(x, y)");
+		}
+		const starts = groupConditions(
+			spec.order,
+			spec.conditions.map((c) => ({
+				deriv: c.deriv,
+				at: this.num(c.at, ctx, "initial point"),
+				value: this.num(c.value, ctx, "initial value"),
+			}))
+		);
+		return {
+			...base,
+			kind: "ode",
+			fn,
+			odeOrder: spec.order,
+			odeStarts: starts,
+			// Without initial conditions a first-order equation is shown as its slope field.
+			odeField: fieldRequested || starts.length === 0,
 		};
+	}
+
+	/** Parses `x' = P(x, y), y' = Q(x, y), (x0, y0), ...`. */
+	private parsePhaseItem(
+		rawBody: string,
+		fieldRequested: boolean,
+		base: Omit<ParsedItem, "kind">,
+		ctx: BlockContext
+	): ParsedItem {
+		const sys = parsePhaseSystem(this.splitTopLevelArgs(rawBody));
+		if (!sys) throw new Error("write a system as x' = P(x, y), y' = Q(x, y), (x0, y0), ...");
+		if (/(^|[^A-Za-z0-9_])t([^A-Za-z0-9_]|$)/.test(`${sys.p} ${sys.q}`)) {
+			throw new Error("only autonomous systems (no t on the right-hand side) can be drawn as phase portraits");
+		}
+		const fn = this.cx(sys.p, ctx);
+		const fn2 = this.cx(sys.q, ctx);
+		fn.evaluate({ x: 0.31, y: 0.47 });
+		fn2.evaluate({ x: 0.31, y: 0.47 });
+		const starts = sys.rest.map((part) => {
+			const m = part.match(/^\((.+)\)$/);
+			const xy = m ? this.splitTopLevelArgs(m[1]) : [];
+			if (xy.length !== 2) throw new Error(`"${part}" is not a starting point; write (x0, y0)`);
+			return { x: this.num(xy[0], ctx, "starting point"), y: this.num(xy[1], ctx, "starting point") };
+		});
+		return {
+			...base,
+			kind: "phase",
+			fn,
+			fn2,
+			phaseStarts: starts,
+			odeField: fieldRequested || starts.length === 0,
+			unitArrows: true,
+		};
+	}
+
+	private odeRhs(fn: EvalFunction): OdeRhs {
+		return (x, y, yp) => this.safeEval(fn, { x, y, yp }) ?? NaN;
+	}
+
+	/** Solves every initial condition of an ODE item across the x-range of `bounds`. */
+	private solveOdeItem(item: ParsedItem, bounds: AxisBounds, steps = 2000): OdeCurve[] {
+		if (!item.fn || !item.odeOrder || !item.odeStarts) return [];
+		const rhs = this.odeRhs(item.fn);
+		const ySpan = bounds.yMax - bounds.yMin;
+		return item.odeStarts.map((start) =>
+			solveOde(item.odeOrder as OdeOrder, rhs, start, {
+				xMin: bounds.xMin,
+				xMax: bounds.xMax,
+				steps,
+				yLo: bounds.yMin - 20 * ySpan,
+				yHi: bounds.yMax + 20 * ySpan,
+			})
+		);
+	}
+
+	/** Short line segments with slope f(x, y) on a grid, as an SVG path. */
+	private buildSlopeFieldPath(
+		fn: EvalFunction,
+		bounds: AxisBounds,
+		plotHeight: number,
+		toSvgX: (mx: number) => number,
+		toSvgY: (my: number) => number
+	): string {
+		const cols = 28;
+		const cell = PLOT_WIDTH / cols;
+		const rows = Math.max(4, Math.round(plotHeight / cell));
+		const cellY = plotHeight / rows;
+		const half = Math.min(cell, cellY) * 0.36;
+		// SVG units per math unit; y is flipped.
+		const sx = PLOT_WIDTH / (bounds.xMax - bounds.xMin);
+		const sy = plotHeight / (bounds.yMax - bounds.yMin);
+		const rhs = this.odeRhs(fn);
+		const parts: string[] = [];
+		for (let i = 0; i < cols; i++) {
+			const px = PLOT_LEFT + (i + 0.5) * cell;
+			const x = bounds.xMin + (px - PLOT_LEFT) / sx;
+			for (let j = 0; j < rows; j++) {
+				const py = PLOT_TOP + (j + 0.5) * cellY;
+				const y = bounds.yMax - (py - PLOT_TOP) / sy;
+				const m = rhs(x, y, NaN);
+				if (!Number.isFinite(m)) continue;
+				let dx = sx;
+				let dy = -m * sy;
+				const len = Math.hypot(dx, dy);
+				dx = (dx / len) * half;
+				dy = (dy / len) * half;
+				const cx = toSvgX(x);
+				const cy = toSvgY(y);
+				parts.push(
+					`M ${(cx - dx).toFixed(1)} ${(cy - dy).toFixed(1)} L ${(cx + dx).toFixed(1)} ${(cy + dy).toFixed(1)}`
+				);
+			}
+		}
+		return parts.join(" ");
+	}
+
+	private curveToPath(
+		curve: OdeCurve,
+		toSvgX: (mx: number) => number,
+		toSvgY: (my: number) => number
+	): string {
+		const parts: string[] = [];
+		for (let i = 0; i < curve.xs.length; i++) {
+			const cmd = i === 0 ? "M" : "L";
+			parts.push(`${cmd} ${toSvgX(curve.xs[i]).toFixed(2)} ${toSvgY(curve.ys[i]).toFixed(2)}`);
+		}
+		return parts.join(" ");
 	}
 
 	private splitTopLevelArgs(str: string): string[] {
@@ -691,7 +1383,8 @@ export default class QuickPlotPlugin extends Plugin {
 			s = s.replace(/\blog\s*\(/gi, "log10(");
 		}
 		s = s.replace(/\bln\s*\(/gi, "log(");
-		s = s.replace(/(\d)([a-zA-Z(])/g, "$1*$2");
+		// 2x → 2*x, 3(x+1) → 3*(x+1); digits inside names (f2, x1) are left alone.
+		s = s.replace(/(?<![A-Za-z_\d.])(\d+(?:\.\d+)?)(?=[a-zA-Z(])/g, "$1*");
 		s = s.replace(/\)([a-zA-Z0-9(])/g, ")*$1");
 		return s;
 	}
@@ -742,7 +1435,59 @@ export default class QuickPlotPlugin extends Plugin {
 						interestY.push(py);
 					}
 				}
+			} else if (item.kind === "implicit" && item.fn) {
+				// Find where the curve is on a coarse grid over [-50, 50]², so a circle of radius 8
+				// is not cut off by the default ±5 window.
+				const F = item.fn;
+				const n = 100;
+				const grid = sampleGrid((x, y) => this.safeEval(F, { x, y }) ?? NaN, -50, 50, -50, 50, n, n);
+				const step = 100 / n;
+				for (const line of marchingSquares(grid, 0)) {
+					// Only closed curves (circles, ellipses); unbounded ones like y² = x³ - x
+					// would otherwise stretch the window to the edge of the scan.
+					const [a0, a1] = line[0];
+					const [b0, b1] = line[line.length - 1];
+					if (Math.hypot(a0 - b0, a1 - b1) > 1e-9) continue;
+					for (const [gi, gj] of line) {
+						interestX.push(-50 + gi * step);
+						interestY.push(-50 + gj * step);
+					}
+				}
+			} else if (item.kind === "riemann" && item.riemannPieces && item.areaRange) {
+				interestX.push(...item.areaRange);
+				for (const p of item.riemannPieces) {
+					if (Math.abs(p.h0) <= 100) interestY.push(p.h0);
+					if (Math.abs(p.h1) <= 100) interestY.push(p.h1);
+				}
+			} else if (item.kind === "phase" && item.phaseStarts) {
+				for (const s of item.phaseStarts) {
+					interestX.push(s.x);
+					interestY.push(s.y);
+				}
+			} else if (item.kind === "ode" && item.odeStarts) {
+				// Keep initial points and the turning points of each solution in view,
+				// like extrema of ordinary functions; monotone blow-ups don't stretch the axes.
+				for (const s of item.odeStarts) {
+					interestX.push(s.x0);
+					interestY.push(s.y0);
+				}
+				const curves = this.solveOdeItem(
+					item,
+					{ xMin, xMax, yMin: -100, yMax: 100 },
+					600
+				);
+				for (const c of curves) {
+					for (let i = 1; i < c.ys.length - 1; i++) {
+						const d1 = c.ys[i] - c.ys[i - 1];
+						const d2 = c.ys[i + 1] - c.ys[i];
+						if (d1 * d2 < 0 && Math.abs(c.ys[i]) <= 80) interestY.push(c.ys[i]);
+					}
+				}
 			} else if (item.kind === "function" && item.fn) {
+				for (const m of item.markers ?? []) {
+					interestX.push(m.x);
+					interestY.push(m.y);
+				}
 				const scanMin = -60;
 				const scanMax = 60;
 				const step = 0.05;
@@ -896,6 +1641,465 @@ export default class QuickPlotPlugin extends Plugin {
 		return url;
 	}
 
+	// ---------------------------------------------------------------------------------------
+	// New plot kinds: sampling and drawing helpers
+	// ---------------------------------------------------------------------------------------
+
+	/** Short human-readable number: 6 significant digits, exponent form for very large/small values. */
+	private formatValue(v: number): string {
+		if (!Number.isFinite(v)) return String(v);
+		const a = Math.abs(v);
+		const s = a !== 0 && (a >= 1e6 || a < 1e-4) ? v.toExponential(3) : String(Number(v.toPrecision(6)));
+		return s.replace(/^-/, "−");
+	}
+
+	/** Samples F(x, y) on a grid covering the window, at roughly `cells` cells across. */
+	private sampleField(fn: EvalFunction, bounds: AxisBounds, plotHeight: number, cells: number) {
+		const nx = cells;
+		const ny = Math.max(8, Math.round((cells * plotHeight) / PLOT_WIDTH));
+		const F = (x: number, y: number) => this.safeEval(fn, { x, y }) ?? NaN;
+		const grid = sampleGrid(F, bounds.xMin, bounds.xMax, bounds.yMin, bounds.yMax, nx, ny);
+		const dx = (bounds.xMax - bounds.xMin) / nx;
+		const dy = (bounds.yMax - bounds.yMin) / ny;
+		/** Level set F = level as polylines in plane coordinates. */
+		const trace = (level: number): Array<Array<[number, number]>> =>
+			marchingSquares(grid, level, (gi, gj) => F(bounds.xMin + gi * dx, bounds.yMin + gj * dy) - level).map(
+				(line: Polyline) =>
+					line.map(([gi, gj]) => [bounds.xMin + gi * dx, bounds.yMin + gj * dy] as [number, number])
+			);
+		return { grid, trace };
+	}
+
+	private polylinePath(
+		pts: Array<[number, number]>,
+		toSvgX: (mx: number) => number,
+		toSvgY: (my: number) => number
+	): string {
+		return pts
+			.map(([x, y], i) => `${i === 0 ? "M" : "L"} ${toSvgX(x).toFixed(2)} ${toSvgY(y).toFixed(2)}`)
+			.join(" ");
+	}
+
+	/** Path for arrows (shaft plus an open V head), in SVG coordinates. */
+	private arrowsPath(
+		arrows: Arrow[],
+		toSvgX: (mx: number) => number,
+		toSvgY: (my: number) => number
+	): string {
+		const parts: string[] = [];
+		for (const a of arrows) {
+			const x0 = toSvgX(a.x0);
+			const y0 = toSvgY(a.y0);
+			const x1 = toSvgX(a.x1);
+			const y1 = toSvgY(a.y1);
+			parts.push(`M ${x0.toFixed(1)} ${y0.toFixed(1)} L ${x1.toFixed(1)} ${y1.toFixed(1)}`);
+			parts.push(this.arrowHead(x0, y0, x1, y1));
+		}
+		return parts.join(" ");
+	}
+
+	/** Open arrowhead at (x1, y1) pointing away from (x0, y0), SVG coordinates. */
+	private arrowHead(x0: number, y0: number, x1: number, y1: number, maxSize = 7): string {
+		const len = Math.hypot(x1 - x0, y1 - y0);
+		if (len < 1e-9) return "";
+		const size = Math.min(maxSize, 0.4 * len + 2);
+		const ux = (x1 - x0) / len;
+		const uy = (y1 - y0) / len;
+		const ax = x1 - size * (ux * 0.87 - uy * 0.5);
+		const ay = y1 - size * (uy * 0.87 + ux * 0.5);
+		const bx = x1 - size * (ux * 0.87 + uy * 0.5);
+		const by = y1 - size * (uy * 0.87 - ux * 0.5);
+		return `M ${ax.toFixed(1)} ${ay.toFixed(1)} L ${x1.toFixed(1)} ${y1.toFixed(1)} L ${bx.toFixed(1)} ${by.toFixed(1)}`;
+	}
+
+	private planeField(item: ParsedItem): PlaneField {
+		const p = item.fn as EvalFunction;
+		const q = item.fn2 as EvalFunction;
+		return (x, y) => [this.safeEval(p, { x, y }) ?? NaN, this.safeEval(q, { x, y }) ?? NaN];
+	}
+
+	/** Cells across for arrow grids; rows follow from the plot's aspect ratio so cells are square. */
+	private arrowGrid(plotHeight: number): { cols: number; rows: number } {
+		const cols = 24;
+		return { cols, rows: Math.max(4, Math.round((cols * plotHeight) / PLOT_WIDTH)) };
+	}
+
+	/** Images of grid lines Re z = c and Im z = c under f, as polylines in the w-plane. */
+	private conformalGridLines(item: ParsedItem): {
+		horizontal: Array<Array<[number, number] | null>>;
+		vertical: Array<Array<[number, number] | null>>;
+	} {
+		const src = item.gridSource as AxisBounds;
+		const n = item.gridLines ?? 10;
+		const samples = 400;
+		const fn = item.fn as EvalFunction;
+		const at = (re: number, im: number): [number, number] | null => {
+			const w = this.safeEvalComplex(fn, re, im);
+			return w && Number.isFinite(w.re) && Number.isFinite(w.im) ? [w.re, w.im] : null;
+		};
+		const horizontal: Array<Array<[number, number] | null>> = [];
+		const vertical: Array<Array<[number, number] | null>> = [];
+		for (let k = 0; k <= n; k++) {
+			const c = src.yMin + ((src.yMax - src.yMin) * k) / n;
+			const line: Array<[number, number] | null> = [];
+			for (let i = 0; i <= samples; i++) line.push(at(src.xMin + ((src.xMax - src.xMin) * i) / samples, c));
+			horizontal.push(line);
+			const d = src.xMin + ((src.xMax - src.xMin) * k) / n;
+			const vline: Array<[number, number] | null> = [];
+			for (let i = 0; i <= samples; i++) vline.push(at(d, src.yMin + ((src.yMax - src.yMin) * i) / samples));
+			vertical.push(vline);
+		}
+		return { horizontal, vertical };
+	}
+
+	/** Path through sampled points with pen-ups at gaps and at jumps across branch cuts or poles. */
+	private brokenPath(
+		pts: Array<[number, number] | null>,
+		bounds: AxisBounds,
+		toSvgX: (mx: number) => number,
+		toSvgY: (my: number) => number
+	): string {
+		const jump = 0.5 * Math.hypot(bounds.xMax - bounds.xMin, bounds.yMax - bounds.yMin);
+		const parts: string[] = [];
+		let prev: [number, number] | null = null;
+		for (const p of pts) {
+			if (!p) {
+				prev = null;
+				continue;
+			}
+			const pen = prev && Math.hypot(p[0] - prev[0], p[1] - prev[1]) < jump ? "L" : "M";
+			parts.push(`${pen} ${toSvgX(p[0]).toFixed(2)} ${toSvgY(p[1]).toFixed(2)}`);
+			prev = p;
+		}
+		return parts.join(" ");
+	}
+
+	/** Window for blocks with conformal grids: the image of the grid, padded, clipped to |w| ≤ 50. */
+	private computeGridBounds(items: ParsedItem[]): AxisBounds {
+		const xs: number[] = [];
+		const ys: number[] = [];
+		for (const item of items) {
+			if (item.kind === "cgrid") {
+				const { horizontal, vertical } = this.conformalGridLines(item);
+				for (const line of [...horizontal, ...vertical]) {
+					for (const p of line) {
+						if (p && Math.abs(p[0]) <= 50 && Math.abs(p[1]) <= 50) {
+							xs.push(p[0]);
+							ys.push(p[1]);
+						}
+					}
+				}
+			} else if (item.kind === "point" && item.point) {
+				xs.push(item.point.x);
+				ys.push(item.point.y);
+			}
+		}
+		if (xs.length === 0) return { ...COMPLEX_DEFAULT_BOUNDS };
+		let xMin = Math.min(...xs);
+		let xMax = Math.max(...xs);
+		let yMin = Math.min(...ys);
+		let yMax = Math.max(...ys);
+		const span = Math.max(xMax - xMin, yMax - yMin, 1e-6);
+		const pad = 0.08 * span;
+		xMin -= pad;
+		xMax += pad;
+		yMin -= pad;
+		yMax += pad;
+		// Keep the image from becoming a thin sliver: at least 1/3 as tall as wide.
+		const minH = (xMax - xMin) / 3;
+		if (yMax - yMin < minH) {
+			const mid = (yMax + yMin) / 2;
+			yMin = mid - minH / 2;
+			yMax = mid + minH / 2;
+		}
+		return { xMin, xMax, yMin, yMax };
+	}
+
+	/** RGB of any CSS color, via a 1×1 canvas. */
+	private cssColorToRgb(color: string): [number, number, number] {
+		const canvas = document.createElement("canvas");
+		canvas.width = 1;
+		canvas.height = 1;
+		try {
+			const c = canvas.getContext("2d");
+			if (!c) return [128, 128, 128];
+			c.fillStyle = color;
+			c.fillRect(0, 0, 1, 1);
+			const d = c.getImageData(0, 0, 1, 1).data;
+			return [d[0], d[1], d[2]];
+		} catch {
+			return [128, 128, 128];
+		}
+	}
+
+	private rasterCache: Map<string, { url: string; lo?: number; hi?: number }> = new Map();
+
+	/** Renders pixels into a cached PNG data URL. `pixel` returns RGBA or null (transparent). */
+	private rasterImage(
+		key: string,
+		width: number,
+		height: number,
+		pixel: (col: number, row: number) => [number, number, number, number] | null,
+		meta: { lo?: number; hi?: number } = {}
+	): { url: string; lo?: number; hi?: number } | null {
+		const cached = this.rasterCache.get(key);
+		if (cached) return cached;
+		const canvas = document.createElement("canvas");
+		canvas.width = width;
+		canvas.height = height;
+		const c = canvas.getContext("2d");
+		if (!c) return null;
+		const image = c.createImageData(width, height);
+		const data = image.data;
+		for (let row = 0; row < height; row++) {
+			for (let col = 0; col < width; col++) {
+				const px = pixel(col, row);
+				if (!px) continue;
+				const o = (row * width + col) * 4;
+				data[o] = px[0];
+				data[o + 1] = px[1];
+				data[o + 2] = px[2];
+				data[o + 3] = px[3];
+			}
+		}
+		c.putImageData(image, 0, 0);
+		const entry = { url: canvas.toDataURL("image/png"), ...meta };
+		if (this.rasterCache.size >= COMPLEX_CACHE_LIMIT) {
+			const oldest = this.rasterCache.keys().next().value;
+			if (oldest !== undefined) this.rasterCache.delete(oldest);
+		}
+		this.rasterCache.set(key, entry);
+		return entry;
+	}
+
+	private rasterKey(kind: string, item: ParsedItem, bounds: AxisBounds, w: number, h: number, extra = ""): string {
+		return [kind, item.rawLabel, item.ctxKey ?? "", item.color, bounds.xMin, bounds.xMax, bounds.yMin, bounds.yMax, w, h, this.settings.logIsBase10, extra].join("|");
+	}
+
+	/** Heatmap of F(x, y) with the viridis colormap over the 2nd–98th percentile of its values. */
+	private renderHeatmap(item: ParsedItem, bounds: AxisBounds, w: number, h: number) {
+		const key = this.rasterKey("heat", item, bounds, w, h);
+		const cached = this.rasterCache.get(key);
+		if (cached) return cached;
+		const fn = item.fn as EvalFunction;
+		const values = new Float64Array(w * h);
+		for (let row = 0; row < h; row++) {
+			const y = bounds.yMax - ((row + 0.5) / h) * (bounds.yMax - bounds.yMin);
+			for (let col = 0; col < w; col++) {
+				const x = bounds.xMin + ((col + 0.5) / w) * (bounds.xMax - bounds.xMin);
+				values[row * w + col] = this.safeEval(fn, { x, y }) ?? NaN;
+			}
+		}
+		const range = robustRange(values);
+		if (!range) return null;
+		const [lo, hi] = range;
+		return this.rasterImage(
+			key,
+			w,
+			h,
+			(col, row) => {
+				const v = values[row * w + col];
+				if (!Number.isFinite(v)) return null;
+				const [r, g, b] = viridis((v - lo) / (hi - lo));
+				return [r, g, b, 255];
+			},
+			{ lo, hi }
+		);
+	}
+
+	/** Translucent fill of the region where the inequality holds. */
+	private renderRegion(item: ParsedItem, bounds: AxisBounds, w: number, h: number, isDark: boolean) {
+		const key = this.rasterKey("region", item, bounds, w, h, String(isDark));
+		const fn = item.fn as EvalFunction;
+		const [r, g, b] = this.cssColorToRgb(item.color);
+		const alpha = isDark ? 70 : 56;
+		const rel = item.relation;
+		return this.rasterImage(key, w, h, (col, row) => {
+			const x = bounds.xMin + ((col + 0.5) / w) * (bounds.xMax - bounds.xMin);
+			const y = bounds.yMax - ((row + 0.5) / h) * (bounds.yMax - bounds.yMin);
+			const v = this.safeEval(fn, { x, y });
+			if (v === null) return null;
+			const inside = rel === "<" ? v < 0 : rel === "<=" ? v <= 0 : rel === ">" ? v > 0 : v >= 0;
+			return inside ? [r, g, b, alpha] : null;
+		});
+	}
+
+	private async copySvg(svg: SVGSVGElement) {
+		try {
+			await navigator.clipboard.writeText(new XMLSerializer().serializeToString(svg));
+			new Notice("QuickPlot: SVG copied to the clipboard");
+		} catch (err) {
+			new Notice(`QuickPlot: could not copy SVG (${(err as Error).message})`);
+		}
+	}
+
+	/** Rasterises the plot at 2× and copies it as a PNG, on the note's background color. */
+	private async copyPng(svg: SVGSVGElement, svgHeight: number, isDark: boolean) {
+		try {
+			const source = new XMLSerializer().serializeToString(svg);
+			const img = new Image();
+			await new Promise<void>((resolve, reject) => {
+				img.onload = () => resolve();
+				img.onerror = () => reject(new Error("the SVG could not be rasterised"));
+				img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
+			});
+			const scale = 2;
+			const canvas = document.createElement("canvas");
+			canvas.width = SVG_WIDTH * scale;
+			canvas.height = svgHeight * scale;
+			const c = canvas.getContext("2d");
+			if (!c) throw new Error("no canvas");
+			const bg =
+				getComputedStyle(document.body).getPropertyValue("--background-primary").trim() ||
+				(isDark ? "#1e1e1e" : "#ffffff");
+			c.fillStyle = bg;
+			c.fillRect(0, 0, canvas.width, canvas.height);
+			c.drawImage(img, 0, 0, canvas.width, canvas.height);
+			const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+			if (!blob) throw new Error("PNG encoding failed");
+			await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+			new Notice("QuickPlot: PNG copied to the clipboard");
+		} catch (err) {
+			new Notice(`QuickPlot: could not copy PNG (${(err as Error).message})`);
+		}
+	}
+
+	/**
+	 * Draws implicit curves, inequality boundaries, contours, vector fields, phase portraits and
+	 * conformal grids. Returns false for kinds handled elsewhere.
+	 */
+	private drawExtraItem(
+		item: ParsedItem,
+		group: SVGGElement,
+		g: {
+			ns: string;
+			bounds: AxisBounds;
+			plotHeight: number;
+			toSvgX: (mx: number) => number;
+			toSvgY: (my: number) => number;
+			dashArray: string | null;
+			haloColor: string;
+		}
+	): boolean {
+		const { ns, bounds, plotHeight, toSvgX, toSvgY, haloColor } = g;
+		const stroke = (d: string, width: number, opts: { dash?: string | null; opacity?: number; color?: string } = {}) => {
+			if (!d) return null;
+			const path = document.createElementNS(ns, "path");
+			path.setAttribute("d", d);
+			path.setAttribute("fill", "none");
+			path.setAttribute("stroke", opts.color ?? item.color);
+			path.setAttribute("stroke-width", String(width));
+			path.setAttribute("stroke-linecap", "round");
+			path.setAttribute("stroke-linejoin", "round");
+			if (opts.dash) path.setAttribute("stroke-dasharray", opts.dash);
+			if (opts.opacity !== undefined) path.setAttribute("stroke-opacity", String(opts.opacity));
+			group.appendChild(path);
+			return path;
+		};
+		const width = this.settings.strokeWidth;
+
+		switch (item.kind) {
+			case "implicit":
+			case "inequality": {
+				if (!item.fn) return true;
+				const { trace } = this.sampleField(item.fn, bounds, plotHeight, 320);
+				const lines = trace(0);
+				const dash = this.getDashArray(item.lineStyle, width);
+				stroke(
+					lines.map((l) => this.polylinePath(l, toSvgX, toSvgY)).join(" "),
+					item.kind === "inequality" ? width * 0.8 : width,
+					{ dash }
+				);
+				// Label at the right-most point of the curve.
+				let best: [number, number] | null = null;
+				for (const l of lines) for (const p of l) if (!best || p[0] > best[0]) best = p;
+				if (best) item.labelHint = { x: toSvgX(best[0]) - 10, y: toSvgY(best[1]) - 10, anchor: "end" };
+				return true;
+			}
+			case "contour": {
+				if (!item.fn) return true;
+				const { grid, trace } = this.sampleField(item.fn, bounds, plotHeight, 200);
+				const levels = item.levels ?? niceLevels(grid.values, 10);
+				for (const level of levels) {
+					const lines = trace(level);
+					if (lines.length === 0) continue;
+					stroke(lines.map((l) => this.polylinePath(l, toSvgX, toSvgY)).join(" "), 1.6, {
+						dash: this.getDashArray(item.lineStyle, 1.6),
+					});
+					// Level label a third of the way along the longest piece (the middle of a symmetric
+					// curve often sits on an axis, on top of the tick numbers).
+					const longest = lines.reduce((a, b) => (b.length > a.length ? b : a));
+					if (longest.length < 12) continue;
+					const [lx, ly] = longest[Math.floor(longest.length / 3)];
+					const text = document.createElementNS(ns, "text");
+					text.setAttribute("x", toSvgX(lx).toFixed(1));
+					text.setAttribute("y", (toSvgY(ly) + 5).toFixed(1));
+					text.setAttribute("text-anchor", "middle");
+					text.setAttribute("fill", item.color);
+					text.setAttribute("stroke", haloColor);
+					text.setAttribute("stroke-width", "4");
+					text.setAttribute("paint-order", "stroke fill");
+					text.setAttribute("font-family", TIKZ_FONT_FAMILY);
+					text.setAttribute("font-size", "14");
+					text.textContent = this.formatValue(level);
+					group.appendChild(text);
+				}
+				return true;
+			}
+			case "heatmap":
+				return true; // raster drawn underneath
+			case "vfield": {
+				if (!item.fn || !item.fn2) return true;
+				const { cols, rows } = this.arrowGrid(plotHeight);
+				const arrows = fieldArrows(this.planeField(item), bounds, cols, rows, item.unitArrows === true);
+				stroke(this.arrowsPath(arrows, toSvgX, toSvgY), 1.7);
+				return true;
+			}
+			case "phase": {
+				if (!item.fn || !item.fn2) return true;
+				const field = this.planeField(item);
+				if (item.odeField) {
+					const { cols, rows } = this.arrowGrid(plotHeight);
+					const arrows = fieldArrows(field, bounds, cols, rows, true, 0.6);
+					stroke(this.arrowsPath(arrows, toSvgX, toSvgY), 1.4, { opacity: 0.55 });
+				}
+				for (const s of item.phaseStarts ?? []) {
+					const fwd = traceOrbit(field, s.x, s.y, 1, bounds, 0.003);
+					const bwd = traceOrbit(field, s.x, s.y, -1, bounds, 0.003);
+					const orbit = bwd.slice(1).reverse().concat(fwd);
+					stroke(this.polylinePath(orbit, toSvgX, toSvgY), width, { dash: g.dashArray });
+					// Arrowhead showing the direction of time, partway along the forward orbit.
+					if (fwd.length > 8) {
+						const k = Math.min(fwd.length - 2, Math.max(4, Math.floor(fwd.length * 0.35)));
+						const [ax, ay] = fwd[k - 3];
+						const [bx, by] = fwd[k];
+						stroke(this.arrowHead(toSvgX(ax), toSvgY(ay), toSvgX(bx), toSvgY(by), 11), width);
+					}
+					const dot = document.createElementNS(ns, "circle");
+					dot.setAttribute("cx", toSvgX(s.x).toFixed(1));
+					dot.setAttribute("cy", toSvgY(s.y).toFixed(1));
+					dot.setAttribute("r", String(width * 1.5));
+					dot.setAttribute("fill", item.color);
+					dot.setAttribute("stroke", haloColor);
+					dot.setAttribute("stroke-width", "1.5");
+					group.appendChild(dot);
+				}
+				return true;
+			}
+			case "cgrid": {
+				if (!item.fn) return true;
+				const { horizontal, vertical } = this.conformalGridLines(item);
+				stroke(horizontal.map((l) => this.brokenPath(l, bounds, toSvgX, toSvgY)).join(" "), 1.6);
+				stroke(vertical.map((l) => this.brokenPath(l, bounds, toSvgX, toSvgY)).join(" "), 1.6, {
+					color: item.secondColor,
+				});
+				return true;
+			}
+			default:
+				return false;
+		}
+	}
+
 	private getNiceStep(span: number, targetTicks: number): number {
 		const raw = span / targetTicks;
 		const mag = Math.pow(10, Math.floor(Math.log10(raw)));
@@ -914,7 +2118,9 @@ export default class QuickPlotPlugin extends Plugin {
 		complexItem: ParsedItem | null
 	): SVGSVGElement {
 		const { svgHeight, plotBottom, plotHeight } = layout;
-		const complexMode = complexItem !== null;
+		// "complexMode" styles axes for an opaque image underneath: domain colorings and heatmaps.
+		const complexMode = complexItem !== null || items.some((it) => it.kind === "heatmap");
+		const imaginaryAxis = complexItem !== null || layout.imaginaryTicks === true;
 		const ns = "http://www.w3.org/2000/svg";
 		const svg = document.createElementNS(ns, "svg");
 		svg.setAttribute("viewBox", `0 0 ${SVG_WIDTH} ${svgHeight}`);
@@ -983,6 +2189,35 @@ export default class QuickPlotPlugin extends Plugin {
 			}
 		}
 
+		// 0b. Heatmaps and inequality regions: raster images under the axes.
+		const heatmaps: Array<{ item: ParsedItem; lo: number; hi: number }> = [];
+		{
+			const quality = Math.max(0.1, Math.min(1, this.settings.complexQuality || 0.5));
+			const pw = Math.max(16, Math.round(PLOT_WIDTH * quality));
+			const ph = Math.max(16, Math.round(plotHeight * quality));
+			for (const item of items) {
+				let entry: { url: string; lo?: number; hi?: number } | null = null;
+				if (item.kind === "heatmap" && item.fn) entry = this.renderHeatmap(item, bounds, pw, ph);
+				else if (item.kind === "inequality" && item.fn) {
+					entry = this.renderRegion(item, bounds, pw, ph, isDark);
+				}
+				if (!entry) continue;
+				const img = document.createElementNS(ns, "image");
+				img.setAttribute("x", String(PLOT_LEFT));
+				img.setAttribute("y", String(PLOT_TOP));
+				img.setAttribute("width", String(PLOT_WIDTH));
+				img.setAttribute("height", String(plotHeight));
+				img.setAttribute("preserveAspectRatio", "none");
+				img.setAttribute("href", entry.url);
+				// Crisp edges for regions; smooth for heatmaps.
+				if (item.kind === "inequality") img.setAttribute("image-rendering", "optimizeSpeed");
+				svg.appendChild(img);
+				if (item.kind === "heatmap" && entry.lo !== undefined && entry.hi !== undefined) {
+					heatmaps.push({ item, lo: entry.lo, hi: entry.hi });
+				}
+			}
+		}
+
 		const xStep = this.getNiceStep(bounds.xMax - bounds.xMin, 6);
 		const xTicks: number[] = [];
 		const firstXTick = Math.ceil(bounds.xMin / xStep) * xStep;
@@ -1012,7 +2247,7 @@ export default class QuickPlotPlugin extends Plugin {
 		if (yExpanded || complexMode || layout.forceYTicks) {
 			// Complex plots use equal scales on both axes, so aim for the same tick density per
 			// pixel as the real axis, with at least a few ticks on short imaginary axes.
-			const yStep = complexMode
+			const yStep = imaginaryAxis
 				? this.getNiceStep(
 						bounds.yMax - bounds.yMin,
 						Math.max(3, Math.round((6 * plotHeight) / PLOT_WIDTH))
@@ -1052,6 +2287,33 @@ export default class QuickPlotPlugin extends Plugin {
 					areaPath.setAttribute("stroke-width", "1.4");
 					areaPath.setAttribute("stroke-opacity", "0.75");
 					areaGroup.appendChild(areaPath);
+				}
+			} else if (item.kind === "riemann" && item.riemannPieces) {
+				const base0 = toSvgY(0);
+				const d = item.riemannPieces
+					.map(
+						(p) =>
+							`M ${toSvgX(p.x0).toFixed(2)} ${base0.toFixed(2)} L ${toSvgX(p.x0).toFixed(2)} ${toSvgY(p.h0).toFixed(2)} ` +
+							`L ${toSvgX(p.x1).toFixed(2)} ${toSvgY(p.h1).toFixed(2)} L ${toSvgX(p.x1).toFixed(2)} ${base0.toFixed(2)} Z`
+					)
+					.join(" ");
+				const rects = document.createElementNS(ns, "path");
+				rects.setAttribute("d", d);
+				rects.setAttribute("fill", item.color);
+				rects.setAttribute("fill-opacity", isDark ? "0.24" : "0.18");
+				rects.setAttribute("stroke", item.color);
+				rects.setAttribute("stroke-width", "1.3");
+				rects.setAttribute("stroke-linejoin", "round");
+				areaGroup.appendChild(rects);
+				// Label above the tallest piece near the middle.
+				const mid = item.riemannPieces[Math.floor(item.riemannPieces.length / 2)];
+				if (mid) {
+					const top = Math.max(mid.h0, mid.h1, 0);
+					item.labelHint = {
+						x: toSvgX((mid.x0 + mid.x1) / 2),
+						y: toSvgY(top) - 10,
+						anchor: "middle",
+					};
 				}
 			}
 		}
@@ -1137,7 +2399,7 @@ export default class QuickPlotPlugin extends Plugin {
 			label.setAttribute("fill", axisColor);
 			label.setAttribute("font-family", TIKZ_FONT_FAMILY);
 			label.setAttribute("font-size", "17");
-			label.textContent = complexMode ? formatImaginaryTick(tick) : this.formatTickLabel(tick);
+			label.textContent = imaginaryAxis ? formatImaginaryTick(tick) : this.formatTickLabel(tick);
 			haloTickLabel(label);
 			axesGroup.appendChild(label);
 		}
@@ -1164,7 +2426,58 @@ export default class QuickPlotPlugin extends Plugin {
 		for (const item of items) {
 			const dashArray = this.getDashArray(item.lineStyle, this.settings.strokeWidth);
 
-			if (item.kind === "function" && item.fn) {
+			if (
+				this.drawExtraItem(item, plotGroup, {
+					ns,
+					bounds,
+					plotHeight,
+					toSvgX,
+					toSvgY,
+					dashArray,
+					haloColor,
+				})
+			) {
+				// drawn by drawExtraItem
+			} else if (item.kind === "ode" && item.fn) {
+				if (item.odeField) {
+					const field = document.createElementNS(ns, "path");
+					field.setAttribute(
+						"d",
+						this.buildSlopeFieldPath(item.fn, bounds, plotHeight, toSvgX, toSvgY)
+					);
+					field.setAttribute("fill", "none");
+					field.setAttribute("stroke", item.color);
+					field.setAttribute("stroke-width", "1.5");
+					field.setAttribute("stroke-opacity", "0.55");
+					field.setAttribute("stroke-linecap", "round");
+					field.classList.add("qp-slope-field");
+					plotGroup.appendChild(field);
+				}
+				item.odeCurves = this.solveOdeItem(item, bounds);
+				for (const curve of item.odeCurves) {
+					if (curve.xs.length < 2) continue;
+					const path = document.createElementNS(ns, "path");
+					path.setAttribute("d", this.curveToPath(curve, toSvgX, toSvgY));
+					path.setAttribute("fill", "none");
+					path.setAttribute("stroke", item.color);
+					path.setAttribute("stroke-width", String(this.settings.strokeWidth));
+					path.setAttribute("stroke-linecap", "round");
+					path.setAttribute("stroke-linejoin", "round");
+					if (dashArray) path.setAttribute("stroke-dasharray", dashArray);
+					plotGroup.appendChild(path);
+				}
+				// Mark each initial point.
+				for (const s of item.odeStarts ?? []) {
+					const dot = document.createElementNS(ns, "circle");
+					dot.setAttribute("cx", toSvgX(s.x0).toFixed(1));
+					dot.setAttribute("cy", toSvgY(s.y0).toFixed(1));
+					dot.setAttribute("r", String(this.settings.strokeWidth * 1.5));
+					dot.setAttribute("fill", item.color);
+					dot.setAttribute("stroke", haloColor);
+					dot.setAttribute("stroke-width", "1.5");
+					plotGroup.appendChild(dot);
+				}
+			} else if (item.kind === "function" && item.fn) {
 				const d = this.sampleFunctionPath(item.fn, bounds, toSvgX, toSvgY);
 				if (d) {
 					const path = document.createElementNS(ns, "path");
@@ -1227,7 +2540,70 @@ export default class QuickPlotPlugin extends Plugin {
 			}
 		}
 
+		// Marker dots (tangent points, Taylor centres).
+		for (const item of items) {
+			for (const m of item.markers ?? []) {
+				const dot = document.createElementNS(ns, "circle");
+				dot.setAttribute("cx", toSvgX(m.x).toFixed(1));
+				dot.setAttribute("cy", toSvgY(m.y).toFixed(1));
+				dot.setAttribute("r", String(this.settings.strokeWidth * 1.5));
+				dot.setAttribute("fill", item.color);
+				dot.setAttribute("stroke", haloColor);
+				dot.setAttribute("stroke-width", "1.5");
+				plotGroup.appendChild(dot);
+			}
+		}
+
 		svg.appendChild(plotGroup);
+
+		// Color bar for the first heatmap: viridis gradient with its value range.
+		if (heatmaps.length > 0) {
+			const { lo, hi } = heatmaps[0];
+			const gradId = `qp-viridis-${Math.random().toString(36).slice(2, 9)}`;
+			const grad = document.createElementNS(ns, "linearGradient");
+			grad.setAttribute("id", gradId);
+			grad.setAttribute("x1", "0");
+			grad.setAttribute("y1", "1");
+			grad.setAttribute("x2", "0");
+			grad.setAttribute("y2", "0");
+			for (let k = 0; k <= 8; k++) {
+				const [r, g, b] = viridis(k / 8);
+				const stop = document.createElementNS(ns, "stop");
+				stop.setAttribute("offset", String(k / 8));
+				stop.setAttribute("stop-color", `rgb(${r}, ${g}, ${b})`);
+				grad.appendChild(stop);
+			}
+			defs.appendChild(grad);
+			const barH = Math.min(140, plotHeight - 40);
+			const barX = PLOT_RIGHT - 30;
+			const barY = PLOT_TOP + 14;
+			const bar = document.createElementNS(ns, "rect");
+			bar.setAttribute("x", String(barX));
+			bar.setAttribute("y", String(barY));
+			bar.setAttribute("width", "12");
+			bar.setAttribute("height", String(barH));
+			bar.setAttribute("fill", `url(#${gradId})`);
+			bar.setAttribute("stroke", haloColor);
+			bar.setAttribute("stroke-width", "1.5");
+			svg.appendChild(bar);
+			for (const [val, y] of [
+				[hi, barY + 6],
+				[lo, barY + barH],
+			] as Array<[number, number]>) {
+				const t = document.createElementNS(ns, "text");
+				t.setAttribute("x", String(barX - 6));
+				t.setAttribute("y", String(y));
+				t.setAttribute("text-anchor", "end");
+				t.setAttribute("fill", axisColor);
+				t.setAttribute("font-family", TIKZ_FONT_FAMILY);
+				t.setAttribute("font-size", "15");
+				t.setAttribute("stroke", haloColor);
+				t.setAttribute("stroke-width", "4");
+				t.setAttribute("paint-order", "stroke fill");
+				t.textContent = this.formatValue(val);
+				svg.appendChild(t);
+			}
+		}
 
 		// 5. Smart In-SVG Callout Labels
 		const labelGroup = document.createElementNS(ns, "g");
@@ -1361,6 +2737,34 @@ export default class QuickPlotPlugin extends Plugin {
 				y: bestSy - 6,
 				anchor: "start",
 			};
+		}
+
+		if (item.labelHint) return item.labelHint;
+
+		if (item.kind === "function" && item.markers?.length && item.labelAtX === undefined) {
+			// Tangents and Taylor polynomials: label near their marked point.
+			const m = item.markers[0];
+			return { x: toSvgX(m.x) + 10, y: toSvgY(m.y) - 12, anchor: "start" };
+		}
+
+		if (item.kind === "ode") {
+			// Label the first solution near the right edge, or the field's centre if there is none.
+			const curve = item.odeCurves?.find((c) => c.xs.length > 1);
+			if (!curve) {
+				return { x: PLOT_LEFT + PLOT_WIDTH / 2, y: PLOT_TOP + 24, anchor: "middle" };
+			}
+			const yLow = bounds.yMin + ySpan * 0.1;
+			const yHigh = bounds.yMax - ySpan * 0.1;
+			const xLimit = item.labelAtX ?? bounds.xMax - xSpan * 0.06;
+			for (let i = curve.xs.length - 1; i >= 0; i--) {
+				const x = curve.xs[i];
+				const y = curve.ys[i];
+				if (x > xLimit || y < yLow || y > yHigh) continue;
+				const sx = toSvgX(x);
+				const nearRightEdge = sx > PLOT_RIGHT - 100;
+				return { x: nearRightEdge ? sx - 10 : sx + 8, y: toSvgY(y) - 8, anchor: nearRightEdge ? "end" : "start" };
+			}
+			return null;
 		}
 
 		if (item.kind === "function" && item.fn) {
@@ -1767,6 +3171,18 @@ class QuickPlotSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.showHoverCoords)
 					.onChange(async (value) => {
 						this.plugin.settings.showHoverCoords = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Show export buttons")
+			.setDesc("Adds Copy SVG and Copy PNG buttons to the toolbar that appears when hovering over a graph.")
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.showExportButtons)
+					.onChange(async (value) => {
+						this.plugin.settings.showExportButtons = value;
 						await this.plugin.saveSettings();
 					})
 			);

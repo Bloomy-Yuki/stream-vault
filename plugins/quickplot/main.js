@@ -7802,8 +7802,8 @@ function format2(value, options) {
       if (value.isZero()) return "0";
       var str;
       var rounded = value.toSignificantDigits(precision);
-      var exp3 = rounded.e;
-      if (exp3 >= lowerExp && exp3 < upperExp) {
+      var exp4 = rounded.e;
+      if (exp4 >= lowerExp && exp4 < upperExp) {
         str = rounded.toFixed();
       } else {
         str = toExponential2(value, precision);
@@ -15688,7 +15688,7 @@ function noMatrix() {
 var name102 = "range";
 var dependencies103 = ["typed", "config", "?matrix", "?bignumber", "equal", "smaller", "smallerEq", "larger", "largerEq", "add", "isZero", "isPositive"];
 var createRange = /* @__PURE__ */ factory(name102, dependencies103, (_ref) => {
-  var typed3 = _ref.typed, config4 = _ref.config, matrix2 = _ref.matrix, bignumber2 = _ref.bignumber, smaller2 = _ref.smaller, smallerEq2 = _ref.smallerEq, larger2 = _ref.larger, largerEq2 = _ref.largerEq, add3 = _ref.add, isZero2 = _ref.isZero, isPositive2 = _ref.isPositive;
+  var typed3 = _ref.typed, config4 = _ref.config, matrix2 = _ref.matrix, bignumber2 = _ref.bignumber, smaller2 = _ref.smaller, smallerEq2 = _ref.smallerEq, larger2 = _ref.larger, largerEq2 = _ref.largerEq, add4 = _ref.add, isZero2 = _ref.isZero, isPositive2 = _ref.isPositive;
   return typed3(name102, {
     // TODO: simplify signatures when typed-function supports default values and optional arguments
     string: _strRange,
@@ -15796,7 +15796,7 @@ var createRange = /* @__PURE__ */ factory(name102, dependencies103, (_ref) => {
     var x = start;
     while (ongoing(x, end)) {
       array.push(x);
-      x = add3(x, step);
+      x = add4(x, step);
     }
     return array;
   }
@@ -16111,7 +16111,7 @@ var createSqueeze = /* @__PURE__ */ factory(name109, dependencies110, (_ref) => 
 var name110 = "subset";
 var dependencies111 = ["typed", "matrix", "zeros", "add"];
 var createSubset = /* @__PURE__ */ factory(name110, dependencies111, (_ref) => {
-  var typed3 = _ref.typed, matrix2 = _ref.matrix, zeros3 = _ref.zeros, add3 = _ref.add;
+  var typed3 = _ref.typed, matrix2 = _ref.matrix, zeros3 = _ref.zeros, add4 = _ref.add;
   return typed3(name110, {
     // get subset
     "Matrix, Index": function Matrix_Index(value, index2) {
@@ -16167,7 +16167,7 @@ var createSubset = /* @__PURE__ */ factory(name110, dependencies111, (_ref) => {
     var indexSize = index2.size();
     if (indexSize.every((d) => d > 0)) {
       try {
-        return add3(replacement, zeros3(indexSize));
+        return add4(replacement, zeros3(indexSize));
       } catch (error) {
         return replacement;
       }
@@ -16459,7 +16459,7 @@ var createZeros = /* @__PURE__ */ factory(name113, dependencies114, (_ref) => {
 var name114 = "fft";
 var dependencies115 = ["typed", "matrix", "addScalar", "multiplyScalar", "divideScalar", "exp", "tau", "i", "dotDivide", "conj", "pow", "ceil", "log2"];
 var createFft = /* @__PURE__ */ factory(name114, dependencies115, (_ref) => {
-  var typed3 = _ref.typed, matrix2 = _ref.matrix, addScalar2 = _ref.addScalar, multiplyScalar2 = _ref.multiplyScalar, divideScalar2 = _ref.divideScalar, exp3 = _ref.exp, tau3 = _ref.tau, I = _ref.i, dotDivide2 = _ref.dotDivide, conj2 = _ref.conj, pow3 = _ref.pow, ceil3 = _ref.ceil, log25 = _ref.log2;
+  var typed3 = _ref.typed, matrix2 = _ref.matrix, addScalar2 = _ref.addScalar, multiplyScalar2 = _ref.multiplyScalar, divideScalar2 = _ref.divideScalar, exp4 = _ref.exp, tau3 = _ref.tau, I = _ref.i, dotDivide2 = _ref.dotDivide, conj2 = _ref.conj, pow3 = _ref.pow, ceil3 = _ref.ceil, log25 = _ref.log2;
   return typed3(name114, {
     Array: _ndFft,
     Matrix: function Matrix2(matrix3) {
@@ -16483,7 +16483,7 @@ var createFft = /* @__PURE__ */ factory(name114, dependencies115, (_ref) => {
   }
   function _czt(arr) {
     var n = arr.length;
-    var w = exp3(divideScalar2(multiplyScalar2(-1, multiplyScalar2(I, tau3)), n));
+    var w = exp4(divideScalar2(multiplyScalar2(-1, multiplyScalar2(I, tau3)), n));
     var chirp = [];
     for (var i2 = 1 - n; i2 < n; i2++) {
       chirp.push(pow3(w, divideScalar2(pow3(i2, 2), 2)));
@@ -16508,7 +16508,7 @@ var createFft = /* @__PURE__ */ factory(name114, dependencies115, (_ref) => {
       var ret = [..._fft(arr.filter((_, i2) => i2 % 2 === 0), len / 2), ..._fft(arr.filter((_, i2) => i2 % 2 === 1), len / 2)];
       for (var k = 0; k < len / 2; k++) {
         var p = ret[k];
-        var q = multiplyScalar2(ret[k + len / 2], exp3(multiplyScalar2(multiplyScalar2(tau3, I), divideScalar2(-k, len))));
+        var q = multiplyScalar2(ret[k + len / 2], exp4(multiplyScalar2(multiplyScalar2(tau3, I), divideScalar2(-k, len))));
         ret[k] = addScalar2(p, q);
         ret[k + len / 2] = addScalar2(p, multiplyScalar2(-1, q));
       }
@@ -16595,7 +16595,7 @@ function _objectSpread(e3) {
 var name116 = "solveODE";
 var dependencies117 = ["typed", "add", "subtract", "multiply", "divide", "max", "map", "abs", "isPositive", "isNegative", "larger", "smaller", "matrix", "bignumber", "unaryMinus"];
 var createSolveODE = /* @__PURE__ */ factory(name116, dependencies117, (_ref) => {
-  var typed3 = _ref.typed, add3 = _ref.add, subtract2 = _ref.subtract, multiply2 = _ref.multiply, divide3 = _ref.divide, max3 = _ref.max, map3 = _ref.map, abs3 = _ref.abs, isPositive2 = _ref.isPositive, isNegative2 = _ref.isNegative, larger2 = _ref.larger, smaller2 = _ref.smaller, matrix2 = _ref.matrix, bignumber2 = _ref.bignumber, unaryMinus2 = _ref.unaryMinus;
+  var typed3 = _ref.typed, add4 = _ref.add, subtract2 = _ref.subtract, multiply2 = _ref.multiply, divide3 = _ref.divide, max3 = _ref.max, map3 = _ref.map, abs3 = _ref.abs, isPositive2 = _ref.isPositive, isNegative2 = _ref.isNegative, larger2 = _ref.larger, smaller2 = _ref.smaller, matrix2 = _ref.matrix, bignumber2 = _ref.bignumber, unaryMinus2 = _ref.unaryMinus;
   function _rk(butcherTableau) {
     return function(f, tspan, y0, options) {
       var wrongTSpan = !(tspan.length === 2 && (tspan.every(isNumOrBig) || tspan.every(isUnit)));
@@ -16641,12 +16641,12 @@ var createSolveODE = /* @__PURE__ */ factory(name116, dependencies117, (_ref) =>
         h = trimStep(t[n], tf, h);
         k.push(f(t[n], y[n]));
         for (var i2 = 1; i2 < c.length; ++i2) {
-          k.push(f(add3(t[n], multiply2(c[i2], h)), add3(y[n], multiply2(h, a[i2], k))));
+          k.push(f(add4(t[n], multiply2(c[i2], h)), add4(y[n], multiply2(h, a[i2], k))));
         }
         var TE = max3(abs3(map3(multiply2(deltaB, k), (X) => isUnit(X) ? X.value : X)));
         if (TE < tol && tol / TE > 1 / 4) {
-          t.push(add3(t[n], h));
-          y.push(add3(y[n], multiply2(h, b, k)));
+          t.push(add4(t[n], h));
+          y.push(add4(y[n], multiply2(h, b, k)));
           n++;
         }
         var delta = 0.84 * (tol / TE) ** (1 / 5);
@@ -16721,7 +16721,7 @@ var createSolveODE = /* @__PURE__ */ factory(name116, dependencies117, (_ref) =>
   function _createTrimStep(isForwards) {
     var outOfBounds = isForwards ? larger2 : smaller2;
     return function(t, tf, h) {
-      var next = add3(t, h);
+      var next = add4(t, h);
       return outOfBounds(next, tf) ? subtract2(tf, t) : h;
     };
   }
@@ -16844,7 +16844,7 @@ var MAX_NUM = Math.pow(2, 53);
 var name118 = "zeta";
 var dependencies119 = ["typed", "config", "multiply", "pow", "divide", "factorial", "equal", "smallerEq", "isBounded", "isNegative", "gamma", "sin", "subtract", "add", "?Complex", "?BigNumber", "pi"];
 var createZeta = /* @__PURE__ */ factory(name118, dependencies119, (_ref) => {
-  var typed3 = _ref.typed, config4 = _ref.config, multiply2 = _ref.multiply, pow3 = _ref.pow, divide3 = _ref.divide, factorial2 = _ref.factorial, equal2 = _ref.equal, smallerEq2 = _ref.smallerEq, isBounded2 = _ref.isBounded, isNegative2 = _ref.isNegative, gamma2 = _ref.gamma, sin3 = _ref.sin, subtract2 = _ref.subtract, add3 = _ref.add, Complex3 = _ref.Complex, _BigNumber = _ref.BigNumber, pi3 = _ref.pi;
+  var typed3 = _ref.typed, config4 = _ref.config, multiply2 = _ref.multiply, pow3 = _ref.pow, divide3 = _ref.divide, factorial2 = _ref.factorial, equal2 = _ref.equal, smallerEq2 = _ref.smallerEq, isBounded2 = _ref.isBounded, isNegative2 = _ref.isNegative, gamma2 = _ref.gamma, sin3 = _ref.sin, subtract2 = _ref.subtract, add4 = _ref.add, Complex3 = _ref.Complex, _BigNumber = _ref.BigNumber, pi3 = _ref.pi;
   return typed3(name118, {
     number: (s) => zetaNumeric(s, (value) => value, () => 20),
     BigNumber: (s) => zetaNumeric(s, (value) => new _BigNumber(value), () => {
@@ -16892,17 +16892,17 @@ var createZeta = /* @__PURE__ */ factory(name118, dependencies119, (_ref) => {
   }
   function d(k, n) {
     var S = k;
-    for (var j = k; smallerEq2(j, n); j = add3(j, 1)) {
-      var factor = divide3(multiply2(factorial2(add3(n, subtract2(j, 1))), pow3(4, j)), multiply2(factorial2(subtract2(n, j)), factorial2(multiply2(2, j))));
-      S = add3(S, factor);
+    for (var j = k; smallerEq2(j, n); j = add4(j, 1)) {
+      var factor = divide3(multiply2(factorial2(add4(n, subtract2(j, 1))), pow3(4, j)), multiply2(factorial2(subtract2(n, j)), factorial2(multiply2(2, j))));
+      S = add4(S, factor);
     }
     return multiply2(n, S);
   }
   function f(s, n, createValue) {
     var c = divide3(1, multiply2(d(createValue(0), n), subtract2(1, pow3(2, subtract2(1, s)))));
     var S = createValue(0);
-    for (var k = createValue(1); smallerEq2(k, n); k = add3(k, 1)) {
-      S = add3(S, divide3(multiply2((-1) ** (k - 1), d(k, n)), pow3(k, s)));
+    for (var k = createValue(1); smallerEq2(k, n); k = add4(k, 1)) {
+      S = add4(S, divide3(multiply2((-1) ** (k - 1), d(k, n)), pow3(k, s)));
     }
     return multiply2(c, S);
   }
@@ -17574,7 +17574,7 @@ var createLog = /* @__PURE__ */ factory(name133, dependencies134, (_ref) => {
 var name134 = "log1p";
 var dependencies135 = ["typed", "config", "divideScalar", "log", "Complex"];
 var createLog1p = /* @__PURE__ */ factory(name134, dependencies135, (_ref) => {
-  var typed3 = _ref.typed, config4 = _ref.config, divideScalar2 = _ref.divideScalar, log4 = _ref.log, Complex3 = _ref.Complex;
+  var typed3 = _ref.typed, config4 = _ref.config, divideScalar2 = _ref.divideScalar, log5 = _ref.log, Complex3 = _ref.Complex;
   return typed3(name134, {
     number: function number2(x) {
       if (x >= -1 || config4.predictable) {
@@ -17594,7 +17594,7 @@ var createLog1p = /* @__PURE__ */ factory(name134, dependencies135, (_ref) => {
     },
     "Array | Matrix": typed3.referToSelf((self2) => (x) => deepMap2(x, self2)),
     "any, any": typed3.referToSelf((self2) => (x, base) => {
-      return divideScalar2(self2(x), log4(base));
+      return divideScalar2(self2(x), log5(base));
     })
   });
   function _log1pComplex(x) {
@@ -24346,7 +24346,7 @@ var createHypot = /* @__PURE__ */ factory(name206, dependencies207, (_ref) => {
 var name207 = "norm";
 var dependencies208 = ["typed", "abs", "add", "pow", "conj", "sqrt", "multiply", "isZero", "larger", "smaller", "matrix", "ctranspose", "eigs"];
 var createNorm = /* @__PURE__ */ factory(name207, dependencies208, (_ref) => {
-  var typed3 = _ref.typed, abs3 = _ref.abs, add3 = _ref.add, pow3 = _ref.pow, conj2 = _ref.conj, sqrt3 = _ref.sqrt, multiply2 = _ref.multiply, isZero2 = _ref.isZero, larger2 = _ref.larger, smaller2 = _ref.smaller, matrix2 = _ref.matrix, ctranspose2 = _ref.ctranspose, eigs2 = _ref.eigs;
+  var typed3 = _ref.typed, abs3 = _ref.abs, add4 = _ref.add, pow3 = _ref.pow, conj2 = _ref.conj, sqrt3 = _ref.sqrt, multiply2 = _ref.multiply, isZero2 = _ref.isZero, larger2 = _ref.larger, smaller2 = _ref.smaller, matrix2 = _ref.matrix, ctranspose2 = _ref.ctranspose, eigs2 = _ref.eigs;
   return typed3(name207, {
     number: Math.abs,
     Complex: function Complex3(x) {
@@ -24405,7 +24405,7 @@ var createNorm = /* @__PURE__ */ factory(name207, dependencies208, (_ref) => {
       if (!isZero2(p)) {
         var n = 0;
         x.forEach(function(value) {
-          n = add3(pow3(abs3(value), p), n);
+          n = add4(pow3(abs3(value), p), n);
         }, true);
         return pow3(n, 1 / p);
       }
@@ -24416,7 +24416,7 @@ var createNorm = /* @__PURE__ */ factory(name207, dependencies208, (_ref) => {
   function _matrixNormFrobenius(x) {
     var fro = 0;
     x.forEach(function(value, index2) {
-      fro = add3(fro, multiply2(value, conj2(value)));
+      fro = add4(fro, multiply2(value, conj2(value)));
     });
     return abs3(sqrt3(fro));
   }
@@ -24425,7 +24425,7 @@ var createNorm = /* @__PURE__ */ factory(name207, dependencies208, (_ref) => {
     var maxc = 0;
     x.forEach(function(value, index2) {
       var j = index2[1];
-      var cj = add3(c[j] || 0, abs3(value));
+      var cj = add4(c[j] || 0, abs3(value));
       if (larger2(cj, maxc)) {
         maxc = cj;
       }
@@ -24449,7 +24449,7 @@ var createNorm = /* @__PURE__ */ factory(name207, dependencies208, (_ref) => {
     var maxr = 0;
     x.forEach(function(value, index2) {
       var i2 = index2[0];
-      var ri = add3(r[i2] || 0, abs3(value));
+      var ri = add4(r[i2] || 0, abs3(value));
       if (larger2(ri, maxr)) {
         maxr = ri;
       }
@@ -24526,38 +24526,38 @@ var createDot = /* @__PURE__ */ factory(name208, dependencies209, (_ref) => {
     var bdt = isMatrix(b) ? b._datatype || b.getDataType() : void 0;
     var aIsColumn = size2(a).length === 2;
     var bIsColumn = size2(b).length === 2;
-    var add3 = addScalar2;
-    var mul2 = multiplyScalar2;
+    var add4 = addScalar2;
+    var mul3 = multiplyScalar2;
     if (adt && bdt && adt === bdt && typeof adt === "string" && adt !== "mixed") {
       var dt = adt;
-      add3 = typed3.find(addScalar2, [dt, dt]);
-      mul2 = typed3.find(multiplyScalar2, [dt, dt]);
+      add4 = typed3.find(addScalar2, [dt, dt]);
+      mul3 = typed3.find(multiplyScalar2, [dt, dt]);
     }
     if (!aIsColumn && !bIsColumn) {
-      var c = mul2(conj2(adata[0]), bdata[0]);
+      var c = mul3(conj2(adata[0]), bdata[0]);
       for (var i2 = 1; i2 < N; i2++) {
-        c = add3(c, mul2(conj2(adata[i2]), bdata[i2]));
+        c = add4(c, mul3(conj2(adata[i2]), bdata[i2]));
       }
       return c;
     }
     if (!aIsColumn && bIsColumn) {
-      var _c = mul2(conj2(adata[0]), bdata[0][0]);
+      var _c = mul3(conj2(adata[0]), bdata[0][0]);
       for (var _i = 1; _i < N; _i++) {
-        _c = add3(_c, mul2(conj2(adata[_i]), bdata[_i][0]));
+        _c = add4(_c, mul3(conj2(adata[_i]), bdata[_i][0]));
       }
       return _c;
     }
     if (aIsColumn && !bIsColumn) {
-      var _c2 = mul2(conj2(adata[0][0]), bdata[0]);
+      var _c2 = mul3(conj2(adata[0][0]), bdata[0]);
       for (var _i2 = 1; _i2 < N; _i2++) {
-        _c2 = add3(_c2, mul2(conj2(adata[_i2][0]), bdata[_i2]));
+        _c2 = add4(_c2, mul3(conj2(adata[_i2][0]), bdata[_i2]));
       }
       return _c2;
     }
     if (aIsColumn && bIsColumn) {
-      var _c3 = mul2(conj2(adata[0][0]), bdata[0][0]);
+      var _c3 = mul3(conj2(adata[0][0]), bdata[0][0]);
       for (var _i3 = 1; _i3 < N; _i3++) {
-        _c3 = add3(_c3, mul2(conj2(adata[_i3][0]), bdata[_i3][0]));
+        _c3 = add4(_c3, mul3(conj2(adata[_i3][0]), bdata[_i3][0]));
       }
       return _c3;
     }
@@ -24569,8 +24569,8 @@ var createDot = /* @__PURE__ */ factory(name208, dependencies209, (_ref) => {
     var yindex = y._index;
     var yvalues = y._values;
     var c = 0;
-    var add3 = addScalar2;
-    var mul2 = multiplyScalar2;
+    var add4 = addScalar2;
+    var mul3 = multiplyScalar2;
     var i2 = 0;
     var j = 0;
     while (i2 < xindex.length && j < yindex.length) {
@@ -24585,7 +24585,7 @@ var createDot = /* @__PURE__ */ factory(name208, dependencies209, (_ref) => {
         continue;
       }
       if (I === J) {
-        c = add3(c, mul2(xvalues[i2], yvalues[j]));
+        c = add4(c, mul3(xvalues[i2], yvalues[j]));
         i2++;
         j++;
       }
@@ -24598,7 +24598,7 @@ var createDot = /* @__PURE__ */ factory(name208, dependencies209, (_ref) => {
 var name209 = "trace";
 var dependencies210 = ["typed", "matrix", "add"];
 var createTrace = /* @__PURE__ */ factory(name209, dependencies210, (_ref) => {
-  var typed3 = _ref.typed, matrix2 = _ref.matrix, add3 = _ref.add;
+  var typed3 = _ref.typed, matrix2 = _ref.matrix, add4 = _ref.add;
   return typed3("trace", {
     Array: function _arrayTrace(x) {
       return _denseTrace(matrix2(x));
@@ -24622,7 +24622,7 @@ var createTrace = /* @__PURE__ */ factory(name209, dependencies210, (_ref) => {
         if (rows === cols) {
           var sum3 = 0;
           for (var i2 = 0; i2 < rows; i2++) {
-            sum3 = add3(sum3, data[i2][i2]);
+            sum3 = add4(sum3, data[i2][i2]);
           }
           return sum3;
         } else {
@@ -24649,7 +24649,7 @@ var createTrace = /* @__PURE__ */ factory(name209, dependencies210, (_ref) => {
           for (var k = k0; k < k1; k++) {
             var i2 = index2[k];
             if (i2 === j) {
-              sum3 = add3(sum3, values[k]);
+              sum3 = add4(sum3, values[k]);
               break;
             }
             if (i2 > j) {
@@ -29303,7 +29303,7 @@ var createParse = /* @__PURE__ */ factory(name227, dependencies228, (_ref) => {
     or: true,
     not: true
   };
-  var CONSTANTS = {
+  var CONSTANTS2 = {
     true: true,
     false: false,
     null: null,
@@ -29988,8 +29988,8 @@ var createParse = /* @__PURE__ */ factory(name227, dependencies228, (_ref) => {
     if (state.tokenType === TOKENTYPE.SYMBOL || state.tokenType === TOKENTYPE.DELIMITER && state.token in NAMED_DELIMITERS) {
       name324 = state.token;
       getToken(state);
-      if (hasOwnProperty(CONSTANTS, name324)) {
-        node = new ConstantNode2(CONSTANTS[name324]);
+      if (hasOwnProperty(CONSTANTS2, name324)) {
+        node = new ConstantNode2(CONSTANTS2[name324]);
       } else if (NUMERIC_CONSTANTS.includes(name324)) {
         node = new ConstantNode2(numeric3(name324, "number"));
       } else {
@@ -30910,7 +30910,7 @@ function csFlip(i2) {
 var name234 = "csAmd";
 var dependencies235 = ["add", "multiply", "transpose"];
 var createCsAmd = /* @__PURE__ */ factory(name234, dependencies235, (_ref) => {
-  var add3 = _ref.add, multiply2 = _ref.multiply, transpose2 = _ref.transpose;
+  var add4 = _ref.add, multiply2 = _ref.multiply, transpose2 = _ref.transpose;
   return function csAmd(order, a) {
     if (!a || order <= 0 || order > 3) {
       return null;
@@ -31162,7 +31162,7 @@ var createCsAmd = /* @__PURE__ */ factory(name234, dependencies235, (_ref) => {
   function _createTargetMatrix(order, a, m, n, dense) {
     var at = transpose2(a);
     if (order === 1 && n === m) {
-      return add3(a, at);
+      return add4(a, at);
     }
     if (order === 2) {
       var tindex = at._index;
@@ -31359,9 +31359,9 @@ var createCsCounts = /* @__PURE__ */ factory(name235, dependencies236, (_ref) =>
 var name236 = "csSqr";
 var dependencies237 = ["add", "multiply", "transpose"];
 var createCsSqr = /* @__PURE__ */ factory(name236, dependencies237, (_ref) => {
-  var add3 = _ref.add, multiply2 = _ref.multiply, transpose2 = _ref.transpose;
+  var add4 = _ref.add, multiply2 = _ref.multiply, transpose2 = _ref.transpose;
   var csAmd = createCsAmd({
-    add: add3,
+    add: add4,
     multiply: multiply2,
     transpose: transpose2
   });
@@ -31696,9 +31696,9 @@ var createCsLu = /* @__PURE__ */ factory(name238, dependencies239, (_ref) => {
 var name239 = "slu";
 var dependencies240 = ["typed", "abs", "add", "multiply", "transpose", "divideScalar", "subtract", "larger", "largerEq", "SparseMatrix"];
 var createSlu = /* @__PURE__ */ factory(name239, dependencies240, (_ref) => {
-  var typed3 = _ref.typed, abs3 = _ref.abs, add3 = _ref.add, multiply2 = _ref.multiply, transpose2 = _ref.transpose, divideScalar2 = _ref.divideScalar, subtract2 = _ref.subtract, larger2 = _ref.larger, largerEq2 = _ref.largerEq, SparseMatrix2 = _ref.SparseMatrix;
+  var typed3 = _ref.typed, abs3 = _ref.abs, add4 = _ref.add, multiply2 = _ref.multiply, transpose2 = _ref.transpose, divideScalar2 = _ref.divideScalar, subtract2 = _ref.subtract, larger2 = _ref.larger, largerEq2 = _ref.largerEq, SparseMatrix2 = _ref.SparseMatrix;
   var csSqr = createCsSqr({
-    add: add3,
+    add: add4,
     multiply: multiply2,
     transpose: transpose2
   });
@@ -31811,15 +31811,15 @@ var createLusolve = /* @__PURE__ */ factory(name240, dependencies241, (_ref) => 
 var name241 = "polynomialRoot";
 var dependencies242 = ["typed", "isZero", "equalScalar", "add", "subtract", "multiply", "divide", "sqrt", "unaryMinus", "cbrt", "typeOf", "im", "re"];
 var createPolynomialRoot = /* @__PURE__ */ factory(name241, dependencies242, (_ref) => {
-  var typed3 = _ref.typed, isZero2 = _ref.isZero, equalScalar2 = _ref.equalScalar, add3 = _ref.add, subtract2 = _ref.subtract, multiply2 = _ref.multiply, divide3 = _ref.divide, sqrt3 = _ref.sqrt, unaryMinus2 = _ref.unaryMinus, cbrt5 = _ref.cbrt, typeOf3 = _ref.typeOf, im2 = _ref.im, re2 = _ref.re;
+  var typed3 = _ref.typed, isZero2 = _ref.isZero, equalScalar2 = _ref.equalScalar, add4 = _ref.add, subtract2 = _ref.subtract, multiply2 = _ref.multiply, divide3 = _ref.divide, sqrt3 = _ref.sqrt, unaryMinus2 = _ref.unaryMinus, cbrt5 = _ref.cbrt, typeOf3 = _ref.typeOf, im2 = _ref.im, re2 = _ref.re;
   return typed3(name241, {
-    "number|Complex, ...number|Complex": (constant, restCoeffs) => {
-      var coeffs = [constant, ...restCoeffs];
+    "number|Complex, ...number|Complex": (constant2, restCoeffs) => {
+      var coeffs = [constant2, ...restCoeffs];
       while (coeffs.length > 0 && isZero2(coeffs[coeffs.length - 1])) {
         coeffs.pop();
       }
       if (coeffs.length < 2) {
-        throw new RangeError("Polynomial [".concat(constant, ", ").concat(restCoeffs, "] must have a non-zero non-constant coefficient"));
+        throw new RangeError("Polynomial [".concat(constant2, ", ").concat(restCoeffs, "] must have a non-zero non-constant coefficient"));
       }
       switch (coeffs.length) {
         case 2:
@@ -31838,18 +31838,18 @@ var createPolynomialRoot = /* @__PURE__ */ factory(name241, dependencies242, (_r
           var _denom = unaryMinus2(multiply2(3, _a));
           var D0_1 = multiply2(_b, _b);
           var D0_2 = multiply2(3, _a, _c);
-          var D1_1 = add3(multiply2(2, _b, _b, _b), multiply2(27, _a, _a, d));
+          var D1_1 = add4(multiply2(2, _b, _b, _b), multiply2(27, _a, _a, d));
           var D1_2 = multiply2(9, _a, _b, _c);
           if (equalScalar2(D0_1, D0_2) && equalScalar2(D1_1, D1_2)) {
             return [divide3(_b, _denom)];
           }
           var Delta0 = subtract2(D0_1, D0_2);
           var Delta1 = subtract2(D1_1, D1_2);
-          var discriminant1 = add3(multiply2(18, _a, _b, _c, d), multiply2(_b, _b, _c, _c));
-          var discriminant2 = add3(multiply2(4, _b, _b, _b, d), multiply2(4, _a, _c, _c, _c), multiply2(27, _a, _a, d, d));
+          var discriminant1 = add4(multiply2(18, _a, _b, _c, d), multiply2(_b, _b, _c, _c));
+          var discriminant2 = add4(multiply2(4, _b, _b, _b, d), multiply2(4, _a, _c, _c, _c), multiply2(27, _a, _a, d, d));
           if (equalScalar2(discriminant1, discriminant2)) {
             return [
-              divide3(subtract2(multiply2(4, _a, _b, _c), add3(multiply2(9, _a, _a, d), multiply2(_b, _b, _b))), multiply2(_a, Delta0)),
+              divide3(subtract2(multiply2(4, _a, _b, _c), add4(multiply2(9, _a, _a, d), multiply2(_b, _b, _b))), multiply2(_a, Delta0)),
               // simple root
               divide3(subtract2(multiply2(9, _a, d), multiply2(_b, _c)), multiply2(2, Delta0))
               // double root
@@ -31859,10 +31859,10 @@ var createPolynomialRoot = /* @__PURE__ */ factory(name241, dependencies242, (_r
           if (equalScalar2(D0_1, D0_2)) {
             Ccubed = Delta1;
           } else {
-            Ccubed = divide3(add3(Delta1, sqrt3(subtract2(multiply2(Delta1, Delta1), multiply2(4, Delta0, Delta0, Delta0)))), 2);
+            Ccubed = divide3(add4(Delta1, sqrt3(subtract2(multiply2(Delta1, Delta1), multiply2(4, Delta0, Delta0, Delta0)))), 2);
           }
           var allRoots = true;
-          var rawRoots = cbrt5(Ccubed, allRoots).toArray().map((C) => divide3(add3(_b, C, divide3(Delta0, C)), _denom));
+          var rawRoots = cbrt5(Ccubed, allRoots).toArray().map((C) => divide3(add4(_b, C, divide3(Delta0, C)), _denom));
           return rawRoots.map((r) => {
             if (typeOf3(r) === "Complex" && equalScalar2(re2(r), re2(r) + im2(r))) {
               return re2(r);
@@ -35365,7 +35365,7 @@ var createInv = /* @__PURE__ */ factory(name247, dependencies248, (_ref) => {
 var name248 = "pinv";
 var dependencies249 = ["typed", "matrix", "inv", "deepEqual", "equal", "dotDivide", "dot", "ctranspose", "divideScalar", "multiply", "add", "Complex"];
 var createPinv = /* @__PURE__ */ factory(name248, dependencies249, (_ref) => {
-  var typed3 = _ref.typed, matrix2 = _ref.matrix, inv2 = _ref.inv, deepEqual2 = _ref.deepEqual, equal2 = _ref.equal, dotDivide2 = _ref.dotDivide, dot2 = _ref.dot, ctranspose2 = _ref.ctranspose, divideScalar2 = _ref.divideScalar, multiply2 = _ref.multiply, add3 = _ref.add, Complex3 = _ref.Complex;
+  var typed3 = _ref.typed, matrix2 = _ref.matrix, inv2 = _ref.inv, deepEqual2 = _ref.deepEqual, equal2 = _ref.equal, dotDivide2 = _ref.dotDivide, dot2 = _ref.dot, ctranspose2 = _ref.ctranspose, divideScalar2 = _ref.divideScalar, multiply2 = _ref.multiply, add4 = _ref.add, Complex3 = _ref.Complex;
   return typed3(name248, {
     "Array | Matrix": function Array__Matrix(x) {
       var size2 = isMatrix(x) ? x.size() : arraySize(x);
@@ -35441,7 +35441,7 @@ var createPinv = /* @__PURE__ */ factory(name248, dependencies249, (_ref) => {
         if (_i === r) continue;
         val = M[_i][lead];
         for (var _j = 0; _j < cols; _j++) {
-          M[_i][_j] = add3(M[_i][_j], multiply2(-1, multiply2(val, M[r][_j])));
+          M[_i][_j] = add4(M[_i][_j], multiply2(-1, multiply2(val, M[r][_j])));
         }
       }
       lead++;
@@ -35458,10 +35458,10 @@ var createPinv = /* @__PURE__ */ factory(name248, dependencies249, (_ref) => {
     };
   }
   function _isZero(x) {
-    return equal2(add3(x, Complex3(1, 1)), add3(0, Complex3(1, 1)));
+    return equal2(add4(x, Complex3(1, 1)), add4(0, Complex3(1, 1)));
   }
   function _isZeros(arr) {
-    return deepEqual2(add3(arr, Complex3(1, 1)), add3(multiply2(arr, 0), Complex3(1, 1)));
+    return deepEqual2(add4(arr, Complex3(1, 1)), add4(multiply2(arr, 0), Complex3(1, 1)));
   }
 });
 
@@ -35849,7 +35849,7 @@ function createComplexEigs(_ref) {
 
 // node_modules/mathjs/lib/esm/function/matrix/eigs/realSymmetric.js
 function createRealSymmetric(_ref) {
-  var config4 = _ref.config, addScalar2 = _ref.addScalar, subtract2 = _ref.subtract, abs3 = _ref.abs, atan4 = _ref.atan, cos3 = _ref.cos, sin3 = _ref.sin, multiplyScalar2 = _ref.multiplyScalar, inv2 = _ref.inv, bignumber2 = _ref.bignumber, multiply2 = _ref.multiply, add3 = _ref.add;
+  var config4 = _ref.config, addScalar2 = _ref.addScalar, subtract2 = _ref.subtract, abs3 = _ref.abs, atan4 = _ref.atan, cos3 = _ref.cos, sin3 = _ref.sin, multiplyScalar2 = _ref.multiplyScalar, inv2 = _ref.inv, bignumber2 = _ref.bignumber, multiply2 = _ref.multiply, add4 = _ref.add;
   function main(arr, N) {
     var prec = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : config4.relTol;
     var type = arguments.length > 3 ? arguments[3] : void 0;
@@ -35974,7 +35974,7 @@ function createRealSymmetric(_ref) {
     var Akj = Array(N).fill(bignumber2(0));
     var csHij = multiply2(bignumber2(2), c, s, Hij[i2][j]);
     var Aii = addScalar2(subtract2(multiplyScalar2(c2, Hij[i2][i2]), csHij), multiplyScalar2(s2, Hij[j][j]));
-    var Ajj = add3(multiplyScalar2(s2, Hij[i2][i2]), csHij, multiplyScalar2(c2, Hij[j][j]));
+    var Ajj = add4(multiplyScalar2(s2, Hij[i2][i2]), csHij, multiplyScalar2(c2, Hij[j][j]));
     for (var k = 0; k < N; k++) {
       Aki[k] = subtract2(multiplyScalar2(c, Hij[i2][k]), multiplyScalar2(s, Hij[j][k]));
       Akj[k] = addScalar2(multiplyScalar2(s, Hij[i2][k]), multiplyScalar2(c, Hij[j][k]));
@@ -36095,7 +36095,7 @@ function createRealSymmetric(_ref) {
 var name249 = "eigs";
 var dependencies250 = ["config", "typed", "matrix", "addScalar", "equalScalar", "isZero", "subtract", "abs", "atan", "cos", "sin", "multiplyScalar", "divideScalar", "inv", "bignumber", "multiply", "add", "larger", "column", "flatten", "number", "complex", "sqrt", "diag", "size", "reshape", "qr", "usolve", "usolveAll", "im", "re", "smaller", "matrixFromColumns", "dot"];
 var createEigs = /* @__PURE__ */ factory(name249, dependencies250, (_ref) => {
-  var config4 = _ref.config, typed3 = _ref.typed, matrix2 = _ref.matrix, addScalar2 = _ref.addScalar, subtract2 = _ref.subtract, equalScalar2 = _ref.equalScalar, isZero2 = _ref.isZero, abs3 = _ref.abs, atan4 = _ref.atan, cos3 = _ref.cos, sin3 = _ref.sin, multiplyScalar2 = _ref.multiplyScalar, divideScalar2 = _ref.divideScalar, inv2 = _ref.inv, bignumber2 = _ref.bignumber, multiply2 = _ref.multiply, add3 = _ref.add, larger2 = _ref.larger, column2 = _ref.column, flatten3 = _ref.flatten, number2 = _ref.number, complex2 = _ref.complex, sqrt3 = _ref.sqrt, diag2 = _ref.diag, size2 = _ref.size, reshape3 = _ref.reshape, qr2 = _ref.qr, usolve2 = _ref.usolve, usolveAll2 = _ref.usolveAll, im2 = _ref.im, re2 = _ref.re, smaller2 = _ref.smaller, matrixFromColumns2 = _ref.matrixFromColumns, dot2 = _ref.dot;
+  var config4 = _ref.config, typed3 = _ref.typed, matrix2 = _ref.matrix, addScalar2 = _ref.addScalar, subtract2 = _ref.subtract, equalScalar2 = _ref.equalScalar, isZero2 = _ref.isZero, abs3 = _ref.abs, atan4 = _ref.atan, cos3 = _ref.cos, sin3 = _ref.sin, multiplyScalar2 = _ref.multiplyScalar, divideScalar2 = _ref.divideScalar, inv2 = _ref.inv, bignumber2 = _ref.bignumber, multiply2 = _ref.multiply, add4 = _ref.add, larger2 = _ref.larger, column2 = _ref.column, flatten3 = _ref.flatten, number2 = _ref.number, complex2 = _ref.complex, sqrt3 = _ref.sqrt, diag2 = _ref.diag, size2 = _ref.size, reshape3 = _ref.reshape, qr2 = _ref.qr, usolve2 = _ref.usolve, usolveAll2 = _ref.usolveAll, im2 = _ref.im, re2 = _ref.re, smaller2 = _ref.smaller, matrixFromColumns2 = _ref.matrixFromColumns, dot2 = _ref.dot;
   var doRealSymmetric = createRealSymmetric({
     config: config4,
     addScalar: addScalar2,
@@ -36111,7 +36111,7 @@ var createEigs = /* @__PURE__ */ factory(name249, dependencies250, (_ref) => {
     bignumber: bignumber2,
     complex: complex2,
     multiply: multiply2,
-    add: add3
+    add: add4
   });
   var doComplexEigs = createComplexEigs({
     config: config4,
@@ -36308,7 +36308,7 @@ var createEigs = /* @__PURE__ */ factory(name249, dependencies250, (_ref) => {
 var name250 = "expm";
 var dependencies251 = ["typed", "abs", "add", "identity", "inv", "multiply"];
 var createExpm = /* @__PURE__ */ factory(name250, dependencies251, (_ref) => {
-  var typed3 = _ref.typed, abs3 = _ref.abs, add3 = _ref.add, identity2 = _ref.identity, inv2 = _ref.inv, multiply2 = _ref.multiply;
+  var typed3 = _ref.typed, abs3 = _ref.abs, add4 = _ref.add, identity2 = _ref.identity, inv2 = _ref.inv, multiply2 = _ref.multiply;
   return typed3(name250, {
     Matrix: function Matrix2(A) {
       var size2 = A.size();
@@ -36333,8 +36333,8 @@ var createExpm = /* @__PURE__ */ factory(name250, dependencies251, (_ref) => {
           alternate = -alternate;
         }
         factor = factor * (q - i2 + 1) / ((2 * q - i2 + 1) * i2);
-        N = add3(N, multiply2(factor, AposToI));
-        D = add3(D, multiply2(factor * alternate, AposToI));
+        N = add4(N, multiply2(factor, AposToI));
+        D = add4(D, multiply2(factor * alternate, AposToI));
       }
       var R = multiply2(inv2(D), N);
       for (var _i = 0; _i < j; _i++) {
@@ -36388,7 +36388,7 @@ var createExpm = /* @__PURE__ */ factory(name250, dependencies251, (_ref) => {
 var name251 = "sqrtm";
 var dependencies252 = ["typed", "abs", "add", "multiply", "map", "sqrt", "subtract", "inv", "size", "max", "identity"];
 var createSqrtm = /* @__PURE__ */ factory(name251, dependencies252, (_ref) => {
-  var typed3 = _ref.typed, abs3 = _ref.abs, add3 = _ref.add, multiply2 = _ref.multiply, map3 = _ref.map, sqrt3 = _ref.sqrt, subtract2 = _ref.subtract, inv2 = _ref.inv, size2 = _ref.size, max3 = _ref.max, identity2 = _ref.identity;
+  var typed3 = _ref.typed, abs3 = _ref.abs, add4 = _ref.add, multiply2 = _ref.multiply, map3 = _ref.map, sqrt3 = _ref.sqrt, subtract2 = _ref.subtract, inv2 = _ref.inv, size2 = _ref.size, max3 = _ref.max, identity2 = _ref.identity;
   var _maxIterations = 1e3;
   var _tolerance = 1e-6;
   function _denmanBeavers(A) {
@@ -36398,8 +36398,8 @@ var createSqrtm = /* @__PURE__ */ factory(name251, dependencies252, (_ref) => {
     var Z = identity2(size2(A));
     do {
       var Yk = Y;
-      Y = multiply2(0.5, add3(Yk, inv2(Z)));
-      Z = multiply2(0.5, add3(Z, inv2(Yk)));
+      Y = multiply2(0.5, add4(Yk, inv2(Z)));
+      Z = multiply2(0.5, add4(Z, inv2(Yk)));
       error = max3(abs3(subtract2(Y, Yk)));
       if (error > _tolerance && ++iterations > _maxIterations) {
         throw new Error("computing square root of matrix: iterative method could not converge");
@@ -36437,7 +36437,7 @@ var createSqrtm = /* @__PURE__ */ factory(name251, dependencies252, (_ref) => {
 var name252 = "sylvester";
 var dependencies253 = ["typed", "schur", "matrixFromColumns", "matrix", "multiply", "range", "concat", "transpose", "index", "subset", "add", "subtract", "identity", "lusolve", "abs"];
 var createSylvester = /* @__PURE__ */ factory(name252, dependencies253, (_ref) => {
-  var typed3 = _ref.typed, schur2 = _ref.schur, matrixFromColumns2 = _ref.matrixFromColumns, matrix2 = _ref.matrix, multiply2 = _ref.multiply, range2 = _ref.range, concat3 = _ref.concat, transpose2 = _ref.transpose, index2 = _ref.index, subset2 = _ref.subset, add3 = _ref.add, subtract2 = _ref.subtract, identity2 = _ref.identity, lusolve2 = _ref.lusolve, abs3 = _ref.abs, config4 = _ref.config;
+  var typed3 = _ref.typed, schur2 = _ref.schur, matrixFromColumns2 = _ref.matrixFromColumns, matrix2 = _ref.matrix, multiply2 = _ref.multiply, range2 = _ref.range, concat3 = _ref.concat, transpose2 = _ref.transpose, index2 = _ref.index, subset2 = _ref.subset, add4 = _ref.add, subtract2 = _ref.subtract, identity2 = _ref.identity, lusolve2 = _ref.lusolve, abs3 = _ref.abs, config4 = _ref.config;
   return typed3(name252, {
     "Matrix, Matrix, Matrix": _sylvester,
     "Array, Matrix, Matrix": function Array_Matrix_Matrix(A, B, C) {
@@ -36480,13 +36480,13 @@ var createSylvester = /* @__PURE__ */ factory(name252, dependencies253, (_ref) =
       if (k < n - 1 && abs3(subset2(G, index2(k + 1, k))) > 1e-5) {
         var RHS = vc(subset2(D, index2(all, [k])), subset2(D, index2(all, [k + 1])));
         for (var j = 0; j < k; j++) {
-          RHS = add3(RHS, vc(multiply2(y[j], subset2(G, index2(j, k))), multiply2(y[j], subset2(G, index2(j, k + 1)))));
+          RHS = add4(RHS, vc(multiply2(y[j], subset2(G, index2(j, k))), multiply2(y[j], subset2(G, index2(j, k + 1)))));
         }
         var gkk = multiply2(identity2(m), multiply2(-1, subset2(G, index2(k, k))));
         var gmk = multiply2(identity2(m), multiply2(-1, subset2(G, index2(k + 1, k))));
         var gkm = multiply2(identity2(m), multiply2(-1, subset2(G, index2(k, k + 1))));
         var gmm = multiply2(identity2(m), multiply2(-1, subset2(G, index2(k + 1, k + 1))));
-        var LHS = vc(hc(add3(F, gkk), gmk), hc(gkm, add3(F, gmm)));
+        var LHS = vc(hc(add4(F, gkk), gmk), hc(gkm, add4(F, gmm)));
         var yAux = lusolve2(LHS, RHS);
         y[k] = yAux.subset(index2(range2(0, m), [0]));
         y[k + 1] = yAux.subset(index2(range2(m, 2 * m), [0]));
@@ -36494,7 +36494,7 @@ var createSylvester = /* @__PURE__ */ factory(name252, dependencies253, (_ref) =
       } else {
         var _RHS = subset2(D, index2(all, [k]));
         for (var _j = 0; _j < k; _j++) {
-          _RHS = add3(_RHS, multiply2(y[_j], subset2(G, index2(_j, k))));
+          _RHS = add4(_RHS, multiply2(y[_j], subset2(G, index2(_j, k))));
         }
         var _gkk = subset2(G, index2(k, k));
         var _LHS = subtract2(F, multiply2(_gkk, identity2(m)));
@@ -36623,8 +36623,8 @@ var createDistance = /* @__PURE__ */ factory(name256, dependencies257, (_ref) =>
         }
         var xCoeff = subtractScalar2(z[1], y[1]);
         var yCoeff = subtractScalar2(y[0], z[0]);
-        var constant = subtractScalar2(multiplyScalar2(z[0], y[1]), multiplyScalar2(y[0], z[1]));
-        return _distancePointLine2D(x[0], x[1], xCoeff, yCoeff, constant);
+        var constant2 = subtractScalar2(multiplyScalar2(z[0], y[1]), multiplyScalar2(y[0], z[1]));
+        return _distancePointLine2D(x[0], x[1], xCoeff, yCoeff, constant2);
       } else {
         throw new TypeError("Invalid Arguments: Try again");
       }
@@ -36646,8 +36646,8 @@ var createDistance = /* @__PURE__ */ factory(name256, dependencies257, (_ref) =>
         if ("pointX" in x && "pointY" in x && "lineOnePtX" in y && "lineOnePtY" in y && "lineTwoPtX" in z && "lineTwoPtY" in z) {
           var xCoeff = subtractScalar2(z.lineTwoPtY, y.lineOnePtY);
           var yCoeff = subtractScalar2(y.lineOnePtX, z.lineTwoPtX);
-          var constant = subtractScalar2(multiplyScalar2(z.lineTwoPtX, y.lineOnePtY), multiplyScalar2(y.lineOnePtX, z.lineTwoPtY));
-          return _distancePointLine2D(x.pointX, x.pointY, xCoeff, yCoeff, constant);
+          var constant2 = subtractScalar2(multiplyScalar2(z.lineTwoPtX, y.lineOnePtY), multiplyScalar2(y.lineOnePtX, z.lineTwoPtY));
+          return _distancePointLine2D(x.pointX, x.pointY, xCoeff, yCoeff, constant2);
         } else {
           throw new TypeError("Key names do not match");
         }
@@ -36838,7 +36838,7 @@ var createDistance = /* @__PURE__ */ factory(name256, dependencies257, (_ref) =>
 var name257 = "intersect";
 var dependencies258 = ["typed", "config", "abs", "add", "addScalar", "matrix", "multiply", "multiplyScalar", "divideScalar", "subtract", "smaller", "equalScalar", "flatten", "isZero", "isNumeric"];
 var createIntersect = /* @__PURE__ */ factory(name257, dependencies258, (_ref) => {
-  var typed3 = _ref.typed, config4 = _ref.config, abs3 = _ref.abs, add3 = _ref.add, addScalar2 = _ref.addScalar, matrix2 = _ref.matrix, multiply2 = _ref.multiply, multiplyScalar2 = _ref.multiplyScalar, divideScalar2 = _ref.divideScalar, subtract2 = _ref.subtract, smaller2 = _ref.smaller, equalScalar2 = _ref.equalScalar, flatten3 = _ref.flatten, isZero2 = _ref.isZero, isNumeric2 = _ref.isNumeric;
+  var typed3 = _ref.typed, config4 = _ref.config, abs3 = _ref.abs, add4 = _ref.add, addScalar2 = _ref.addScalar, matrix2 = _ref.matrix, multiply2 = _ref.multiply, multiplyScalar2 = _ref.multiplyScalar, divideScalar2 = _ref.divideScalar, subtract2 = _ref.subtract, smaller2 = _ref.smaller, equalScalar2 = _ref.equalScalar, flatten3 = _ref.flatten, isZero2 = _ref.isZero, isNumeric2 = _ref.isNumeric;
   return typed3("intersect", {
     "Array, Array, Array": _AAA,
     "Array, Array, Array, Array": _AAAA,
@@ -36934,7 +36934,7 @@ var createIntersect = /* @__PURE__ */ factory(name257, dependencies258, (_ref) =
     var d20o21 = multiplyScalar2(d2[0], o2[1]);
     var d21o20 = multiplyScalar2(d2[1], o2[0]);
     var t = divideScalar2(addScalar2(subtract2(subtract2(d20o11, d21o10), d20o21), d21o20), det2);
-    return add3(multiply2(d1, t), o1);
+    return add4(multiply2(d1, t), o1);
   }
   function _intersect3dHelper(a, b, c, d, e3, f, g, h, i2, j, k, l) {
     var add1 = multiplyScalar2(subtract2(a, b), subtract2(c, d));
@@ -36986,7 +36986,7 @@ var createIntersect = /* @__PURE__ */ factory(name257, dependencies258, (_ref) =
 var name258 = "sum";
 var dependencies259 = ["typed", "config", "add", "numeric"];
 var createSum = /* @__PURE__ */ factory(name258, dependencies259, (_ref) => {
-  var typed3 = _ref.typed, config4 = _ref.config, add3 = _ref.add, numeric3 = _ref.numeric;
+  var typed3 = _ref.typed, config4 = _ref.config, add4 = _ref.add, numeric3 = _ref.numeric;
   return typed3(name258, {
     // sum([a, b, c, d, ...])
     "Array | Matrix": _sum,
@@ -37004,7 +37004,7 @@ var createSum = /* @__PURE__ */ factory(name258, dependencies259, (_ref) => {
     var sum3;
     deepForEach2(array, function(value) {
       try {
-        sum3 = sum3 === void 0 ? value : add3(sum3, value);
+        sum3 = sum3 === void 0 ? value : add4(sum3, value);
       } catch (err) {
         throw improveErrorMessage(err, "sum", value);
       }
@@ -37019,7 +37019,7 @@ var createSum = /* @__PURE__ */ factory(name258, dependencies259, (_ref) => {
   }
   function _nsumDim(array, dim) {
     try {
-      var sum3 = reduce(array, dim, add3);
+      var sum3 = reduce(array, dim, add4);
       return sum3;
     } catch (err) {
       throw improveErrorMessage(err, "sum");
@@ -37031,7 +37031,7 @@ var createSum = /* @__PURE__ */ factory(name258, dependencies259, (_ref) => {
 var name259 = "cumsum";
 var dependencies260 = ["typed", "add", "unaryPlus"];
 var createCumSum = /* @__PURE__ */ factory(name259, dependencies260, (_ref) => {
-  var typed3 = _ref.typed, add3 = _ref.add, unaryPlus2 = _ref.unaryPlus;
+  var typed3 = _ref.typed, add4 = _ref.add, unaryPlus2 = _ref.unaryPlus;
   return typed3(name259, {
     // sum([a, b, c, d, ...])
     Array: _cumsum,
@@ -37064,7 +37064,7 @@ var createCumSum = /* @__PURE__ */ factory(name259, dependencies260, (_ref) => {
     }
     var sums = [unaryPlus2(array[0])];
     for (var i2 = 1; i2 < array.length; ++i2) {
-      sums.push(add3(sums[i2 - 1], array[i2]));
+      sums.push(add4(sums[i2 - 1], array[i2]));
     }
     return sums;
   }
@@ -37107,7 +37107,7 @@ var createCumSum = /* @__PURE__ */ factory(name259, dependencies260, (_ref) => {
 var name260 = "mean";
 var dependencies261 = ["typed", "add", "divide"];
 var createMean = /* @__PURE__ */ factory(name260, dependencies261, (_ref) => {
-  var typed3 = _ref.typed, add3 = _ref.add, divide3 = _ref.divide;
+  var typed3 = _ref.typed, add4 = _ref.add, divide3 = _ref.divide;
   return typed3(name260, {
     // mean([a, b, c, d, ...])
     "Array | Matrix": _mean,
@@ -37123,7 +37123,7 @@ var createMean = /* @__PURE__ */ factory(name260, dependencies261, (_ref) => {
   });
   function _nmeanDim(array, dim) {
     try {
-      var sum3 = reduce(array, dim, add3);
+      var sum3 = reduce(array, dim, add4);
       var s = Array.isArray(array) ? arraySize(array) : array.size();
       return divide3(sum3, s[dim]);
     } catch (err) {
@@ -37135,7 +37135,7 @@ var createMean = /* @__PURE__ */ factory(name260, dependencies261, (_ref) => {
     var num2 = 0;
     deepForEach2(array, function(value) {
       try {
-        sum3 = sum3 === void 0 ? value : add3(sum3, value);
+        sum3 = sum3 === void 0 ? value : add4(sum3, value);
         num2++;
       } catch (err) {
         throw improveErrorMessage(err, "mean", value);
@@ -37152,7 +37152,7 @@ var createMean = /* @__PURE__ */ factory(name260, dependencies261, (_ref) => {
 var name261 = "median";
 var dependencies262 = ["typed", "add", "unaryPlus", "divide", "compare", "partitionSelect"];
 var createMedian = /* @__PURE__ */ factory(name261, dependencies262, (_ref) => {
-  var typed3 = _ref.typed, add3 = _ref.add, unaryPlus2 = _ref.unaryPlus, divide3 = _ref.divide, compare2 = _ref.compare, partitionSelect2 = _ref.partitionSelect;
+  var typed3 = _ref.typed, add4 = _ref.add, unaryPlus2 = _ref.unaryPlus, divide3 = _ref.divide, compare2 = _ref.compare, partitionSelect2 = _ref.partitionSelect;
   function _median(array) {
     try {
       array = flatten(array.valueOf());
@@ -37169,7 +37169,7 @@ var createMedian = /* @__PURE__ */ factory(name261, dependencies262, (_ref) => {
             left = array[i2];
           }
         }
-        var sum3 = add3(left, right);
+        var sum3 = add4(left, right);
         return divide3(sum3, typeof sum3 === "bigint" ? 2n : 2);
       } else {
         var m = partitionSelect2(array, (num2 - 1) / 2);
@@ -37234,7 +37234,7 @@ var DEFAULT_NORMALIZATION = "unbiased";
 var name263 = "variance";
 var dependencies264 = ["typed", "add", "subtract", "multiply", "divide", "mapSlices", "isNaN"];
 var createVariance = /* @__PURE__ */ factory(name263, dependencies264, (_ref) => {
-  var typed3 = _ref.typed, add3 = _ref.add, subtract2 = _ref.subtract, multiply2 = _ref.multiply, divide3 = _ref.divide, mapSlices2 = _ref.mapSlices, mathIsNaN = _ref.isNaN;
+  var typed3 = _ref.typed, add4 = _ref.add, subtract2 = _ref.subtract, multiply2 = _ref.multiply, divide3 = _ref.divide, mapSlices2 = _ref.mapSlices, mathIsNaN = _ref.isNaN;
   return typed3(name263, {
     // variance([a, b, c, d, ...])
     "Array | Matrix": function Array__Matrix(array) {
@@ -37261,7 +37261,7 @@ var createVariance = /* @__PURE__ */ factory(name263, dependencies264, (_ref) =>
     }
     deepForEach2(array, function(value) {
       try {
-        sum3 = sum3 === void 0 ? value : add3(sum3, value);
+        sum3 = sum3 === void 0 ? value : add4(sum3, value);
         num2++;
       } catch (err) {
         throw improveErrorMessage(err, "variance", value);
@@ -37272,7 +37272,7 @@ var createVariance = /* @__PURE__ */ factory(name263, dependencies264, (_ref) =>
     sum3 = void 0;
     deepForEach2(array, function(value) {
       var diff2 = subtract2(value, mean2);
-      sum3 = sum3 === void 0 ? multiply2(diff2, diff2) : add3(sum3, multiply2(diff2, diff2));
+      sum3 = sum3 === void 0 ? multiply2(diff2, diff2) : add4(sum3, multiply2(diff2, diff2));
     });
     if (mathIsNaN(sum3)) {
       return sum3;
@@ -37306,7 +37306,7 @@ var createVariance = /* @__PURE__ */ factory(name263, dependencies264, (_ref) =>
 var name264 = "quantileSeq";
 var dependencies265 = ["typed", "?bignumber", "add", "subtract", "divide", "multiply", "partitionSelect", "compare", "isInteger", "smaller", "smallerEq", "larger", "mapSlices"];
 var createQuantileSeq = /* @__PURE__ */ factory(name264, dependencies265, (_ref) => {
-  var typed3 = _ref.typed, bignumber2 = _ref.bignumber, add3 = _ref.add, subtract2 = _ref.subtract, divide3 = _ref.divide, multiply2 = _ref.multiply, partitionSelect2 = _ref.partitionSelect, compare2 = _ref.compare, isInteger4 = _ref.isInteger, smaller2 = _ref.smaller, smallerEq2 = _ref.smallerEq, larger2 = _ref.larger, mapSlices2 = _ref.mapSlices;
+  var typed3 = _ref.typed, bignumber2 = _ref.bignumber, add4 = _ref.add, subtract2 = _ref.subtract, divide3 = _ref.divide, multiply2 = _ref.multiply, partitionSelect2 = _ref.partitionSelect, compare2 = _ref.compare, isInteger4 = _ref.isInteger, smaller2 = _ref.smaller, smallerEq2 = _ref.smallerEq, larger2 = _ref.larger, mapSlices2 = _ref.mapSlices;
   return typed3(name264, {
     "Array | Matrix, number | BigNumber": (data, p) => _quantileSeqProbNumber(data, p, false),
     "Array | Matrix, number | BigNumber, number": (data, prob, dim) => _quantileSeqDim(data, prob, false, dim, _quantileSeqProbNumber),
@@ -37336,7 +37336,7 @@ var createQuantileSeq = /* @__PURE__ */ factory(name264, dependencies265, (_ref)
       if (larger2(probOrN, 4294967295)) {
         throw new Error("N must be less than or equal to 2^32-1, as that is the maximum length of an Array");
       }
-      var nPlusOne = add3(probOrN, 1);
+      var nPlusOne = add4(probOrN, 1);
       probArr = [];
       for (var i2 = 0; smaller2(i2, probOrN); i2++) {
         var prob = divide3(i2 + 1, nPlusOne);
@@ -37380,7 +37380,7 @@ var createQuantileSeq = /* @__PURE__ */ factory(name264, dependencies265, (_ref)
         }
       }
     }
-    return add3(multiply2(left, subtract2(1, fracPart)), multiply2(right, fracPart));
+    return add4(multiply2(left, subtract2(1, fracPart)), multiply2(right, fracPart));
   }
 });
 
@@ -37428,7 +37428,7 @@ var createStd = /* @__PURE__ */ factory(name265, dependencies266, (_ref) => {
 var name266 = "corr";
 var dependencies267 = ["typed", "matrix", "mean", "sqrt", "sum", "add", "subtract", "multiply", "pow", "divide"];
 var createCorr = /* @__PURE__ */ factory(name266, dependencies267, (_ref) => {
-  var typed3 = _ref.typed, matrix2 = _ref.matrix, sqrt3 = _ref.sqrt, sum3 = _ref.sum, add3 = _ref.add, subtract2 = _ref.subtract, multiply2 = _ref.multiply, pow3 = _ref.pow, divide3 = _ref.divide;
+  var typed3 = _ref.typed, matrix2 = _ref.matrix, sqrt3 = _ref.sqrt, sum3 = _ref.sum, add4 = _ref.add, subtract2 = _ref.subtract, multiply2 = _ref.multiply, pow3 = _ref.pow, divide3 = _ref.divide;
   return typed3(name266, {
     "Array, Array": function Array_Array(A, B) {
       return _corr(A, B);
@@ -37462,7 +37462,7 @@ var createCorr = /* @__PURE__ */ factory(name266, dependencies267, (_ref) => {
     var n = A.length;
     var sumX = sum3(A);
     var sumY = sum3(B);
-    var sumXY = A.reduce((acc, x, index2) => add3(acc, multiply2(x, B[index2])), 0);
+    var sumXY = A.reduce((acc, x, index2) => add4(acc, multiply2(x, B[index2])), 0);
     var sumXSquare = sum3(A.map((x) => pow3(x, 2)));
     var sumYSquare = sum3(B.map((y) => pow3(y, 2)));
     var numerator = subtract2(multiply2(n, sumXY), multiply2(sumX, sumY));
@@ -37767,7 +37767,7 @@ var createFactorial = /* @__PURE__ */ factory(name272, dependencies273, (_ref) =
 var name273 = "kldivergence";
 var dependencies274 = ["typed", "matrix", "divide", "sum", "multiply", "map", "dotDivide", "log", "isNumeric"];
 var createKldivergence = /* @__PURE__ */ factory(name273, dependencies274, (_ref) => {
-  var typed3 = _ref.typed, matrix2 = _ref.matrix, divide3 = _ref.divide, sum3 = _ref.sum, multiply2 = _ref.multiply, map3 = _ref.map, dotDivide2 = _ref.dotDivide, log4 = _ref.log, isNumeric2 = _ref.isNumeric;
+  var typed3 = _ref.typed, matrix2 = _ref.matrix, divide3 = _ref.divide, sum3 = _ref.sum, multiply2 = _ref.multiply, map3 = _ref.map, dotDivide2 = _ref.dotDivide, log5 = _ref.log, isNumeric2 = _ref.isNumeric;
   return typed3(name273, {
     "Array, Array": function Array_Array(q, p) {
       return _kldiv(matrix2(q), matrix2(p));
@@ -37804,7 +37804,7 @@ var createKldivergence = /* @__PURE__ */ factory(name273, dependencies274, (_ref
     }
     var qnorm = divide3(q, sum3(q));
     var pnorm = divide3(p, sum3(p));
-    var result = sum3(multiply2(qnorm, map3(dotDivide2(qnorm, pnorm), (x) => log4(x))));
+    var result = sum3(multiply2(qnorm, map3(dotDivide2(qnorm, pnorm), (x) => log5(x))));
     if (isNumeric2(result)) {
       return result;
     } else {
@@ -37817,7 +37817,7 @@ var createKldivergence = /* @__PURE__ */ factory(name273, dependencies274, (_ref
 var name274 = "multinomial";
 var dependencies275 = ["typed", "add", "multiply", "combinations", "isInteger", "isNegative", "size"];
 var createMultinomial = /* @__PURE__ */ factory(name274, dependencies275, (_ref) => {
-  var typed3 = _ref.typed, add3 = _ref.add, multiply2 = _ref.multiply, combinations2 = _ref.combinations, isInteger4 = _ref.isInteger, isNegative2 = _ref.isNegative, size2 = _ref.size;
+  var typed3 = _ref.typed, add4 = _ref.add, multiply2 = _ref.multiply, combinations2 = _ref.combinations, isInteger4 = _ref.isInteger, isNegative2 = _ref.isNegative, size2 = _ref.size;
   function nonnegativeInteger(ai) {
     if (!isInteger4(ai) || isNegative2(ai)) {
       throw new TypeError("Nonnegative integer value expected in function multinomial, " + "but got ".concat(ai));
@@ -37843,7 +37843,7 @@ var createMultinomial = /* @__PURE__ */ factory(name274, dependencies275, (_ref)
     var result = combinations2(sum3, sum3);
     for (var i2 = 1; i2 < entries.length; i2++) {
       var ai = nonnegativeInteger(entries[i2]);
-      sum3 = add3(sum3, ai);
+      sum3 = add4(sum3, ai);
       result = multiply2(result, combinations2(sum3, ai));
     }
     return result;
@@ -39816,7 +39816,7 @@ var createSimplifyConstant = /* @__PURE__ */ factory(name286, dependencies287, (
 var name287 = "simplifyCore";
 var dependencies288 = ["typed", "parse", "equal", "isZero", "add", "subtract", "multiply", "divide", "pow", "AccessorNode", "ArrayNode", "ConstantNode", "FunctionNode", "IndexNode", "ObjectNode", "OperatorNode", "ParenthesisNode", "SymbolNode"];
 var createSimplifyCore = /* @__PURE__ */ factory(name287, dependencies288, (_ref) => {
-  var typed3 = _ref.typed, parse4 = _ref.parse, equal2 = _ref.equal, isZero2 = _ref.isZero, add3 = _ref.add, subtract2 = _ref.subtract, multiply2 = _ref.multiply, divide3 = _ref.divide, pow3 = _ref.pow, AccessorNode2 = _ref.AccessorNode, ArrayNode2 = _ref.ArrayNode, ConstantNode2 = _ref.ConstantNode, FunctionNode2 = _ref.FunctionNode, IndexNode2 = _ref.IndexNode, ObjectNode2 = _ref.ObjectNode, OperatorNode2 = _ref.OperatorNode, ParenthesisNode2 = _ref.ParenthesisNode, SymbolNode2 = _ref.SymbolNode;
+  var typed3 = _ref.typed, parse4 = _ref.parse, equal2 = _ref.equal, isZero2 = _ref.isZero, add4 = _ref.add, subtract2 = _ref.subtract, multiply2 = _ref.multiply, divide3 = _ref.divide, pow3 = _ref.pow, AccessorNode2 = _ref.AccessorNode, ArrayNode2 = _ref.ArrayNode, ConstantNode2 = _ref.ConstantNode, FunctionNode2 = _ref.FunctionNode, IndexNode2 = _ref.IndexNode, ObjectNode2 = _ref.ObjectNode, OperatorNode2 = _ref.OperatorNode, ParenthesisNode2 = _ref.ParenthesisNode, SymbolNode2 = _ref.SymbolNode;
   var node0 = new ConstantNode2(0);
   var node1 = new ConstantNode2(1);
   var nodeT = new ConstantNode2(true);
@@ -40215,18 +40215,18 @@ var createDerivative = /* @__PURE__ */ factory(name290, dependencies291, (_ref) 
       }
       var arg0 = node.args[0];
       var arg1;
-      var div2 = false;
+      var div3 = false;
       var negative = false;
       var funcDerivative;
       switch (node.name) {
         case "cbrt":
-          div2 = true;
+          div3 = true;
           funcDerivative = new OperatorNode2("*", "multiply", [createConstantNode2(3), new OperatorNode2("^", "pow", [arg0, new OperatorNode2("/", "divide", [createConstantNode2(2), createConstantNode2(3)])])]);
           break;
         case "sqrt":
         case "nthRoot":
           if (node.args.length === 1) {
-            div2 = true;
+            div3 = true;
             funcDerivative = new OperatorNode2("*", "multiply", [createConstantNode2(2), new FunctionNode2("sqrt", [arg0])]);
           } else if (node.args.length === 2) {
             arg1 = new OperatorNode2("/", "divide", [createConstantNode2(1), node.args[1]]);
@@ -40239,10 +40239,10 @@ var createDerivative = /* @__PURE__ */ factory(name290, dependencies291, (_ref) 
         case "log":
           if (!arg1 && node.args.length === 1) {
             funcDerivative = arg0.clone();
-            div2 = true;
+            div3 = true;
           } else if (node.args.length === 1 && arg1 || node.args.length === 2 && isConst(node.args[1])) {
             funcDerivative = new OperatorNode2("*", "multiply", [arg0.clone(), new FunctionNode2("log", [arg1 || node.args[1]])]);
-            div2 = true;
+            div3 = true;
           } else if (node.args.length === 2) {
             return _derivative(new OperatorNode2("/", "divide", [new FunctionNode2("log", [arg0]), new FunctionNode2("log", [node.args[1]])]), isConst);
           }
@@ -40276,29 +40276,29 @@ var createDerivative = /* @__PURE__ */ factory(name290, dependencies291, (_ref) 
           funcDerivative = new OperatorNode2("^", "pow", [new FunctionNode2("csc", [arg0.clone()]), createConstantNode2(2)]);
           break;
         case "asin":
-          div2 = true;
+          div3 = true;
           funcDerivative = new FunctionNode2("sqrt", [new OperatorNode2("-", "subtract", [createConstantNode2(1), new OperatorNode2("^", "pow", [arg0.clone(), createConstantNode2(2)])])]);
           break;
         case "acos":
-          div2 = true;
+          div3 = true;
           negative = true;
           funcDerivative = new FunctionNode2("sqrt", [new OperatorNode2("-", "subtract", [createConstantNode2(1), new OperatorNode2("^", "pow", [arg0.clone(), createConstantNode2(2)])])]);
           break;
         case "atan":
-          div2 = true;
+          div3 = true;
           funcDerivative = new OperatorNode2("+", "add", [new OperatorNode2("^", "pow", [arg0.clone(), createConstantNode2(2)]), createConstantNode2(1)]);
           break;
         case "asec":
-          div2 = true;
+          div3 = true;
           funcDerivative = new OperatorNode2("*", "multiply", [new FunctionNode2("abs", [arg0.clone()]), new FunctionNode2("sqrt", [new OperatorNode2("-", "subtract", [new OperatorNode2("^", "pow", [arg0.clone(), createConstantNode2(2)]), createConstantNode2(1)])])]);
           break;
         case "acsc":
-          div2 = true;
+          div3 = true;
           negative = true;
           funcDerivative = new OperatorNode2("*", "multiply", [new FunctionNode2("abs", [arg0.clone()]), new FunctionNode2("sqrt", [new OperatorNode2("-", "subtract", [new OperatorNode2("^", "pow", [arg0.clone(), createConstantNode2(2)]), createConstantNode2(1)])])]);
           break;
         case "acot":
-          div2 = true;
+          div3 = true;
           negative = true;
           funcDerivative = new OperatorNode2("+", "add", [new OperatorNode2("^", "pow", [arg0.clone(), createConstantNode2(2)]), createConstantNode2(1)]);
           break;
@@ -40324,29 +40324,29 @@ var createDerivative = /* @__PURE__ */ factory(name290, dependencies291, (_ref) 
           funcDerivative = new OperatorNode2("^", "pow", [new FunctionNode2("csch", [arg0.clone()]), createConstantNode2(2)]);
           break;
         case "asinh":
-          div2 = true;
+          div3 = true;
           funcDerivative = new FunctionNode2("sqrt", [new OperatorNode2("+", "add", [new OperatorNode2("^", "pow", [arg0.clone(), createConstantNode2(2)]), createConstantNode2(1)])]);
           break;
         case "acosh":
-          div2 = true;
+          div3 = true;
           funcDerivative = new FunctionNode2("sqrt", [new OperatorNode2("-", "subtract", [new OperatorNode2("^", "pow", [arg0.clone(), createConstantNode2(2)]), createConstantNode2(1)])]);
           break;
         case "atanh":
-          div2 = true;
+          div3 = true;
           funcDerivative = new OperatorNode2("-", "subtract", [createConstantNode2(1), new OperatorNode2("^", "pow", [arg0.clone(), createConstantNode2(2)])]);
           break;
         case "asech":
-          div2 = true;
+          div3 = true;
           negative = true;
           funcDerivative = new OperatorNode2("*", "multiply", [arg0.clone(), new FunctionNode2("sqrt", [new OperatorNode2("-", "subtract", [createConstantNode2(1), new OperatorNode2("^", "pow", [arg0.clone(), createConstantNode2(2)])])])]);
           break;
         case "acsch":
-          div2 = true;
+          div3 = true;
           negative = true;
           funcDerivative = new OperatorNode2("*", "multiply", [new FunctionNode2("abs", [arg0.clone()]), new FunctionNode2("sqrt", [new OperatorNode2("+", "add", [new OperatorNode2("^", "pow", [arg0.clone(), createConstantNode2(2)]), createConstantNode2(1)])])]);
           break;
         case "acoth":
-          div2 = true;
+          div3 = true;
           funcDerivative = new OperatorNode2("-", "subtract", [createConstantNode2(1), new OperatorNode2("^", "pow", [arg0.clone(), createConstantNode2(2)])]);
           break;
         case "abs":
@@ -40358,7 +40358,7 @@ var createDerivative = /* @__PURE__ */ factory(name290, dependencies291, (_ref) 
           throw new Error('Cannot process function "' + node.name + '" in derivative: the function is not supported, undefined, or the number of arguments passed to it are not supported');
       }
       var op, func;
-      if (div2) {
+      if (div3) {
         op = "/";
         func = "divide";
       } else {
@@ -40453,7 +40453,7 @@ var createDerivative = /* @__PURE__ */ factory(name290, dependencies291, (_ref) 
 var name291 = "rationalize";
 var dependencies292 = ["config", "typed", "equal", "isZero", "add", "subtract", "multiply", "divide", "pow", "parse", "simplifyConstant", "simplifyCore", "simplify", "?bignumber", "?fraction", "mathWithTransform", "matrix", "AccessorNode", "ArrayNode", "ConstantNode", "FunctionNode", "IndexNode", "ObjectNode", "OperatorNode", "SymbolNode", "ParenthesisNode"];
 var createRationalize = /* @__PURE__ */ factory(name291, dependencies292, (_ref) => {
-  var config4 = _ref.config, typed3 = _ref.typed, equal2 = _ref.equal, isZero2 = _ref.isZero, add3 = _ref.add, subtract2 = _ref.subtract, multiply2 = _ref.multiply, divide3 = _ref.divide, pow3 = _ref.pow, parse4 = _ref.parse, simplifyConstant2 = _ref.simplifyConstant, simplifyCore2 = _ref.simplifyCore, simplify2 = _ref.simplify, fraction2 = _ref.fraction, bignumber2 = _ref.bignumber, mathWithTransform2 = _ref.mathWithTransform, matrix2 = _ref.matrix, AccessorNode2 = _ref.AccessorNode, ArrayNode2 = _ref.ArrayNode, ConstantNode2 = _ref.ConstantNode, FunctionNode2 = _ref.FunctionNode, IndexNode2 = _ref.IndexNode, ObjectNode2 = _ref.ObjectNode, OperatorNode2 = _ref.OperatorNode, SymbolNode2 = _ref.SymbolNode, ParenthesisNode2 = _ref.ParenthesisNode;
+  var config4 = _ref.config, typed3 = _ref.typed, equal2 = _ref.equal, isZero2 = _ref.isZero, add4 = _ref.add, subtract2 = _ref.subtract, multiply2 = _ref.multiply, divide3 = _ref.divide, pow3 = _ref.pow, parse4 = _ref.parse, simplifyConstant2 = _ref.simplifyConstant, simplifyCore2 = _ref.simplifyCore, simplify2 = _ref.simplify, fraction2 = _ref.fraction, bignumber2 = _ref.bignumber, mathWithTransform2 = _ref.mathWithTransform, matrix2 = _ref.matrix, AccessorNode2 = _ref.AccessorNode, ArrayNode2 = _ref.ArrayNode, ConstantNode2 = _ref.ConstantNode, FunctionNode2 = _ref.FunctionNode, IndexNode2 = _ref.IndexNode, ObjectNode2 = _ref.ObjectNode, OperatorNode2 = _ref.OperatorNode, SymbolNode2 = _ref.SymbolNode, ParenthesisNode2 = _ref.ParenthesisNode;
   function _rationalize(expr) {
     var scope = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {};
     var detailed = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : false;
@@ -41022,7 +41022,7 @@ var createRationalize = /* @__PURE__ */ factory(name291, dependencies292, (_ref)
 var name292 = "zpk2tf";
 var dependencies293 = ["typed", "add", "multiply", "Complex", "number"];
 var createZpk2tf = /* @__PURE__ */ factory(name292, dependencies293, (_ref) => {
-  var typed3 = _ref.typed, add3 = _ref.add, multiply2 = _ref.multiply, Complex3 = _ref.Complex, number2 = _ref.number;
+  var typed3 = _ref.typed, add4 = _ref.add, multiply2 = _ref.multiply, Complex3 = _ref.Complex, number2 = _ref.number;
   return typed3(name292, {
     "Array,Array,number": function ArrayArrayNumber(z, p, k) {
       return _zpk2tf(z, p, k);
@@ -41067,7 +41067,7 @@ var createZpk2tf = /* @__PURE__ */ factory(name292, dependencies293, (_ref) => {
       c[i2] = Complex3(0, 0);
       for (var j = 0; j < a.length; j++) {
         if (i2 - j >= 0 && i2 - j < b.length) {
-          c[i2] = add3(c[i2], multiply2(a[j], b[i2 - j]));
+          c[i2] = add4(c[i2], multiply2(a[j], b[i2 - j]));
         }
       }
     }
@@ -41079,7 +41079,7 @@ var createZpk2tf = /* @__PURE__ */ factory(name292, dependencies293, (_ref) => {
 var name293 = "freqz";
 var dependencies294 = ["typed", "add", "multiply", "Complex", "divide", "matrix"];
 var createFreqz = /* @__PURE__ */ factory(name293, dependencies294, (_ref) => {
-  var typed3 = _ref.typed, add3 = _ref.add, multiply2 = _ref.multiply, Complex3 = _ref.Complex, divide3 = _ref.divide, matrix2 = _ref.matrix;
+  var typed3 = _ref.typed, add4 = _ref.add, multiply2 = _ref.multiply, Complex3 = _ref.Complex, divide3 = _ref.divide, matrix2 = _ref.matrix;
   return typed3(name293, {
     "Array, Array": function Array_Array(b, a) {
       var w = createBins(512);
@@ -41129,10 +41129,10 @@ var createFreqz = /* @__PURE__ */ factory(name293, dependencies294, (_ref) => {
       var sumNum = Complex3(0, 0);
       var sumDen = Complex3(0, 0);
       for (var j = 0; j < b.length; j++) {
-        sumNum = add3(sumNum, multiply2(b[j], Complex3(Math.cos(-j * w[i2]), Math.sin(-j * w[i2]))));
+        sumNum = add4(sumNum, multiply2(b[j], Complex3(Math.cos(-j * w[i2]), Math.sin(-j * w[i2]))));
       }
       for (var _j = 0; _j < a.length; _j++) {
-        sumDen = add3(sumDen, multiply2(a[_j], Complex3(Math.cos(-_j * w[i2]), Math.sin(-_j * w[i2]))));
+        sumDen = add4(sumDen, multiply2(a[_j], Complex3(Math.cos(-_j * w[i2]), Math.sin(-_j * w[i2]))));
       }
       num2.push(sumNum);
       den2.push(sumDen);
@@ -41708,10 +41708,10 @@ var createMaxTransform = /* @__PURE__ */ factory(name303, dependencies304, (_ref
 var name304 = "mean";
 var dependencies305 = ["typed", "add", "divide"];
 var createMeanTransform = /* @__PURE__ */ factory(name304, dependencies305, (_ref) => {
-  var typed3 = _ref.typed, add3 = _ref.add, divide3 = _ref.divide;
+  var typed3 = _ref.typed, add4 = _ref.add, divide3 = _ref.divide;
   var mean2 = createMean({
     typed: typed3,
-    add: add3,
+    add: add4,
     divide: divide3
   });
   return typed3("mean", {
@@ -41758,7 +41758,7 @@ var createMinTransform = /* @__PURE__ */ factory(name305, dependencies306, (_ref
 var name306 = "range";
 var dependencies307 = ["typed", "config", "?matrix", "?bignumber", "equal", "smaller", "smallerEq", "larger", "largerEq", "add", "isZero", "isPositive"];
 var createRangeTransform = /* @__PURE__ */ factory(name306, dependencies307, (_ref) => {
-  var typed3 = _ref.typed, config4 = _ref.config, matrix2 = _ref.matrix, bignumber2 = _ref.bignumber, equal2 = _ref.equal, smaller2 = _ref.smaller, smallerEq2 = _ref.smallerEq, larger2 = _ref.larger, largerEq2 = _ref.largerEq, add3 = _ref.add, isZero2 = _ref.isZero, isPositive2 = _ref.isPositive;
+  var typed3 = _ref.typed, config4 = _ref.config, matrix2 = _ref.matrix, bignumber2 = _ref.bignumber, equal2 = _ref.equal, smaller2 = _ref.smaller, smallerEq2 = _ref.smallerEq, larger2 = _ref.larger, largerEq2 = _ref.largerEq, add4 = _ref.add, isZero2 = _ref.isZero, isPositive2 = _ref.isPositive;
   var range2 = createRange({
     typed: typed3,
     config: config4,
@@ -41769,7 +41769,7 @@ var createRangeTransform = /* @__PURE__ */ factory(name306, dependencies307, (_r
     smallerEq: smallerEq2,
     larger: larger2,
     largerEq: largerEq2,
-    add: add3,
+    add: add4,
     isZero: isZero2,
     isPositive: isPositive2
   });
@@ -41820,12 +41820,12 @@ var createRowTransform = /* @__PURE__ */ factory(name307, dependencies308, (_ref
 var name308 = "subset";
 var dependencies309 = ["typed", "matrix", "zeros", "add"];
 var createSubsetTransform = /* @__PURE__ */ factory(name308, dependencies309, (_ref) => {
-  var typed3 = _ref.typed, matrix2 = _ref.matrix, zeros3 = _ref.zeros, add3 = _ref.add;
+  var typed3 = _ref.typed, matrix2 = _ref.matrix, zeros3 = _ref.zeros, add4 = _ref.add;
   var subset2 = createSubset({
     typed: typed3,
     matrix: matrix2,
     zeros: zeros3,
-    add: add3
+    add: add4
   });
   return typed3("subset", {
     "...any": function any(args) {
@@ -41925,11 +41925,11 @@ var createStdTransform = /* @__PURE__ */ factory(name311, dependencies312, (_ref
 var name312 = "sum";
 var dependencies313 = ["typed", "config", "add", "numeric"];
 var createSumTransform = /* @__PURE__ */ factory(name312, dependencies313, (_ref) => {
-  var typed3 = _ref.typed, config4 = _ref.config, add3 = _ref.add, numeric3 = _ref.numeric;
+  var typed3 = _ref.typed, config4 = _ref.config, add4 = _ref.add, numeric3 = _ref.numeric;
   var sum3 = createSum({
     typed: typed3,
     config: config4,
-    add: add3,
+    add: add4,
     numeric: numeric3
   });
   return typed3(name312, {
@@ -41950,11 +41950,11 @@ var createSumTransform = /* @__PURE__ */ factory(name312, dependencies313, (_ref
 var name313 = "quantileSeq";
 var dependencies314 = ["typed", "bignumber", "add", "subtract", "divide", "multiply", "partitionSelect", "compare", "isInteger", "smaller", "smallerEq", "larger", "mapSlices"];
 var createQuantileSeqTransform = /* @__PURE__ */ factory(name313, dependencies314, (_ref) => {
-  var typed3 = _ref.typed, bignumber2 = _ref.bignumber, add3 = _ref.add, subtract2 = _ref.subtract, divide3 = _ref.divide, multiply2 = _ref.multiply, partitionSelect2 = _ref.partitionSelect, compare2 = _ref.compare, isInteger4 = _ref.isInteger, smaller2 = _ref.smaller, smallerEq2 = _ref.smallerEq, larger2 = _ref.larger, mapSlices2 = _ref.mapSlices;
+  var typed3 = _ref.typed, bignumber2 = _ref.bignumber, add4 = _ref.add, subtract2 = _ref.subtract, divide3 = _ref.divide, multiply2 = _ref.multiply, partitionSelect2 = _ref.partitionSelect, compare2 = _ref.compare, isInteger4 = _ref.isInteger, smaller2 = _ref.smaller, smallerEq2 = _ref.smallerEq, larger2 = _ref.larger, mapSlices2 = _ref.mapSlices;
   var quantileSeq2 = createQuantileSeq({
     typed: typed3,
     bignumber: bignumber2,
-    add: add3,
+    add: add4,
     subtract: subtract2,
     divide: divide3,
     multiply: multiply2,
@@ -41987,10 +41987,10 @@ var createQuantileSeqTransform = /* @__PURE__ */ factory(name313, dependencies31
 var name314 = "cumsum";
 var dependencies315 = ["typed", "add", "unaryPlus"];
 var createCumSumTransform = /* @__PURE__ */ factory(name314, dependencies315, (_ref) => {
-  var typed3 = _ref.typed, add3 = _ref.add, unaryPlus2 = _ref.unaryPlus;
+  var typed3 = _ref.typed, add4 = _ref.add, unaryPlus2 = _ref.unaryPlus;
   var cumsum2 = createCumSum({
     typed: typed3,
-    add: add3,
+    add: add4,
     unaryPlus: unaryPlus2
   });
   return typed3(name314, {
@@ -42018,10 +42018,10 @@ var createCumSumTransform = /* @__PURE__ */ factory(name314, dependencies315, (_
 var name315 = "variance";
 var dependencies316 = ["typed", "add", "subtract", "multiply", "divide", "mapSlices", "isNaN"];
 var createVarianceTransform = /* @__PURE__ */ factory(name315, dependencies316, (_ref) => {
-  var typed3 = _ref.typed, add3 = _ref.add, subtract2 = _ref.subtract, multiply2 = _ref.multiply, divide3 = _ref.divide, mapSlices2 = _ref.mapSlices, mathIsNaN = _ref.isNaN;
+  var typed3 = _ref.typed, add4 = _ref.add, subtract2 = _ref.subtract, multiply2 = _ref.multiply, divide3 = _ref.divide, mapSlices2 = _ref.mapSlices, mathIsNaN = _ref.isNaN;
   var variance2 = createVariance({
     typed: typed3,
-    add: add3,
+    add: add4,
     subtract: subtract2,
     multiply: multiply2,
     divide: divide3,
@@ -42046,12 +42046,12 @@ var createVarianceTransform = /* @__PURE__ */ factory(name315, dependencies316, 
 var name316 = "print";
 var dependencies317 = ["typed", "matrix", "zeros", "add"];
 var createPrintTransform = /* @__PURE__ */ factory(name316, dependencies317, (_ref) => {
-  var typed3 = _ref.typed, matrix2 = _ref.matrix, zeros3 = _ref.zeros, add3 = _ref.add;
+  var typed3 = _ref.typed, matrix2 = _ref.matrix, zeros3 = _ref.zeros, add4 = _ref.add;
   var print2 = createPrint({
     typed: typed3,
     matrix: matrix2,
     zeros: zeros3,
-    add: add3
+    add: add4
   });
   return typed3(name316, {
     "string, Object | Array": function string_Object__Array(template, values) {
@@ -45022,6 +45022,883 @@ function zetaComplex(s) {
   const mag = Math.exp(lr);
   return { re: mag * Math.cos(li), im: mag * Math.sin(li) };
 }
+var TWO_OVER_SQRT_PI = 2 / Math.sqrt(Math.PI);
+function cMul(a, b) {
+  return { re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re };
+}
+function erfSeries(z) {
+  const z2 = cMul(z, z);
+  let term = { re: z.re, im: z.im };
+  let sum3 = { re: z.re, im: z.im };
+  for (let n = 1; n < 800; n++) {
+    term = cMul(term, z2);
+    term = { re: -term.re / n, im: -term.im / n };
+    const add4 = { re: term.re / (2 * n + 1), im: term.im / (2 * n + 1) };
+    sum3 = { re: sum3.re + add4.re, im: sum3.im + add4.im };
+    if (Math.hypot(add4.re, add4.im) <= 1e-17 * Math.hypot(sum3.re, sum3.im)) break;
+  }
+  return { re: TWO_OVER_SQRT_PI * sum3.re, im: TWO_OVER_SQRT_PI * sum3.im };
+}
+function erfcContinuedFraction(z) {
+  let t = { re: z.re, im: z.im };
+  for (let k = 120; k >= 1; k--) {
+    const q = cDiv({ re: k / 2, im: 0 }, t);
+    t = { re: z.re + q.re, im: z.im + q.im };
+  }
+  const z2 = cMul(z, z);
+  const m = Math.exp(-z2.re) / Math.sqrt(Math.PI);
+  const e3 = { re: m * Math.cos(-z2.im), im: m * Math.sin(-z2.im) };
+  return cDiv(e3, t);
+}
+function erfComplex(z) {
+  if (Number.isNaN(z.re) || Number.isNaN(z.im)) return { re: NaN, im: NaN };
+  if (z.re < 0) {
+    const w = erfComplex({ re: -z.re, im: -z.im });
+    return { re: -w.re, im: -w.im };
+  }
+  if (Math.hypot(z.re, z.im) < 3 || z.re < 1.5) return erfSeries(z);
+  const c = erfcContinuedFraction(z);
+  return { re: 1 - c.re, im: -c.im };
+}
+
+// src/calculus.ts
+var UnsupportedError = class extends Error {
+};
+var CONSTANTS = {
+  pi: Math.PI,
+  PI: Math.PI,
+  e: Math.E,
+  E: Math.E,
+  tau: 2 * Math.PI,
+  phi: (1 + Math.sqrt(5)) / 2
+};
+function constant(c, n) {
+  const s = new Float64Array(n + 1);
+  s[0] = c;
+  return s;
+}
+function isConstant(s) {
+  for (let k = 1; k < s.length; k++) if (s[k] !== 0) return false;
+  return true;
+}
+function add3(a, b, sign4 = 1) {
+  const out = new Float64Array(a.length);
+  for (let k = 0; k < a.length; k++) out[k] = a[k] + sign4 * b[k];
+  return out;
+}
+function scale(a, c) {
+  return a.map((v) => v * c);
+}
+function mul2(a, b) {
+  const n = a.length;
+  const out = new Float64Array(n);
+  for (let k = 0; k < n; k++) {
+    let s = 0;
+    for (let j = 0; j <= k; j++) s += a[j] * b[k - j];
+    out[k] = s;
+  }
+  return out;
+}
+function div2(a, b) {
+  if (b[0] === 0) throw new RangeError("division by zero");
+  const n = a.length;
+  const out = new Float64Array(n);
+  for (let k = 0; k < n; k++) {
+    let s = a[k];
+    for (let j = 1; j <= k; j++) s -= b[j] * out[k - j];
+    out[k] = s / b[0];
+  }
+  return out;
+}
+function exp3(a) {
+  const n = a.length;
+  const out = new Float64Array(n);
+  out[0] = Math.exp(a[0]);
+  for (let k = 1; k < n; k++) {
+    let s = 0;
+    for (let j = 1; j <= k; j++) s += j * a[j] * out[k - j];
+    out[k] = s / k;
+  }
+  return out;
+}
+function compose(f0, a, g) {
+  const n = a.length;
+  const out = new Float64Array(n);
+  out[0] = f0;
+  for (let k = 1; k < n; k++) {
+    let s = 0;
+    for (let j = 1; j <= k; j++) s += j * a[j] * g[k - j];
+    out[k] = s / k;
+  }
+  return out;
+}
+function log4(a) {
+  if (!(a[0] > 0)) throw new RangeError("log of a non-positive value");
+  return compose(Math.log(a[0]), a, div2(constant(1, a.length - 1), a));
+}
+function sinCos(a, hyperbolic) {
+  const n = a.length;
+  const s = new Float64Array(n);
+  const c = new Float64Array(n);
+  s[0] = hyperbolic ? Math.sinh(a[0]) : Math.sin(a[0]);
+  c[0] = hyperbolic ? Math.cosh(a[0]) : Math.cos(a[0]);
+  const sign4 = hyperbolic ? 1 : -1;
+  for (let k = 1; k < n; k++) {
+    let ss = 0;
+    let cc = 0;
+    for (let j = 1; j <= k; j++) {
+      ss += j * a[j] * c[k - j];
+      cc += j * a[j] * s[k - j];
+    }
+    s[k] = ss / k;
+    c[k] = sign4 * cc / k;
+  }
+  return [s, c];
+}
+function powConst(a, p) {
+  const n = a.length;
+  if (Number.isInteger(p) && p >= 0 && p <= 64) {
+    let result = constant(1, n - 1);
+    let base = a;
+    let e3 = p;
+    while (e3 > 0) {
+      if (e3 & 1) result = mul2(result, base);
+      base = mul2(base, base);
+      e3 >>= 1;
+    }
+    return result;
+  }
+  if (Number.isInteger(p) && p < 0) return div2(constant(1, n - 1), powConst(a, -p));
+  if (!(a[0] > 0)) {
+    if (a[0] === 0) throw new RangeError("non-integer power of 0 has no Taylor series");
+    throw new RangeError("non-integer power of a negative value");
+  }
+  const out = new Float64Array(n);
+  out[0] = Math.pow(a[0], p);
+  for (let k = 1; k < n; k++) {
+    let s = 0;
+    for (let j = 1; j <= k; j++) s += ((p + 1) * j - k) * a[j] * out[k - j];
+    out[k] = s / (k * a[0]);
+  }
+  return out;
+}
+function sqrtSeries(a) {
+  return powConst(a, 0.5);
+}
+function cbrtSeries(a) {
+  if (a[0] < 0) return scale(powConst(scale(a, -1), 1 / 3), -1);
+  return powConst(a, 1 / 3);
+}
+function oneMinusSquare(a) {
+  return add3(constant(1, a.length - 1), mul2(a, a), -1);
+}
+var UNARY = {
+  exp: exp3,
+  log: log4,
+  ln: log4,
+  log10: (a) => scale(log4(a), 1 / Math.LN10),
+  log2: (a) => scale(log4(a), 1 / Math.LN2),
+  sqrt: sqrtSeries,
+  cbrt: cbrtSeries,
+  sin: (a) => sinCos(a, false)[0],
+  cos: (a) => sinCos(a, false)[1],
+  tan: (a) => {
+    const [s, c] = sinCos(a, false);
+    return div2(s, c);
+  },
+  cot: (a) => {
+    const [s, c] = sinCos(a, false);
+    return div2(c, s);
+  },
+  sec: (a) => div2(constant(1, a.length - 1), sinCos(a, false)[1]),
+  csc: (a) => div2(constant(1, a.length - 1), sinCos(a, false)[0]),
+  sinh: (a) => sinCos(a, true)[0],
+  cosh: (a) => sinCos(a, true)[1],
+  tanh: (a) => {
+    const [s, c] = sinCos(a, true);
+    return div2(s, c);
+  },
+  atan: (a) => compose(Math.atan(a[0]), a, div2(constant(1, a.length - 1), add3(constant(1, a.length - 1), mul2(a, a)))),
+  asin: (a) => compose(Math.asin(a[0]), a, powConst(oneMinusSquare(a), -0.5)),
+  acos: (a) => compose(Math.acos(a[0]), a, scale(powConst(oneMinusSquare(a), -0.5), -1)),
+  asinh: (a) => compose(Math.asinh(a[0]), a, powConst(add3(constant(1, a.length - 1), mul2(a, a)), -0.5)),
+  atanh: (a) => compose(Math.atanh(a[0]), a, div2(constant(1, a.length - 1), oneMinusSquare(a))),
+  abs: (a) => {
+    if (a[0] === 0) throw new RangeError("abs is not differentiable at 0");
+    return a[0] > 0 ? a : scale(a, -1);
+  }
+};
+function nodeName(node) {
+  const fn = node.fn;
+  if (typeof fn === "string") return fn;
+  return fn?.name ?? node.name ?? "";
+}
+function evalSeries(node, env, ctx, n, depth = 0) {
+  if (depth > 64) throw new UnsupportedError("functions nest too deeply (recursive definition?)");
+  switch (node.type) {
+    case "ConstantNode": {
+      const v = node.value;
+      if (typeof v !== "number") throw new UnsupportedError(`constant ${String(v)}`);
+      return constant(v, n);
+    }
+    case "ParenthesisNode":
+      return evalSeries(node.content, env, ctx, n, depth);
+    case "SymbolNode": {
+      const name324 = node.name ?? "";
+      const s = env.get(name324);
+      if (s) return s;
+      const p = ctx.scope[name324];
+      if (typeof p === "number") return constant(p, n);
+      if (name324 in CONSTANTS) return constant(CONSTANTS[name324], n);
+      throw new UnsupportedError(`unknown symbol ${name324}`);
+    }
+    case "OperatorNode": {
+      const args = (node.args ?? []).map((a) => evalSeries(a, env, ctx, n, depth));
+      switch (nodeName(node)) {
+        case "add":
+          return args.reduce((acc, s) => add3(acc, s));
+        case "subtract":
+          return add3(args[0], args[1], -1);
+        case "multiply":
+          return args.reduce((acc, s) => mul2(acc, s));
+        case "divide":
+          return div2(args[0], args[1]);
+        case "unaryMinus":
+          return scale(args[0], -1);
+        case "unaryPlus":
+          return args[0];
+        case "pow": {
+          const [base, ex] = args;
+          if (isConstant(ex)) return powConst(base, ex[0]);
+          return exp3(mul2(ex, log4(base)));
+        }
+        default:
+          throw new UnsupportedError(`operator ${node.op ?? nodeName(node)}`);
+      }
+    }
+    case "FunctionNode": {
+      const name324 = nodeName(node);
+      const rawArgs = node.args ?? [];
+      const def = ctx.defs.get(name324);
+      if (def) {
+        if (rawArgs.length !== 1) throw new UnsupportedError(`${name324} takes one argument`);
+        const arg2 = evalSeries(rawArgs[0], env, ctx, n, depth + 1);
+        const inner = new Map(env);
+        inner.set(def.param, arg2);
+        return evalSeries(def.body, inner, ctx, n, depth + 1);
+      }
+      const args = rawArgs.map((a) => evalSeries(a, env, ctx, n, depth));
+      if (name324 === "log" && args.length === 2) return div2(log4(args[0]), log4(args[1]));
+      if (name324 === "pow" && args.length === 2) {
+        return isConstant(args[1]) ? powConst(args[0], args[1][0]) : exp3(mul2(args[1], log4(args[0])));
+      }
+      if (name324 === "nthRoot" && args.length === 2 && isConstant(args[1])) {
+        return powConst(args[0], 1 / args[1][0]);
+      }
+      const f = UNARY[name324];
+      if (f && args.length === 1) return f(args[0]);
+      throw new UnsupportedError(`function ${name324}`);
+    }
+    default:
+      throw new UnsupportedError(`${node.type}`);
+  }
+}
+function taylorCoefficients(node, variable, a, n, ctx) {
+  const xs = constant(a, n);
+  if (n >= 1) xs[1] = 1;
+  const env = /* @__PURE__ */ new Map([[variable, xs]]);
+  return Array.from(evalSeries(node, env, ctx, n));
+}
+function derivativeAt(node, variable, a, k, ctx) {
+  const c = taylorCoefficients(node, variable, a, k, ctx);
+  let fact = 1;
+  for (let i2 = 2; i2 <= k; i2++) fact *= i2;
+  return c[k] * fact;
+}
+function numericDerivative(f, x, order) {
+  const h = (order === 1 ? 1e-5 : 1e-4) * Math.max(1, Math.abs(x));
+  if (order === 1) {
+    return (-f(x + 2 * h) + 8 * f(x + h) - 8 * f(x - h) + f(x - 2 * h)) / (12 * h);
+  }
+  return (-f(x + 2 * h) + 16 * f(x + h) - 30 * f(x) + 16 * f(x - h) - f(x - 2 * h)) / (12 * h * h);
+}
+function cauchyCoefficients(f, a, n, radius = 0.5, points = 128) {
+  const N = Math.max(points, 2 * (n + 1));
+  const vals = [];
+  for (let j = 0; j < N; j++) {
+    const th = 2 * Math.PI * j / N;
+    const v = f(a + radius * Math.cos(th), radius * Math.sin(th));
+    if (!v || !Number.isFinite(v.re) || !Number.isFinite(v.im)) {
+      throw new RangeError("function is not analytic near the expansion point");
+    }
+    vals.push(v);
+  }
+  const out = [];
+  for (let k = 0; k <= n; k++) {
+    let re2 = 0;
+    for (let j = 0; j < N; j++) {
+      const th = -2 * Math.PI * j * k / N;
+      re2 += vals[j].re * Math.cos(th) - vals[j].im * Math.sin(th);
+    }
+    out.push(re2 / N / Math.pow(radius, k));
+  }
+  return out;
+}
+function evalPolynomial(c, a, x) {
+  const h = x - a;
+  let s = 0;
+  for (let k = c.length - 1; k >= 0; k--) s = s * h + c[k];
+  return s;
+}
+var RIEMANN_RULES = /* @__PURE__ */ new Set([
+  "left",
+  "right",
+  "mid",
+  "trapezoid",
+  "lower",
+  "upper"
+]);
+function riemannSum(f, a, b, n, rule) {
+  const w = (b - a) / n;
+  const pieces = [];
+  let sum3 = 0;
+  for (let i2 = 0; i2 < n; i2++) {
+    const x0 = a + i2 * w;
+    const x1 = x0 + w;
+    let h0;
+    let h1;
+    switch (rule) {
+      case "left":
+        h0 = h1 = f(x0);
+        break;
+      case "right":
+        h0 = h1 = f(x1);
+        break;
+      case "trapezoid":
+        h0 = f(x0);
+        h1 = f(x1);
+        break;
+      case "lower":
+      case "upper": {
+        let best = rule === "lower" ? Infinity : -Infinity;
+        for (let j = 0; j <= 40; j++) {
+          const v = f(x0 + w * j / 40);
+          if (!Number.isFinite(v)) {
+            best = NaN;
+            break;
+          }
+          best = rule === "lower" ? Math.min(best, v) : Math.max(best, v);
+        }
+        h0 = h1 = best;
+        break;
+      }
+      case "mid":
+      default:
+        h0 = h1 = f((x0 + x1) / 2);
+        break;
+    }
+    if (!Number.isFinite(h0) || !Number.isFinite(h1)) {
+      sum3 = NaN;
+      continue;
+    }
+    pieces.push({ x0, x1, h0, h1 });
+    sum3 += w * (h0 + h1) / 2;
+  }
+  return { sum: sum3, pieces };
+}
+
+// src/implicit.ts
+function sampleGrid(f, x0, x1, y0, y1, nx, ny) {
+  const values = new Float64Array((nx + 1) * (ny + 1));
+  for (let j = 0; j <= ny; j++) {
+    const y = y0 + (y1 - y0) * j / ny;
+    for (let i2 = 0; i2 <= nx; i2++) {
+      const x = x0 + (x1 - x0) * i2 / nx;
+      const v = f(x, y);
+      values[j * (nx + 1) + i2] = Number.isFinite(v) ? v : NaN;
+    }
+  }
+  return { nx, ny, values };
+}
+function marchingSquares(grid, level, check) {
+  const { nx, ny, values } = grid;
+  const W = nx + 1;
+  const v = (i2, j) => values[j * W + i2] - level;
+  const H = (ny + 1) * nx;
+  const points = /* @__PURE__ */ new Map();
+  const rejected = /* @__PURE__ */ new Set();
+  const adjacency = /* @__PURE__ */ new Map();
+  const edgePoint = (id) => {
+    if (rejected.has(id)) return null;
+    const cached = points.get(id);
+    if (cached) return cached;
+    let a;
+    let b;
+    let p;
+    if (id < H) {
+      const j = Math.floor(id / nx);
+      const i2 = id - j * nx;
+      a = v(i2, j);
+      b = v(i2 + 1, j);
+      p = [i2 + a / (a - b), j];
+    } else {
+      const k = id - H;
+      const j = Math.floor(k / W);
+      const i2 = k - j * W;
+      a = v(i2, j);
+      b = v(i2, j + 1);
+      p = [i2, j + a / (a - b)];
+    }
+    if (check) {
+      const mid = Math.abs(check(p[0], p[1]));
+      if (!(mid <= Math.max(Math.abs(a), Math.abs(b)))) {
+        rejected.add(id);
+        return null;
+      }
+    }
+    points.set(id, p);
+    return p;
+  };
+  const link = (e1, e22) => {
+    if (!edgePoint(e1) || !edgePoint(e22)) return;
+    (adjacency.get(e1) ?? adjacency.set(e1, []).get(e1)).push(e22);
+    (adjacency.get(e22) ?? adjacency.set(e22, []).get(e22)).push(e1);
+  };
+  for (let j = 0; j < ny; j++) {
+    for (let i2 = 0; i2 < nx; i2++) {
+      const a = v(i2, j);
+      const b = v(i2 + 1, j);
+      const c = v(i2 + 1, j + 1);
+      const d = v(i2, j + 1);
+      if (Number.isNaN(a) || Number.isNaN(b) || Number.isNaN(c) || Number.isNaN(d)) continue;
+      const idx = (a > 0 ? 1 : 0) | (b > 0 ? 2 : 0) | (c > 0 ? 4 : 0) | (d > 0 ? 8 : 0);
+      if (idx === 0 || idx === 15) continue;
+      const bottom = j * nx + i2;
+      const top = (j + 1) * nx + i2;
+      const left = H + j * W + i2;
+      const right = H + j * W + i2 + 1;
+      switch (idx) {
+        case 1:
+        case 14:
+          link(left, bottom);
+          break;
+        case 2:
+        case 13:
+          link(bottom, right);
+          break;
+        case 3:
+        case 12:
+          link(left, right);
+          break;
+        case 4:
+        case 11:
+          link(right, top);
+          break;
+        case 6:
+        case 9:
+          link(bottom, top);
+          break;
+        case 7:
+        case 8:
+          link(left, top);
+          break;
+        case 5:
+        case 10: {
+          const centre = (a + b + c + d) / 4;
+          const centreHigh = centre > 0;
+          if (idx === 5 === centreHigh) {
+            link(left, top);
+            link(bottom, right);
+          } else {
+            link(left, bottom);
+            link(right, top);
+          }
+          break;
+        }
+      }
+    }
+  }
+  const used = /* @__PURE__ */ new Set();
+  const key = (p, q) => p < q ? `${p},${q}` : `${q},${p}`;
+  const lines = [];
+  const walk = (start) => {
+    const line = [points.get(start)];
+    let prev = -1;
+    let cur = start;
+    for (; ; ) {
+      const next = (adjacency.get(cur) ?? []).find((e3) => e3 !== prev && !used.has(key(cur, e3))) ?? (adjacency.get(cur) ?? []).find((e3) => !used.has(key(cur, e3)));
+      if (next === void 0) break;
+      used.add(key(cur, next));
+      line.push(points.get(next));
+      prev = cur;
+      cur = next;
+      if (cur === start) break;
+    }
+    if (line.length > 1) lines.push(line);
+  };
+  for (const [id, nbrs] of adjacency) {
+    if (nbrs.length === 1 && !used.has(key(id, nbrs[0]))) walk(id);
+  }
+  for (const [id, nbrs] of adjacency) {
+    if (nbrs.some((e3) => !used.has(key(id, e3)))) walk(id);
+  }
+  return lines;
+}
+function niceLevels(values, count2 = 10) {
+  const finite = Array.from(values).filter((v) => Number.isFinite(v)).sort((p, q) => p - q);
+  if (finite.length === 0) return [];
+  const lo = finite[Math.floor(finite.length * 0.02)];
+  const hi = finite[Math.min(finite.length - 1, Math.ceil(finite.length * 0.98))];
+  if (!(hi > lo)) return [lo];
+  const raw = (hi - lo) / count2;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const norm2 = raw / mag;
+  const step = (norm2 <= 1 ? 1 : norm2 <= 2 ? 2 : norm2 <= 2.5 ? 2.5 : norm2 <= 5 ? 5 : 10) * mag;
+  const out = [];
+  for (let l = Math.ceil(lo / step) * step; l <= hi + 1e-12 * step; l += step) {
+    out.push(Math.abs(l) < 1e-12 * step ? 0 : Number(l.toPrecision(12)));
+  }
+  return out;
+}
+function robustRange(values) {
+  const finite = Array.from(values).filter((v) => Number.isFinite(v)).sort((p, q) => p - q);
+  if (finite.length === 0) return null;
+  const lo = finite[Math.floor(finite.length * 0.02)];
+  const hi = finite[Math.min(finite.length - 1, Math.ceil(finite.length * 0.98))];
+  return hi > lo ? [lo, hi] : [lo - 1, lo + 1];
+}
+var VIRIDIS = [
+  [68, 1, 84],
+  [71, 44, 122],
+  [59, 81, 139],
+  [44, 113, 142],
+  [33, 144, 141],
+  [39, 173, 129],
+  [92, 200, 99],
+  [170, 220, 50],
+  [253, 231, 37]
+];
+function viridis(t) {
+  const x = Math.max(0, Math.min(1, t)) * (VIRIDIS.length - 1);
+  const i2 = Math.min(VIRIDIS.length - 2, Math.floor(x));
+  const f = x - i2;
+  const a = VIRIDIS[i2];
+  const b = VIRIDIS[i2 + 1];
+  return [
+    Math.round(a[0] + f * (b[0] - a[0])),
+    Math.round(a[1] + f * (b[1] - a[1])),
+    Math.round(a[2] + f * (b[2] - a[2]))
+  ];
+}
+
+// src/fields.ts
+function parsePhaseSystem(parts) {
+  if (parts.length < 2) return null;
+  const xm = parts[0].match(/^(?:x\s*(?:'|′)|dx\s*\/\s*dt)\s*=\s*(.+)$/i);
+  const ym = parts[1].match(/^(?:y\s*(?:'|′)|dy\s*\/\s*dt)\s*=\s*(.+)$/i);
+  if (!xm || !ym) return null;
+  return { p: xm[1].trim(), q: ym[1].trim(), rest: parts.slice(2) };
+}
+function isPhaseLine(body) {
+  return /^(?:x\s*(?:'|′)|dx\s*\/\s*dt)\s*=/i.test(body.trim());
+}
+function traceOrbit(field, x0, y0, dir, box, ds, maxSteps = 6e3) {
+  const sx = 1 / (box.xMax - box.xMin);
+  const sy = 1 / (box.yMax - box.yMin);
+  const unit2 = (x2, y2) => {
+    const [p, q] = field(x2, y2);
+    if (!Number.isFinite(p) || !Number.isFinite(q)) return null;
+    const len = Math.hypot(p * sx, q * sy);
+    if (len < 1e-12) return null;
+    return [dir * p / len, dir * q / len];
+  };
+  const pts = [[x0, y0]];
+  const padX = (box.xMax - box.xMin) / 2;
+  const padY = (box.yMax - box.yMin) / 2;
+  let x = x0;
+  let y = y0;
+  for (let i2 = 0; i2 < maxSteps; i2++) {
+    const k1 = unit2(x, y);
+    if (!k1) break;
+    const k2 = unit2(x + ds / 2 * k1[0], y + ds / 2 * k1[1]);
+    if (!k2) break;
+    const k3 = unit2(x + ds / 2 * k2[0], y + ds / 2 * k2[1]);
+    if (!k3) break;
+    const k4 = unit2(x + ds * k3[0], y + ds * k3[1]);
+    if (!k4) break;
+    const nx = x + ds / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+    const ny = y + ds / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    if (k1[0] * k4[0] * sx * sx + k1[1] * k4[1] * sy * sy < 0) break;
+    x = nx;
+    y = ny;
+    pts.push([x, y]);
+    if (x < box.xMin - padX || x > box.xMax + padX || y < box.yMin - padY || y > box.yMax + padY) break;
+    if (i2 > 20 && Math.hypot((x - x0) * sx, (y - y0) * sy) < ds * 0.75) {
+      pts.push([x0, y0]);
+      break;
+    }
+  }
+  return pts;
+}
+function fieldArrows(field, box, cols, rows, unit2, fill = 0.8) {
+  const cw = (box.xMax - box.xMin) / cols;
+  const ch = (box.yMax - box.yMin) / rows;
+  const samples = [];
+  let maxLen = 0;
+  for (let i2 = 0; i2 < cols; i2++) {
+    for (let j = 0; j < rows; j++) {
+      const x = box.xMin + (i2 + 0.5) * cw;
+      const y = box.yMin + (j + 0.5) * ch;
+      const [p, q] = field(x, y);
+      if (!Number.isFinite(p) || !Number.isFinite(q)) continue;
+      const u = p / cw;
+      const v = q / ch;
+      const len = Math.hypot(u, v);
+      samples.push({ x, y, u, v, len });
+      if (len > maxLen) maxLen = len;
+    }
+  }
+  const arrows = [];
+  if (maxLen === 0) return arrows;
+  for (const s of samples) {
+    if (s.len === 0) continue;
+    const target = unit2 ? fill : fill * s.len / maxLen;
+    if (target < 0.04) continue;
+    const f = target / s.len;
+    const dx = s.u * f * cw;
+    const dy = s.v * f * ch;
+    arrows.push({ x0: s.x - dx / 2, y0: s.y - dy / 2, x1: s.x + dx / 2, y1: s.y + dy / 2 });
+  }
+  return arrows;
+}
+
+// src/params.ts
+function stripInlineComment(line) {
+  let quote = null;
+  for (let i2 = 0; i2 < line.length - 1; i2++) {
+    const ch = line[i2];
+    if (quote) {
+      if (ch === quote) quote = null;
+    } else if (ch === '"' || ch === "'") {
+      const prev = i2 > 0 ? line[i2 - 1] : "";
+      if (ch === "'" && /[A-Za-z0-9_)′'\]]/.test(prev)) continue;
+      quote = ch;
+    } else if (ch === "/" && line[i2 + 1] === "/") {
+      return line.slice(0, i2).trimEnd();
+    }
+  }
+  return line;
+}
+var RESERVED = /* @__PURE__ */ new Set([
+  "x",
+  "y",
+  "z",
+  "r",
+  "w",
+  "t",
+  "e",
+  "i",
+  "pi",
+  "theta",
+  "phi",
+  "range",
+  "height"
+]);
+function parseParameterLine(line) {
+  const m = line.match(/^([A-Za-z][A-Za-z0-9_]*)\s*=\s*([^=<>[]+?)\s*(?:\[([^\]]*)\])?\s*$/);
+  if (!m) return null;
+  const [, name324, expr, options = ""] = m;
+  if (RESERVED.has(name324.toLowerCase())) return null;
+  if (/(^|[^A-Za-z0-9_])[xyzt]([^A-Za-z0-9_(]|$)/.test(expr)) return null;
+  return { name: name324, expr, options };
+}
+function parseSliderSpec(options, value, evalNumber) {
+  const tokens = options.split(",").map((t) => t.trim()).filter(Boolean);
+  let wanted = false;
+  let min3 = Math.min(0, value - 5);
+  let max3 = Math.max(1, value + 5);
+  let step = null;
+  for (const tok of tokens) {
+    const range2 = tok.match(/^slider\s*:\s*(.+?)\s*\.\.\s*(.+)$/i);
+    const stepM = tok.match(/^step\s*:\s*(.+)$/i);
+    if (range2) {
+      wanted = true;
+      const a = evalNumber(range2[1]);
+      const b = evalNumber(range2[2]);
+      if (!(Number.isFinite(a) && Number.isFinite(b) && a < b)) {
+        throw new Error(`slider range "${range2[1]}..${range2[2]}" must be increasing numbers`);
+      }
+      min3 = a;
+      max3 = b;
+    } else if (/^slider$/i.test(tok)) {
+      wanted = true;
+    } else if (stepM) {
+      const s = evalNumber(stepM[1]);
+      if (!(Number.isFinite(s) && s > 0)) throw new Error(`step must be a positive number`);
+      step = s;
+    }
+  }
+  if (!wanted) return null;
+  return { min: min3, max: max3, step: step ?? niceSliderStep(max3 - min3) };
+}
+function niceSliderStep(span) {
+  const raw = span / 200;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const norm2 = raw / mag;
+  return (norm2 <= 1 ? 1 : norm2 <= 2 ? 2 : norm2 <= 5 ? 5 : 10) * mag;
+}
+function formatSliderValue(value, step) {
+  const decimals = Math.max(0, Math.min(6, -Math.floor(Math.log10(step) + 1e-9)));
+  return value.toFixed(decimals);
+}
+
+// src/ode.ts
+var PRIME = "(?:'|\u2032)";
+var FIRST_HEAD = new RegExp(`^(?:y\\s*${PRIME}|dy\\s*/\\s*dx)\\s*=\\s*`, "i");
+var SECOND_HEAD = new RegExp(
+  `^(?:y\\s*(?:${PRIME}\\s*${PRIME}|\u2033)|d\\s*\\^?\\s*2\\s*y\\s*/\\s*dx\\s*\\^?\\s*2)\\s*=\\s*`,
+  "i"
+);
+var CONDITION = new RegExp(`^y\\s*(${PRIME})?\\s*\\(\\s*(.+?)\\s*\\)\\s*=\\s*(.+)$`);
+function isOdeLine(body) {
+  const s = body.trim();
+  return FIRST_HEAD.test(s) || SECOND_HEAD.test(s);
+}
+function splitTopLevel(str) {
+  const out = [];
+  let depth = 0;
+  let cur = "";
+  for (const ch of str) {
+    if (ch === "(" || ch === "[") depth++;
+    else if (ch === ")" || ch === "]") depth--;
+    if (ch === "," && depth === 0) {
+      out.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+function rewriteRhs(rhs) {
+  let s = rhs.replace(/\bdy\s*\/\s*dx\b/gi, "yp");
+  s = s.replace(new RegExp(`\\by\\s*${PRIME}`, "g"), "yp");
+  s = s.replace(/\b(x|y|yp)\s*\(/g, "$1*(");
+  return s;
+}
+function parseOdeSpec(body) {
+  const s = body.trim();
+  let order;
+  let rest;
+  const second = s.match(SECOND_HEAD);
+  const first = second ? null : s.match(FIRST_HEAD);
+  if (second) {
+    order = 2;
+    rest = s.slice(second[0].length);
+  } else if (first) {
+    order = 1;
+    rest = s.slice(first[0].length);
+  } else {
+    return null;
+  }
+  const parts = splitTopLevel(rest);
+  if (parts.length === 0 || !parts[0]) throw new Error("missing right-hand side after '='");
+  const [rhsRaw, ...condParts] = parts;
+  const conditions = condParts.map((part) => {
+    const m = part.match(CONDITION);
+    if (!m) throw new Error(`"${part}" is not an initial condition; write y(a) = b or y'(a) = c`);
+    return { deriv: m[1] ? 1 : 0, at: m[2], value: m[3].trim() };
+  });
+  return { order, rhs: rewriteRhs(rhsRaw), conditions };
+}
+function groupConditions(order, conds) {
+  const ys = conds.filter((c) => c.deriv === 0);
+  const yps = conds.filter((c) => c.deriv === 1);
+  if (order === 1) {
+    if (yps.length > 0) throw new Error("a first-order equation only takes conditions y(a) = b");
+    return ys.map((c) => ({ x0: c.at, y0: c.value, yp0: NaN }));
+  }
+  if (ys.length === 0 || ys.length !== yps.length) {
+    throw new Error("a second-order equation needs both y(a) = b and y'(a) = c for each curve");
+  }
+  return ys.map((c, i2) => {
+    if (Math.abs(c.at - yps[i2].at) > 1e-12) {
+      throw new Error(`y(${c.at}) and y'(${yps[i2].at}) must be given at the same point`);
+    }
+    return { x0: c.at, y0: c.value, yp0: yps[i2].value };
+  });
+}
+function solveOde(order, f, init, opts) {
+  const h = (opts.xMax - opts.xMin) / opts.steps;
+  const maxSteps = opts.maxSteps ?? 50 * opts.steps;
+  const forward = integrate(order, f, init, h, opts, maxSteps);
+  const backward = integrate(order, f, init, -h, opts, maxSteps);
+  const xs = backward.xs.slice(1).reverse().concat(forward.xs);
+  const ys = backward.ys.slice(1).reverse().concat(forward.ys);
+  return { xs, ys };
+}
+function integrate(order, f, init, h, opts, maxSteps) {
+  const xs = [];
+  const ys = [];
+  let x = init.x0;
+  let y = init.y0;
+  let v = init.yp0;
+  const inWindow = (xx) => xx >= opts.xMin - Math.abs(h) && xx <= opts.xMax + Math.abs(h);
+  const pastEnd = (xx) => h > 0 ? xx > opts.xMax + Math.abs(h) : xx < opts.xMin - Math.abs(h);
+  if (!Number.isFinite(y) || order === 2 && !Number.isFinite(v)) return { xs, ys };
+  if (inWindow(x)) {
+    xs.push(x);
+    ys.push(y);
+  }
+  for (let i2 = 0; i2 < maxSteps && !pastEnd(x); i2++) {
+    let ny;
+    let nv = v;
+    if (order === 1) {
+      const k1 = f(x, y, NaN);
+      const k2 = f(x + h / 2, y + h / 2 * k1, NaN);
+      const k3 = f(x + h / 2, y + h / 2 * k2, NaN);
+      const k4 = f(x + h, y + h * k3, NaN);
+      ny = y + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4);
+    } else {
+      const a1 = v;
+      const b1 = f(x, y, v);
+      const a2 = v + h / 2 * b1;
+      const b2 = f(x + h / 2, y + h / 2 * a1, a2);
+      const a3 = v + h / 2 * b2;
+      const b3 = f(x + h / 2, y + h / 2 * a2, a3);
+      const a4 = v + h * b3;
+      const b4 = f(x + h, y + h * a3, a4);
+      ny = y + h / 6 * (a1 + 2 * a2 + 2 * a3 + a4);
+      nv = v + h / 6 * (b1 + 2 * b2 + 2 * b3 + b4);
+    }
+    x = init.x0 + (i2 + 1) * h;
+    if (!Number.isFinite(ny) || order === 2 && !Number.isFinite(nv)) break;
+    y = ny;
+    v = nv;
+    if (inWindow(x)) {
+      xs.push(x);
+      ys.push(y);
+    }
+    if (y < opts.yLo || y > opts.yHi) break;
+  }
+  return { xs, ys };
+}
+function interpolateCurve(curve, x) {
+  const { xs, ys } = curve;
+  const n = xs.length;
+  if (n === 0 || x < xs[0] || x > xs[n - 1]) return null;
+  let lo = 0;
+  let hi = n - 1;
+  while (hi - lo > 1) {
+    const mid = lo + hi >> 1;
+    if (xs[mid] <= x) lo = mid;
+    else hi = mid;
+  }
+  if (hi === lo) return ys[lo];
+  const t = (x - xs[lo]) / (xs[hi] - xs[lo]);
+  return ys[lo] + t * (ys[hi] - ys[lo]);
+}
 
 // src/main.ts
 function fastZeta(arg2) {
@@ -45031,7 +45908,26 @@ function fastZeta(arg2) {
   if (typeof arg2 === "number") return w.re;
   return complex(w.re, w.im);
 }
-var SCOPE_OVERRIDES = { zeta: fastZeta };
+function erfAny(arg2) {
+  if (typeof arg2 === "number") return erf(arg2);
+  const z = toComplexParts(arg2);
+  if (!z) throw new Error("erf expects a number or a complex number");
+  const w = erfComplex(z);
+  return complex(w.re, w.im);
+}
+function betaAny(a, b) {
+  if (typeof a === "number" && typeof b === "number") {
+    const direct = gamma(a) * gamma(b) / gamma(a + b);
+    if (Number.isFinite(direct)) return direct;
+    if (a > 0 && b > 0) return Math.exp(lgamma(a) + lgamma(b) - lgamma(a + b));
+    return direct;
+  }
+  const ga = gamma(a);
+  const gb = gamma(b);
+  const gab = gamma(add2(a, b));
+  return divide2(multiply(ga, gb), gab);
+}
+var SCOPE_OVERRIDES = { zeta: fastZeta, erf: erfAny, beta: betaAny };
 var DEFAULT_SETTINGS = {
   codeBlockLanguage: "plot",
   themeMode: "auto",
@@ -45063,7 +45959,8 @@ var DEFAULT_SETTINGS = {
   logIsBase10: false,
   maxWidthPx: 0,
   complexStyle: "bands",
-  complexQuality: 0.5
+  complexQuality: 0.5,
+  showExportButtons: true
 };
 var NAMED_COLORS_DARK = {
   red: "#ff5a65",
@@ -45098,6 +45995,7 @@ var NAMED_COLORS_LIGHT = {
   grey: "#6b7280"
 };
 var LINE_STYLES = /* @__PURE__ */ new Set(["solid", "dashed", "dotted", "dashdot"]);
+var USES_Y = /(^|[^A-Za-z0-9_])y([^A-Za-z0-9_]|$)/;
 var SVG_WIDTH = 1e3;
 var PLOT_LEFT = 36;
 var PLOT_RIGHT = 956;
@@ -45121,7 +46019,10 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     super(...arguments);
     this.settings = { ...DEFAULT_SETTINGS };
     this.activeRenderers = /* @__PURE__ */ new Set();
+    /** Slider values per code block element, kept across theme re-renders. */
+    this.sliderValues = /* @__PURE__ */ new WeakMap();
     this.complexImageCache = /* @__PURE__ */ new Map();
+    this.rasterCache = /* @__PURE__ */ new Map();
   }
   async onload() {
     await this.loadSettings();
@@ -45174,8 +46075,93 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     }
     return palette[index2 % palette.length] || (isDark ? "#ff5a65" : "#cc0011");
   }
+  /** Splits a block into lines, dropping blank lines and full-line or trailing comments. */
+  blockLines(source) {
+    return source.split("\n").map((l) => l.trim()).filter((l) => l.length > 0 && !l.startsWith("//") && !l.startsWith("#")).map((l) => stripInlineComment(l)).filter((l) => l.length > 0);
+  }
+  /**
+   * Renders a code block. Sliders (`a = 1 [slider: 0..5]`) get a panel above the plot;
+   * moving one redraws only the plot below it, so the slider keeps its drag.
+   */
   renderGraphBlock(source, container) {
     container.empty();
+    const lines = this.blockLines(source);
+    const values = this.sliderValues.get(container) ?? {};
+    this.sliderValues.set(container, values);
+    let sliders = [];
+    try {
+      sliders = this.findSliders(lines);
+    } catch {
+      sliders = [];
+    }
+    if (sliders.length === 0) {
+      this.renderPlot(lines, container, values);
+      return;
+    }
+    const panel = container.createDiv({ cls: "qp-sliders" });
+    if (this.settings.maxWidthPx > 0) {
+      panel.setCssProps({ "--qp-max-width": `${this.settings.maxWidthPx}px` });
+    }
+    const host = container.createDiv();
+    let pending = false;
+    const redraw = () => {
+      if (pending) return;
+      pending = true;
+      window.requestAnimationFrame(() => {
+        pending = false;
+        this.renderPlot(lines, host, values);
+      });
+    };
+    for (const s of sliders) {
+      const current = values[s.name];
+      const value = current !== void 0 && current >= s.min && current <= s.max ? current : s.value;
+      values[s.name] = value;
+      const row2 = panel.createDiv({ cls: "qp-slider" });
+      row2.createSpan({ cls: "qp-slider-name", text: `${s.name} =` });
+      const input = row2.createEl("input");
+      input.type = "range";
+      input.min = String(s.min);
+      input.max = String(s.max);
+      input.step = String(s.step);
+      input.value = String(value);
+      const readout = row2.createSpan({
+        cls: "qp-slider-value",
+        text: formatSliderValue(value, s.step)
+      });
+      input.addEventListener("input", () => {
+        const v = Number(input.value);
+        values[s.name] = v;
+        readout.setText(formatSliderValue(v, s.step));
+        redraw();
+      });
+    }
+    this.renderPlot(lines, host, values);
+  }
+  /** Slider definitions in a block, in order. Bounds may use earlier parameters. */
+  findSliders(lines) {
+    const ctx = this.newContext();
+    const out = [];
+    for (const raw of lines) {
+      const p = parseParameterLine(raw);
+      if (!p) continue;
+      const evalNumber = (e3) => Number(this.cx(e3, ctx).evaluate());
+      const value = evalNumber(p.expr);
+      if (!Number.isFinite(value)) continue;
+      ctx.scope[p.name] = value;
+      const spec = parseSliderSpec(p.options, value, evalNumber);
+      if (spec) {
+        out.push({ ...spec, name: p.name, value: Math.min(spec.max, Math.max(spec.min, value)) });
+      }
+    }
+    return out;
+  }
+  newContext() {
+    return { scope: {}, defs: /* @__PURE__ */ new Map(), key: "" };
+  }
+  /** Draws the plot of a block into `host`, replacing what was there. */
+  renderPlot(lines, host, sliderValues) {
+    host.empty();
+    const container = host;
     try {
       const isDark = this.isDarkTheme();
       const wrapper = container.createDiv({ cls: "qp-wrapper" });
@@ -45184,12 +46170,29 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
           "--qp-max-width": `${this.settings.maxWidthPx}px`
         });
       }
-      const lines = source.split("\n").map((l) => l.trim()).filter((l) => l.length > 0 && !l.startsWith("//") && !l.startsWith("#"));
       const items = [];
       const errors = [];
       let manualBounds = null;
       let manualHeight = null;
+      const ctx = this.newContext();
+      const paramLines = /* @__PURE__ */ new Set();
       lines.forEach((line, idx) => {
+        const p = parseParameterLine(line);
+        if (!p) return;
+        paramLines.add(idx);
+        try {
+          const v = sliderValues[p.name] ?? Number(this.cx(p.expr, ctx).evaluate());
+          if (!Number.isFinite(v)) throw new Error(`"${p.expr}" is not a number`);
+          ctx.scope[p.name] = v;
+        } catch (err) {
+          errors.push(`Line ${idx + 1} ("${line}"): ${err.message}`);
+        }
+      });
+      ctx.key = JSON.stringify(
+        Object.entries(ctx.scope).filter(([, v]) => typeof v === "number")
+      );
+      lines.forEach((line, idx) => {
+        if (paramLines.has(idx)) return;
         const heightMatch = line.match(/^height\s*:\s*(.+?)\s*(?:px)?$/i);
         if (heightMatch) {
           const h = Number(heightMatch[1]);
@@ -45213,7 +46216,9 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
           }
         }
         try {
-          items.push(this.parseLine(line, idx, isDark));
+          const item = this.parseLine(line, idx, isDark, ctx);
+          item.ctxKey = ctx.key;
+          items.push(item);
         } catch (err) {
           errors.push(`Line ${idx + 1} ("${line}"): ${err.message}`);
         }
@@ -45249,6 +46254,18 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
             COMPLEX_MAX_PLOT_HEIGHT
           )
         );
+      } else if (items.some((it) => it.kind === "cgrid")) {
+        bounds = manualBounds ?? this.computeGridBounds(items);
+        layout = fixedHeight !== null ? layoutForPlotHeight(fixedHeight - PLOT_TOP - LAYOUT_BOTTOM_MARGIN) : layoutForPlotHeight(
+          equalAspectPlotHeight(
+            PLOT_WIDTH,
+            bounds.xMax - bounds.xMin,
+            bounds.yMax - bounds.yMin,
+            COMPLEX_MIN_PLOT_HEIGHT,
+            COMPLEX_MAX_PLOT_HEIGHT
+          )
+        );
+        layout = { ...layout, forceYTicks: true, imaginaryTicks: true };
       } else {
         bounds = manualBounds ?? this.computeAxisBounds(items);
         layout = fixedHeight !== null ? {
@@ -45263,6 +46280,18 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       if (this.settings.showHoverCoords) {
         coordBadge = toolbar.createSpan({ cls: "qp-coords", text: "(0.00, 0.00)" });
       }
+      if (this.settings.showExportButtons) {
+        const svgBtn = toolbar.createEl("button", { cls: "qp-copy-btn", text: "Copy SVG" });
+        svgBtn.addEventListener("click", () => {
+          void this.copySvg(svg);
+        });
+        const pngBtn = toolbar.createEl("button", { cls: "qp-copy-btn", text: "Copy PNG" });
+        pngBtn.addEventListener("click", () => {
+          void this.copyPng(svg, layout.svgHeight, isDark);
+        });
+      }
+      const scalarItem = drawnItems.find((it) => it.kind === "heatmap" || it.kind === "contour");
+      const vectorItem = drawnItems.find((it) => it.kind === "vfield" || it.kind === "phase");
       if (coordBadge) {
         const badge = coordBadge;
         svg.addEventListener("mousemove", (e3) => {
@@ -45277,7 +46306,27 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
             const wText = w ? formatComplex(w.re, w.im) : "undefined";
             badge.setText(`z = ${formatComplex(mathX, mathY)}   f(z) = ${wText}`);
           } else {
-            badge.setText(`(${mathX.toFixed(2)}, ${mathY.toFixed(2)})`);
+            const odeValues = [];
+            for (const it of drawnItems) {
+              for (const c of it.odeCurves ?? []) {
+                const v = interpolateCurve(c, mathX);
+                if (v !== null && Math.abs(v) < 1e6) odeValues.push(v.toFixed(3));
+              }
+            }
+            const shown = odeValues.slice(0, 4).join(", ") + (odeValues.length > 4 ? ", \u2026" : "");
+            let extra = odeValues.length ? `   y(${mathX.toFixed(2)}) \u2248 ${shown}` : "";
+            if (scalarItem?.fn) {
+              const v = this.safeEval(scalarItem.fn, { x: mathX, y: mathY });
+              extra += `   f = ${v === null ? "undefined" : this.formatValue(v)}`;
+            } else if (vectorItem?.fn && vectorItem.fn2) {
+              const p = this.safeEval(vectorItem.fn, { x: mathX, y: mathY });
+              const q = this.safeEval(vectorItem.fn2, { x: mathX, y: mathY });
+              if (p !== null && q !== null) {
+                extra += `   F = (${this.formatValue(p)}, ${this.formatValue(q)})`;
+              }
+            }
+            const pos = layout.imaginaryTicks ? `w = ${formatComplex(mathX, mathY)}` : `(${mathX.toFixed(2)}, ${mathY.toFixed(2)})`;
+            badge.setText(pos + extra);
           }
         });
       }
@@ -45303,17 +46352,21 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       console.error("[QuickPlot]", fatal);
     }
   }
-  parseLine(line, index2, isDark) {
+  parseLine(line, index2, isDark, ctx) {
     const match = line.match(/^(.*?)(?:\s*\[([^\]]+)\])?\s*$/);
     const rawBody = (match?.[1] ?? line).trim();
     let bracketContent = match?.[2] ?? "";
     let explicitColor = void 0;
     let lineStyle = this.settings.defaultLineStyle;
+    let lineStyleExplicit = false;
     let paramRange = [0, 2 * Math.PI];
     let label = void 0;
     let autoLabelRequested = false;
     let labelAtX = void 0;
     let complexStyle = this.settings.complexStyle;
+    let fieldRequested = false;
+    let unitArrows = false;
+    let riemannRule = "mid";
     if (bracketContent) {
       const quoteMatch = bracketContent.match(/(['"])(.*?)\1/);
       if (quoteMatch) {
@@ -45323,24 +46376,31 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       const tokens = bracketContent.split(",").map((t) => t.trim()).filter(Boolean);
       for (const token of tokens) {
         const lower = token.toLowerCase();
-        const tRangeMatch = lower.match(/^t\s*:\s*(.+)\.\.(.+)$/);
+        const tRangeMatch = lower.match(/^(?:t|θ|theta)\s*:\s*(.+)\.\.(.+)$/);
         const atMatch = lower.match(/^at\s*:\s*(.+)$/);
         if (tRangeMatch) {
-          const t0 = Number(compile(this.normalizeExpression(tRangeMatch[1])).evaluate());
-          const t1 = Number(compile(this.normalizeExpression(tRangeMatch[2])).evaluate());
-          if (Number.isFinite(t0) && Number.isFinite(t1) && t0 < t1) {
+          const t0 = this.num(tRangeMatch[1], ctx, "start of the range");
+          const t1 = this.num(tRangeMatch[2], ctx, "end of the range");
+          if (t0 < t1) {
             paramRange = [t0, t1];
           }
         } else if (atMatch) {
-          const ax = Number(compile(this.normalizeExpression(atMatch[1])).evaluate());
+          const ax = Number(this.cx(atMatch[1], ctx).evaluate());
           if (Number.isFinite(ax)) {
             labelAtX = ax;
             autoLabelRequested = true;
           }
         } else if (lower === "label") {
           autoLabelRequested = true;
+        } else if (lower === "field") {
+          fieldRequested = true;
+        } else if (lower === "unit") {
+          unitArrows = true;
+        } else if (RIEMANN_RULES.has(lower)) {
+          riemannRule = lower;
         } else if (LINE_STYLES.has(lower)) {
           lineStyle = lower;
+          lineStyleExplicit = true;
         } else if (COMPLEX_STYLES.has(lower)) {
           complexStyle = lower;
         } else if (NAMED_COLORS_DARK[lower] || NAMED_COLORS_LIGHT[lower] || /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(token) || lower.startsWith("rgb") || lower.startsWith("hsl")) {
@@ -45352,52 +46412,157 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       label = rawBody;
     }
     const color = this.resolveColor(explicitColor, index2, isDark);
-    const areaMatch = rawBody.match(/^area\s*\((.+)\)$/i);
-    if (areaMatch) {
-      const args = this.splitTopLevelArgs(areaMatch[1]);
+    const base = {
+      rawLabel: rawBody,
+      color,
+      lineStyle,
+      lineStyleExplicit,
+      explicitColor,
+      colorIndex: index2,
+      label,
+      labelAtX
+    };
+    if (isOdeLine(rawBody)) {
+      return this.parseOdeItem(rawBody, fieldRequested, base, ctx);
+    }
+    if (isPhaseLine(rawBody)) {
+      return this.parsePhaseItem(rawBody, fieldRequested, base, ctx);
+    }
+    const ddx = rawBody.match(/^d\s*(\^?\s*2)?\s*\/\s*dx\s*(\^?\s*2)?\s*(\(.*\))$/i);
+    if (ddx) {
+      const inner = this.wholeCall(`f${ddx[3]}`);
+      if (!inner) throw new Error("write d/dx(expression)");
+      const order = ddx[1] || ddx[2] ? 2 : 1;
+      const fn = this.derivativeFunction(inner.args, order, ctx);
+      fn.evaluate({ x: 0.37 });
+      return { ...base, kind: "function", fn };
+    }
+    const call = this.wholeCall(rawBody);
+    const callName = call?.name.toLowerCase();
+    if (call && callName === "area") {
+      const args = this.splitTopLevelArgs(call.args);
       if (args.length === 3) {
-        const fn = compile(this.normalizeExpression(args[0]));
-        const a = Number(compile(this.normalizeExpression(args[1])).evaluate());
-        const b = Number(compile(this.normalizeExpression(args[2])).evaluate());
-        if (!Number.isFinite(a) || !Number.isFinite(b)) {
-          throw new Error("Invalid integration bounds in area()");
-        }
-        return {
-          kind: "area",
-          rawLabel: rawBody,
-          color,
-          lineStyle,
-          explicitColor,
-          colorIndex: index2,
-          label,
-          labelAtX,
-          fn,
-          areaRange: [Math.min(a, b), Math.max(a, b)]
-        };
+        const fn = this.cx(this.asFunctionOfX(args[0], ctx), ctx);
+        const a = this.num(args[1], ctx, "integration bound");
+        const b = this.num(args[2], ctx, "integration bound");
+        return { ...base, kind: "area", fn, areaRange: [Math.min(a, b), Math.max(a, b)] };
       } else if (args.length === 4) {
-        const fn = compile(this.normalizeExpression(args[0]));
-        const fn2 = compile(this.normalizeExpression(args[1]));
-        const a = Number(compile(this.normalizeExpression(args[2])).evaluate());
-        const b = Number(compile(this.normalizeExpression(args[3])).evaluate());
-        if (!Number.isFinite(a) || !Number.isFinite(b)) {
-          throw new Error("Invalid bounds in area(f, g, a, b)");
-        }
-        return {
-          kind: "area",
-          rawLabel: rawBody,
-          color,
-          lineStyle,
-          explicitColor,
-          colorIndex: index2,
-          label,
-          labelAtX,
-          fn,
-          fn2,
-          areaRange: [Math.min(a, b), Math.max(a, b)]
-        };
-      } else {
-        throw new Error("Use area(f(x), a, b) or area(f(x), g(x), a, b)");
+        const fn = this.cx(this.asFunctionOfX(args[0], ctx), ctx);
+        const fn2 = this.cx(this.asFunctionOfX(args[1], ctx), ctx);
+        const a = this.num(args[2], ctx, "bound");
+        const b = this.num(args[3], ctx, "bound");
+        return { ...base, kind: "area", fn, fn2, areaRange: [Math.min(a, b), Math.max(a, b)] };
       }
+      throw new Error("Use area(f(x), a, b) or area(f(x), g(x), a, b)");
+    }
+    if (call && callName === "tangent") {
+      const args = this.splitTopLevelArgs(call.args);
+      if (args.length !== 2) throw new Error("Use tangent(f(x), a)");
+      const expr = this.asFunctionOfX(args[0], ctx);
+      const a = this.num(args[1], ctx, "point");
+      const f = this.cx(expr, ctx);
+      const f0 = Number(f.evaluate({ x: a }));
+      if (!Number.isFinite(f0)) throw new Error(`the function is not defined at x = ${a}`);
+      const m = Number(this.derivativeFunction(expr, 1, ctx).evaluate({ x: a }));
+      if (!Number.isFinite(m)) throw new Error(`the function is not differentiable at x = ${a}`);
+      return {
+        ...base,
+        kind: "function",
+        fn: this.jsFunction((x) => f0 + m * (x - a)),
+        markers: [{ x: a, y: f0 }]
+      };
+    }
+    if (call && callName === "taylor") {
+      const args = this.splitTopLevelArgs(call.args);
+      if (args.length < 2 || args.length > 3) throw new Error("Use taylor(f(x), a, n)");
+      const expr = this.asFunctionOfX(args[0], ctx);
+      const a = this.num(args[1], ctx, "expansion point");
+      const n = args.length === 3 ? this.num(args[2], ctx, "degree") : 3;
+      if (!Number.isInteger(n) || n < 0 || n > 40) throw new Error("the degree must be a whole number from 0 to 40");
+      const coeffs = this.taylorOf(expr, a, n, ctx);
+      return {
+        ...base,
+        kind: "function",
+        fn: this.jsFunction((x) => evalPolynomial(coeffs, a, x)),
+        markers: [{ x: a, y: coeffs[0] }]
+      };
+    }
+    if (call && callName === "riemann") {
+      const args = this.splitTopLevelArgs(call.args);
+      if (args.length < 3 || args.length > 4) throw new Error("Use riemann(f(x), a, b, n)");
+      const fn = this.cx(this.asFunctionOfX(args[0], ctx), ctx);
+      const a = this.num(args[1], ctx, "start");
+      const b = this.num(args[2], ctx, "end");
+      const n = args.length === 4 ? this.num(args[3], ctx, "number of pieces") : 10;
+      if (!(a < b)) throw new Error("the interval must have a < b");
+      if (!Number.isInteger(n) || n < 1 || n > 2e3) throw new Error("n must be a whole number from 1 to 2000");
+      const { sum: sum3, pieces } = riemannSum((x) => this.safeEval(fn, { x }) ?? NaN, a, b, n, riemannRule);
+      const ruleName = riemannRule === "mid" ? "midpoint" : riemannRule;
+      return {
+        ...base,
+        label: label ?? `${ruleName} sum \u2248 ${Number.isFinite(sum3) ? this.formatValue(sum3) : "undefined"}`,
+        kind: "riemann",
+        fn,
+        areaRange: [a, b],
+        riemannRule,
+        riemannN: n,
+        riemannSum: sum3,
+        riemannPieces: pieces
+      };
+    }
+    if (call && callName === "field") {
+      const args = this.splitTopLevelArgs(call.args);
+      if (args.length !== 2) throw new Error("Use field(P(x, y), Q(x, y))");
+      const fn = this.cx(args[0], ctx);
+      const fn2 = this.cx(args[1], ctx);
+      fn.evaluate({ x: 0.31, y: 0.47 });
+      fn2.evaluate({ x: 0.31, y: 0.47 });
+      return { ...base, kind: "vfield", fn, fn2, unitArrows };
+    }
+    if (call && (callName === "contour" || callName === "heatmap")) {
+      const args = this.splitTopLevelArgs(call.args);
+      if (args.length < 1) throw new Error(`Use ${callName}(f(x, y))`);
+      const fn = this.cx(args[0], ctx);
+      fn.evaluate({ x: 0.31, y: 0.47 });
+      if (callName === "heatmap") {
+        if (args.length > 1) throw new Error("Use heatmap(f(x, y))");
+        return { ...base, kind: "heatmap", fn };
+      }
+      const levels = args.slice(1).map((l) => this.num(l, ctx, "contour level"));
+      return { ...base, kind: "contour", fn, levels: levels.length ? levels : void 0 };
+    }
+    if (call && callName === "grid") {
+      const args = this.splitTopLevelArgs(call.args);
+      if (![1, 5, 6].includes(args.length)) {
+        throw new Error("Use grid(f(z)) or grid(f(z), xMin, xMax, yMin, yMax, lines)");
+      }
+      const fn = this.cx(args[0], ctx);
+      fn.evaluate({ z: complex(0.37, 0.61) });
+      let source = { xMin: -1, xMax: 1, yMin: -1, yMax: 1 };
+      if (args.length >= 5) {
+        const [x0, x1, y0, y1] = args.slice(1, 5).map((s) => this.num(s, ctx, "grid bound"));
+        if (!(x0 < x1 && y0 < y1)) throw new Error("grid bounds must satisfy xMin < xMax and yMin < yMax");
+        source = { xMin: x0, xMax: x1, yMin: y0, yMax: y1 };
+      }
+      const lines = args.length === 6 ? this.num(args[5], ctx, "number of lines") : 10;
+      if (!Number.isInteger(lines) || lines < 1 || lines > 60) throw new Error("lines must be a whole number from 1 to 60");
+      return {
+        ...base,
+        kind: "cgrid",
+        fn,
+        gridSource: source,
+        gridLines: lines,
+        secondColor: this.resolveColor(void 0, index2 + 1, isDark)
+      };
+    }
+    const polar = rawBody.match(/^r\s*(?:\(\s*(?:θ|theta|t)\s*\))?\s*=\s*(.+)$/i);
+    if (polar) {
+      const rf = this.cx(polar[1].replace(/θ|\btheta\b/gi, "t"), ctx);
+      const radius = (s) => Number(rf.evaluate(s));
+      const paramX = this.jsScopeFunction((s) => radius(s) * Math.cos(Number(s.t)));
+      const paramY = this.jsScopeFunction((s) => radius(s) * Math.sin(Number(s.t)));
+      paramX.evaluate({ t: paramRange[0] });
+      return { ...base, kind: "parametric", paramX, paramY, paramRange };
     }
     const pairMatch = rawBody.match(/^\((.+)\)$/);
     if (pairMatch) {
@@ -45405,91 +46570,310 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       if (args.length === 2) {
         const hasParamT = /(?:^|[^a-zA-Z])t(?![a-zA-Z])/.test(args[0]) || /(?:^|[^a-zA-Z])t(?![a-zA-Z])/.test(args[1]);
         if (hasParamT) {
-          const paramX = compile(this.normalizeExpression(args[0]));
-          const paramY = compile(this.normalizeExpression(args[1]));
+          const paramX = this.cx(args[0], ctx);
+          const paramY = this.cx(args[1], ctx);
           paramX.evaluate({ t: paramRange[0] });
           paramY.evaluate({ t: paramRange[0] });
-          return {
-            kind: "parametric",
-            rawLabel: rawBody,
-            color,
-            lineStyle,
-            explicitColor,
-            colorIndex: index2,
-            label,
-            labelAtX,
-            paramX,
-            paramY,
-            paramRange
-          };
+          return { ...base, kind: "parametric", paramX, paramY, paramRange };
         } else {
-          const px = Number(compile(this.normalizeExpression(args[0])).evaluate());
-          const py = Number(compile(this.normalizeExpression(args[1])).evaluate());
+          const px = Number(this.cx(args[0], ctx).evaluate());
+          const py = Number(this.cx(args[1], ctx).evaluate());
           if (!Number.isFinite(px) || !Number.isFinite(py)) {
             throw new Error("Invalid point coordinates");
           }
-          return {
-            kind: "point",
-            rawLabel: rawBody,
-            color,
-            lineStyle,
-            explicitColor,
-            colorIndex: index2,
-            label,
-            labelAtX,
-            point: { x: px, y: py }
-          };
+          return { ...base, kind: "point", point: { x: px, y: py } };
         }
       }
     }
-    const vlineMatch = rawBody.match(/^x\s*=\s*(.+)$/i);
-    if (vlineMatch) {
-      const vx = Number(compile(this.normalizeExpression(vlineMatch[1])).evaluate());
-      if (!Number.isFinite(vx)) {
-        throw new Error("Invalid vertical line value");
+    const rel = this.splitRelation(rawBody);
+    if (rel) {
+      const fn = this.cx(`(${rel.lhs}) - (${rel.rhs})`, ctx);
+      fn.evaluate({ x: 0.31, y: 0.47 });
+      const strict = rel.op === "<" || rel.op === ">";
+      return {
+        ...base,
+        kind: "inequality",
+        fn,
+        relation: rel.op,
+        lineStyle: lineStyleExplicit ? lineStyle : strict ? "dashed" : "solid"
+      };
+    }
+    const eqParts = rawBody.split("=");
+    let bodyExpr = rawBody;
+    if (eqParts.length === 2) {
+      const lhs = eqParts[0].trim();
+      const rhs = eqParts[1].trim();
+      const rhsHasY = USES_Y.test(rhs);
+      const def = lhs.match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(\s*([xz])\s*\)$/);
+      if (/^x$/i.test(lhs) && !rhsHasY) {
+        const vx = this.num(rhs, ctx, "vertical line value");
+        return { ...base, kind: "vline", vlineX: vx };
+      } else if (def && !rhsHasY) {
+        this.registerFunction(def[1], def[2], rhs, ctx);
+        bodyExpr = rhs;
+      } else if ((lhs === "y" || lhs === "w") && !rhsHasY) {
+        bodyExpr = rhs;
+      } else {
+        const fn = this.cx(`(${lhs}) - (${rhs})`, ctx);
+        fn.evaluate({ x: 0.31, y: 0.47 });
+        return { ...base, kind: "implicit", fn };
       }
-      return {
-        kind: "vline",
-        rawLabel: rawBody,
-        color,
-        lineStyle,
-        explicitColor,
-        colorIndex: index2,
-        label,
-        labelAtX,
-        vlineX: vx
-      };
+    } else if (eqParts.length > 2) {
+      throw new Error("a line can contain only one '='");
     }
-    const cleanedExpr = rawBody.replace(/^(?:[yw]|[a-zA-Z]\s*\(\s*[xz]\s*\))\s*=\s*/, "");
-    const normalized = this.normalizeExpression(cleanedExpr);
-    const compiled = compile(normalized);
+    const normalized = this.prepare(bodyExpr, ctx);
+    const compiled = this.bindScope(compile(normalized), ctx);
     if (usesComplexVariable(normalized)) {
-      compiled.evaluate({ ...SCOPE_OVERRIDES, z: complex(0.37, 0.61) });
-      return {
-        kind: "complex",
-        rawLabel: rawBody,
-        color,
-        lineStyle,
-        explicitColor,
-        colorIndex: index2,
-        label,
-        labelAtX,
-        fn: compiled,
-        complexStyle
-      };
+      compiled.evaluate({ z: complex(0.37, 0.61) });
+      return { ...base, kind: "complex", fn: compiled, complexStyle };
     }
-    compiled.evaluate({ ...SCOPE_OVERRIDES, x: 1 });
+    compiled.evaluate({ x: 1 });
+    return { ...base, kind: "function", fn: compiled };
+  }
+  // ---------------------------------------------------------------------------------------
+  // Expression helpers: block scope, user functions, derivatives
+  // ---------------------------------------------------------------------------------------
+  /** Applies the block's prime notation (f'(x) → f__d(x)) and the usual shorthand rewriting. */
+  prepare(expr, ctx) {
+    return this.normalizeExpression(this.rewritePrimes(expr, ctx));
+  }
+  /** Compiles an expression for this block: it sees the block's parameters and user functions. */
+  cx(expr, ctx) {
+    return this.bindScope(compile(this.prepare(expr, ctx)), ctx);
+  }
+  bindScope(fn, ctx) {
     return {
-      kind: "function",
-      rawLabel: rawBody,
-      color,
-      lineStyle,
-      explicitColor,
-      colorIndex: index2,
-      label,
-      labelAtX,
-      fn: compiled
+      evaluate: (s) => fn.evaluate({ ...SCOPE_OVERRIDES, ...ctx.scope, ...s ?? {} })
     };
+  }
+  /** Wraps a JS function of x as an EvalFunction. */
+  jsFunction(f) {
+    return this.jsScopeFunction((s) => f(Number(s.x)));
+  }
+  jsScopeFunction(f) {
+    return { evaluate: (s) => f(s ?? {}) };
+  }
+  /** Evaluates a constant expression (bounds, initial values) in the block scope. */
+  num(expr, ctx, what) {
+    const v = Number(this.cx(expr, ctx).evaluate());
+    if (!Number.isFinite(v)) throw new Error(`invalid ${what} "${expr}"`);
+    return v;
+  }
+  /** `f` → `f(x)` when f is a user function, so tangent(f, 1) and tangent(f(x), 1) both work. */
+  asFunctionOfX(arg2, ctx) {
+    const name324 = arg2.trim();
+    return /^[A-Za-z][A-Za-z0-9_]*$/.test(name324) && ctx.defs.has(name324) ? `${name324}(x)` : arg2;
+  }
+  /** If the whole string is one call `name(args)`, returns its parts. */
+  wholeCall(s) {
+    const m = s.match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(/);
+    if (!m || !s.endsWith(")")) return null;
+    let depth = 0;
+    for (let i2 = m[0].length - 1; i2 < s.length; i2++) {
+      if (s[i2] === "(") depth++;
+      else if (s[i2] === ")") {
+        depth--;
+        if (depth === 0 && i2 !== s.length - 1) return null;
+      }
+    }
+    return depth === 0 ? { name: m[1], args: s.slice(m[0].length, -1) } : null;
+  }
+  /** Splits `lhs < rhs` (also <=, >=, >, ≤, ≥). Returns null if there is no relation. */
+  splitRelation(s) {
+    const m = s.match(/^([^<>≤≥]+?)\s*(<=|>=|≤|≥|<|>)\s*([^<>≤≥]+)$/);
+    if (!m) {
+      if (/[<>≤≥]/.test(s)) throw new Error("use a single inequality like x^2 + y^2 < 4");
+      return null;
+    }
+    const op = m[2] === "\u2264" ? "<=" : m[2] === "\u2265" ? ">=" : m[2];
+    return { lhs: m[1].trim(), rhs: m[3].trim(), op };
+  }
+  /** Registers `name(param) = body` so later lines can call name(...), name'(...), name''(...). */
+  registerFunction(name324, param, body, ctx) {
+    const prepared = this.prepare(body, ctx);
+    const compiled = compile(prepared);
+    ctx.defs.set(name324, { param, body: parse3(prepared) });
+    ctx.scope[name324] = (arg2) => compiled.evaluate({ ...SCOPE_OVERRIDES, ...ctx.scope, [param]: arg2 });
+  }
+  /** Rewrites f'(…) and f''(…) for user functions f into calls of derivative functions. */
+  rewritePrimes(expr, ctx) {
+    return expr.replace(
+      /\b([A-Za-z][A-Za-z0-9_]*)\s*(''|′′|″|'|′)\s*\(/g,
+      (_m, name324, primes) => {
+        const order = primes === "'" || primes === "\u2032" ? 1 : 2;
+        if (!ctx.defs.has(name324)) {
+          throw new Error(`${name324}${"'".repeat(order)}: define ${name324}(x) = ... in this block first`);
+        }
+        const key = `${name324}__${order === 1 ? "d" : "dd"}`;
+        if (!(key in ctx.scope)) {
+          const deriv = this.derivativeFunction(`${name324}(x)`, order, ctx);
+          ctx.scope[key] = (arg2) => {
+            if (typeof arg2 !== "number") throw new Error(`${name324}${"'".repeat(order)} needs a real argument`);
+            return deriv.evaluate({ x: arg2 });
+          };
+        }
+        return `${key}(`;
+      }
+    );
+  }
+  /**
+   * d^order/dx^order of an expression in x, evaluated pointwise with series arithmetic;
+   * falls back to finite differences for functions without series rules (gamma, zeta, ...).
+   */
+  derivativeFunction(expr, order, ctx) {
+    const prepared = this.prepare(expr, ctx);
+    const node = parse3(prepared);
+    const plain = this.bindScope(compile(prepared), ctx);
+    const numeric3 = (x) => numericDerivative((t) => Number(plain.evaluate({ x: t })), x, order);
+    return this.jsFunction((x) => {
+      try {
+        return derivativeAt(node, "x", x, order, ctx);
+      } catch (err) {
+        if (err instanceof UnsupportedError) return numeric3(x);
+        throw err;
+      }
+    });
+  }
+  /** Taylor coefficients of an expression in x around a, with a Cauchy-integral fallback. */
+  taylorOf(expr, a, n, ctx) {
+    const prepared = this.prepare(expr, ctx);
+    const node = parse3(prepared);
+    try {
+      return taylorCoefficients(node, "x", a, n, ctx);
+    } catch (err) {
+      if (err instanceof RangeError) {
+        throw new Error(`no Taylor expansion at x = ${a} (${err.message})`);
+      }
+      if (!(err instanceof UnsupportedError)) throw err;
+    }
+    const plain = this.bindScope(compile(prepared), ctx);
+    try {
+      return cauchyCoefficients((re2, im2) => {
+        try {
+          return toComplexParts(plain.evaluate({ x: complex(re2, im2) }));
+        } catch {
+          return null;
+        }
+      }, a, n);
+    } catch {
+      throw new Error(`no Taylor expansion at x = ${a}: the function is not analytic there`);
+    }
+  }
+  /** Parses `y' = f(x, y), y(a) = b, ...` or `y'' = f(x, y, y'), y(a) = b, y'(a) = c`. */
+  parseOdeItem(rawBody, fieldRequested, base, ctx) {
+    const spec = parseOdeSpec(rawBody);
+    if (!spec) throw new Error("not a differential equation");
+    const fn = this.cx(spec.rhs, ctx);
+    fn.evaluate({ x: 0.31, y: 0.47, yp: 0.23 });
+    if (spec.order === 1 && /\byp\b/.test(spec.rhs)) {
+      throw new Error("y' appears on the right-hand side; did you mean y'' = ...?");
+    }
+    if (spec.order === 2 && fieldRequested) {
+      throw new Error("[field] slope fields are only drawn for first-order equations y' = f(x, y)");
+    }
+    const starts = groupConditions(
+      spec.order,
+      spec.conditions.map((c) => ({
+        deriv: c.deriv,
+        at: this.num(c.at, ctx, "initial point"),
+        value: this.num(c.value, ctx, "initial value")
+      }))
+    );
+    return {
+      ...base,
+      kind: "ode",
+      fn,
+      odeOrder: spec.order,
+      odeStarts: starts,
+      // Without initial conditions a first-order equation is shown as its slope field.
+      odeField: fieldRequested || starts.length === 0
+    };
+  }
+  /** Parses `x' = P(x, y), y' = Q(x, y), (x0, y0), ...`. */
+  parsePhaseItem(rawBody, fieldRequested, base, ctx) {
+    const sys = parsePhaseSystem(this.splitTopLevelArgs(rawBody));
+    if (!sys) throw new Error("write a system as x' = P(x, y), y' = Q(x, y), (x0, y0), ...");
+    if (/(^|[^A-Za-z0-9_])t([^A-Za-z0-9_]|$)/.test(`${sys.p} ${sys.q}`)) {
+      throw new Error("only autonomous systems (no t on the right-hand side) can be drawn as phase portraits");
+    }
+    const fn = this.cx(sys.p, ctx);
+    const fn2 = this.cx(sys.q, ctx);
+    fn.evaluate({ x: 0.31, y: 0.47 });
+    fn2.evaluate({ x: 0.31, y: 0.47 });
+    const starts = sys.rest.map((part) => {
+      const m = part.match(/^\((.+)\)$/);
+      const xy = m ? this.splitTopLevelArgs(m[1]) : [];
+      if (xy.length !== 2) throw new Error(`"${part}" is not a starting point; write (x0, y0)`);
+      return { x: this.num(xy[0], ctx, "starting point"), y: this.num(xy[1], ctx, "starting point") };
+    });
+    return {
+      ...base,
+      kind: "phase",
+      fn,
+      fn2,
+      phaseStarts: starts,
+      odeField: fieldRequested || starts.length === 0,
+      unitArrows: true
+    };
+  }
+  odeRhs(fn) {
+    return (x, y, yp) => this.safeEval(fn, { x, y, yp }) ?? NaN;
+  }
+  /** Solves every initial condition of an ODE item across the x-range of `bounds`. */
+  solveOdeItem(item, bounds, steps = 2e3) {
+    if (!item.fn || !item.odeOrder || !item.odeStarts) return [];
+    const rhs = this.odeRhs(item.fn);
+    const ySpan = bounds.yMax - bounds.yMin;
+    return item.odeStarts.map(
+      (start) => solveOde(item.odeOrder, rhs, start, {
+        xMin: bounds.xMin,
+        xMax: bounds.xMax,
+        steps,
+        yLo: bounds.yMin - 20 * ySpan,
+        yHi: bounds.yMax + 20 * ySpan
+      })
+    );
+  }
+  /** Short line segments with slope f(x, y) on a grid, as an SVG path. */
+  buildSlopeFieldPath(fn, bounds, plotHeight, toSvgX, toSvgY) {
+    const cols = 28;
+    const cell = PLOT_WIDTH / cols;
+    const rows = Math.max(4, Math.round(plotHeight / cell));
+    const cellY = plotHeight / rows;
+    const half = Math.min(cell, cellY) * 0.36;
+    const sx = PLOT_WIDTH / (bounds.xMax - bounds.xMin);
+    const sy = plotHeight / (bounds.yMax - bounds.yMin);
+    const rhs = this.odeRhs(fn);
+    const parts = [];
+    for (let i2 = 0; i2 < cols; i2++) {
+      const px = PLOT_LEFT + (i2 + 0.5) * cell;
+      const x = bounds.xMin + (px - PLOT_LEFT) / sx;
+      for (let j = 0; j < rows; j++) {
+        const py = PLOT_TOP + (j + 0.5) * cellY;
+        const y = bounds.yMax - (py - PLOT_TOP) / sy;
+        const m = rhs(x, y, NaN);
+        if (!Number.isFinite(m)) continue;
+        let dx = sx;
+        let dy = -m * sy;
+        const len = Math.hypot(dx, dy);
+        dx = dx / len * half;
+        dy = dy / len * half;
+        const cx = toSvgX(x);
+        const cy = toSvgY(y);
+        parts.push(
+          `M ${(cx - dx).toFixed(1)} ${(cy - dy).toFixed(1)} L ${(cx + dx).toFixed(1)} ${(cy + dy).toFixed(1)}`
+        );
+      }
+    }
+    return parts.join(" ");
+  }
+  curveToPath(curve, toSvgX, toSvgY) {
+    const parts = [];
+    for (let i2 = 0; i2 < curve.xs.length; i2++) {
+      const cmd = i2 === 0 ? "M" : "L";
+      parts.push(`${cmd} ${toSvgX(curve.xs[i2]).toFixed(2)} ${toSvgY(curve.ys[i2]).toFixed(2)}`);
+    }
+    return parts.join(" ");
   }
   splitTopLevelArgs(str) {
     const args = [];
@@ -45526,7 +46910,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       s = s.replace(/\blog\s*\(/gi, "log10(");
     }
     s = s.replace(/\bln\s*\(/gi, "log(");
-    s = s.replace(/(\d)([a-zA-Z(])/g, "$1*$2");
+    s = s.replace(/(?<![A-Za-z_\d.])(\d+(?:\.\d+)?)(?=[a-zA-Z(])/g, "$1*");
     s = s.replace(/\)([a-zA-Z0-9(])/g, ")*$1");
     return s;
   }
@@ -45573,7 +46957,53 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
             interestY.push(py);
           }
         }
+      } else if (item.kind === "implicit" && item.fn) {
+        const F = item.fn;
+        const n = 100;
+        const grid = sampleGrid((x, y) => this.safeEval(F, { x, y }) ?? NaN, -50, 50, -50, 50, n, n);
+        const step = 100 / n;
+        for (const line of marchingSquares(grid, 0)) {
+          const [a0, a1] = line[0];
+          const [b0, b1] = line[line.length - 1];
+          if (Math.hypot(a0 - b0, a1 - b1) > 1e-9) continue;
+          for (const [gi, gj] of line) {
+            interestX.push(-50 + gi * step);
+            interestY.push(-50 + gj * step);
+          }
+        }
+      } else if (item.kind === "riemann" && item.riemannPieces && item.areaRange) {
+        interestX.push(...item.areaRange);
+        for (const p of item.riemannPieces) {
+          if (Math.abs(p.h0) <= 100) interestY.push(p.h0);
+          if (Math.abs(p.h1) <= 100) interestY.push(p.h1);
+        }
+      } else if (item.kind === "phase" && item.phaseStarts) {
+        for (const s of item.phaseStarts) {
+          interestX.push(s.x);
+          interestY.push(s.y);
+        }
+      } else if (item.kind === "ode" && item.odeStarts) {
+        for (const s of item.odeStarts) {
+          interestX.push(s.x0);
+          interestY.push(s.y0);
+        }
+        const curves = this.solveOdeItem(
+          item,
+          { xMin, xMax, yMin: -100, yMax: 100 },
+          600
+        );
+        for (const c of curves) {
+          for (let i2 = 1; i2 < c.ys.length - 1; i2++) {
+            const d1 = c.ys[i2] - c.ys[i2 - 1];
+            const d2 = c.ys[i2 + 1] - c.ys[i2];
+            if (d1 * d2 < 0 && Math.abs(c.ys[i2]) <= 80) interestY.push(c.ys[i2]);
+          }
+        }
       } else if (item.kind === "function" && item.fn) {
+        for (const m of item.markers ?? []) {
+          interestX.push(m.x);
+          interestY.push(m.y);
+        }
         const scanMin = -60;
         const scanMax = 60;
         const step = 0.05;
@@ -45697,6 +47127,398 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     this.complexImageCache.set(key, url);
     return url;
   }
+  // ---------------------------------------------------------------------------------------
+  // New plot kinds: sampling and drawing helpers
+  // ---------------------------------------------------------------------------------------
+  /** Short human-readable number: 6 significant digits, exponent form for very large/small values. */
+  formatValue(v) {
+    if (!Number.isFinite(v)) return String(v);
+    const a = Math.abs(v);
+    const s = a !== 0 && (a >= 1e6 || a < 1e-4) ? v.toExponential(3) : String(Number(v.toPrecision(6)));
+    return s.replace(/^-/, "\u2212");
+  }
+  /** Samples F(x, y) on a grid covering the window, at roughly `cells` cells across. */
+  sampleField(fn, bounds, plotHeight, cells) {
+    const nx = cells;
+    const ny = Math.max(8, Math.round(cells * plotHeight / PLOT_WIDTH));
+    const F = (x, y) => this.safeEval(fn, { x, y }) ?? NaN;
+    const grid = sampleGrid(F, bounds.xMin, bounds.xMax, bounds.yMin, bounds.yMax, nx, ny);
+    const dx = (bounds.xMax - bounds.xMin) / nx;
+    const dy = (bounds.yMax - bounds.yMin) / ny;
+    const trace2 = (level) => marchingSquares(grid, level, (gi, gj) => F(bounds.xMin + gi * dx, bounds.yMin + gj * dy) - level).map(
+      (line) => line.map(([gi, gj]) => [bounds.xMin + gi * dx, bounds.yMin + gj * dy])
+    );
+    return { grid, trace: trace2 };
+  }
+  polylinePath(pts, toSvgX, toSvgY) {
+    return pts.map(([x, y], i2) => `${i2 === 0 ? "M" : "L"} ${toSvgX(x).toFixed(2)} ${toSvgY(y).toFixed(2)}`).join(" ");
+  }
+  /** Path for arrows (shaft plus an open V head), in SVG coordinates. */
+  arrowsPath(arrows, toSvgX, toSvgY) {
+    const parts = [];
+    for (const a of arrows) {
+      const x0 = toSvgX(a.x0);
+      const y0 = toSvgY(a.y0);
+      const x1 = toSvgX(a.x1);
+      const y1 = toSvgY(a.y1);
+      parts.push(`M ${x0.toFixed(1)} ${y0.toFixed(1)} L ${x1.toFixed(1)} ${y1.toFixed(1)}`);
+      parts.push(this.arrowHead(x0, y0, x1, y1));
+    }
+    return parts.join(" ");
+  }
+  /** Open arrowhead at (x1, y1) pointing away from (x0, y0), SVG coordinates. */
+  arrowHead(x0, y0, x1, y1, maxSize = 7) {
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    if (len < 1e-9) return "";
+    const size2 = Math.min(maxSize, 0.4 * len + 2);
+    const ux = (x1 - x0) / len;
+    const uy = (y1 - y0) / len;
+    const ax = x1 - size2 * (ux * 0.87 - uy * 0.5);
+    const ay = y1 - size2 * (uy * 0.87 + ux * 0.5);
+    const bx = x1 - size2 * (ux * 0.87 + uy * 0.5);
+    const by = y1 - size2 * (uy * 0.87 - ux * 0.5);
+    return `M ${ax.toFixed(1)} ${ay.toFixed(1)} L ${x1.toFixed(1)} ${y1.toFixed(1)} L ${bx.toFixed(1)} ${by.toFixed(1)}`;
+  }
+  planeField(item) {
+    const p = item.fn;
+    const q = item.fn2;
+    return (x, y) => [this.safeEval(p, { x, y }) ?? NaN, this.safeEval(q, { x, y }) ?? NaN];
+  }
+  /** Cells across for arrow grids; rows follow from the plot's aspect ratio so cells are square. */
+  arrowGrid(plotHeight) {
+    const cols = 24;
+    return { cols, rows: Math.max(4, Math.round(cols * plotHeight / PLOT_WIDTH)) };
+  }
+  /** Images of grid lines Re z = c and Im z = c under f, as polylines in the w-plane. */
+  conformalGridLines(item) {
+    const src = item.gridSource;
+    const n = item.gridLines ?? 10;
+    const samples = 400;
+    const fn = item.fn;
+    const at = (re2, im2) => {
+      const w = this.safeEvalComplex(fn, re2, im2);
+      return w && Number.isFinite(w.re) && Number.isFinite(w.im) ? [w.re, w.im] : null;
+    };
+    const horizontal = [];
+    const vertical = [];
+    for (let k = 0; k <= n; k++) {
+      const c = src.yMin + (src.yMax - src.yMin) * k / n;
+      const line = [];
+      for (let i2 = 0; i2 <= samples; i2++) line.push(at(src.xMin + (src.xMax - src.xMin) * i2 / samples, c));
+      horizontal.push(line);
+      const d = src.xMin + (src.xMax - src.xMin) * k / n;
+      const vline = [];
+      for (let i2 = 0; i2 <= samples; i2++) vline.push(at(d, src.yMin + (src.yMax - src.yMin) * i2 / samples));
+      vertical.push(vline);
+    }
+    return { horizontal, vertical };
+  }
+  /** Path through sampled points with pen-ups at gaps and at jumps across branch cuts or poles. */
+  brokenPath(pts, bounds, toSvgX, toSvgY) {
+    const jump = 0.5 * Math.hypot(bounds.xMax - bounds.xMin, bounds.yMax - bounds.yMin);
+    const parts = [];
+    let prev = null;
+    for (const p of pts) {
+      if (!p) {
+        prev = null;
+        continue;
+      }
+      const pen = prev && Math.hypot(p[0] - prev[0], p[1] - prev[1]) < jump ? "L" : "M";
+      parts.push(`${pen} ${toSvgX(p[0]).toFixed(2)} ${toSvgY(p[1]).toFixed(2)}`);
+      prev = p;
+    }
+    return parts.join(" ");
+  }
+  /** Window for blocks with conformal grids: the image of the grid, padded, clipped to |w| ≤ 50. */
+  computeGridBounds(items) {
+    const xs = [];
+    const ys = [];
+    for (const item of items) {
+      if (item.kind === "cgrid") {
+        const { horizontal, vertical } = this.conformalGridLines(item);
+        for (const line of [...horizontal, ...vertical]) {
+          for (const p of line) {
+            if (p && Math.abs(p[0]) <= 50 && Math.abs(p[1]) <= 50) {
+              xs.push(p[0]);
+              ys.push(p[1]);
+            }
+          }
+        }
+      } else if (item.kind === "point" && item.point) {
+        xs.push(item.point.x);
+        ys.push(item.point.y);
+      }
+    }
+    if (xs.length === 0) return { ...COMPLEX_DEFAULT_BOUNDS };
+    let xMin = Math.min(...xs);
+    let xMax = Math.max(...xs);
+    let yMin = Math.min(...ys);
+    let yMax = Math.max(...ys);
+    const span = Math.max(xMax - xMin, yMax - yMin, 1e-6);
+    const pad = 0.08 * span;
+    xMin -= pad;
+    xMax += pad;
+    yMin -= pad;
+    yMax += pad;
+    const minH = (xMax - xMin) / 3;
+    if (yMax - yMin < minH) {
+      const mid = (yMax + yMin) / 2;
+      yMin = mid - minH / 2;
+      yMax = mid + minH / 2;
+    }
+    return { xMin, xMax, yMin, yMax };
+  }
+  /** RGB of any CSS color, via a 1×1 canvas. */
+  cssColorToRgb(color) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    try {
+      const c = canvas.getContext("2d");
+      if (!c) return [128, 128, 128];
+      c.fillStyle = color;
+      c.fillRect(0, 0, 1, 1);
+      const d = c.getImageData(0, 0, 1, 1).data;
+      return [d[0], d[1], d[2]];
+    } catch {
+      return [128, 128, 128];
+    }
+  }
+  /** Renders pixels into a cached PNG data URL. `pixel` returns RGBA or null (transparent). */
+  rasterImage(key, width, height, pixel, meta = {}) {
+    const cached = this.rasterCache.get(key);
+    if (cached) return cached;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const c = canvas.getContext("2d");
+    if (!c) return null;
+    const image = c.createImageData(width, height);
+    const data = image.data;
+    for (let row2 = 0; row2 < height; row2++) {
+      for (let col = 0; col < width; col++) {
+        const px = pixel(col, row2);
+        if (!px) continue;
+        const o = (row2 * width + col) * 4;
+        data[o] = px[0];
+        data[o + 1] = px[1];
+        data[o + 2] = px[2];
+        data[o + 3] = px[3];
+      }
+    }
+    c.putImageData(image, 0, 0);
+    const entry = { url: canvas.toDataURL("image/png"), ...meta };
+    if (this.rasterCache.size >= COMPLEX_CACHE_LIMIT) {
+      const oldest = this.rasterCache.keys().next().value;
+      if (oldest !== void 0) this.rasterCache.delete(oldest);
+    }
+    this.rasterCache.set(key, entry);
+    return entry;
+  }
+  rasterKey(kind, item, bounds, w, h, extra = "") {
+    return [kind, item.rawLabel, item.ctxKey ?? "", item.color, bounds.xMin, bounds.xMax, bounds.yMin, bounds.yMax, w, h, this.settings.logIsBase10, extra].join("|");
+  }
+  /** Heatmap of F(x, y) with the viridis colormap over the 2nd–98th percentile of its values. */
+  renderHeatmap(item, bounds, w, h) {
+    const key = this.rasterKey("heat", item, bounds, w, h);
+    const cached = this.rasterCache.get(key);
+    if (cached) return cached;
+    const fn = item.fn;
+    const values = new Float64Array(w * h);
+    for (let row2 = 0; row2 < h; row2++) {
+      const y = bounds.yMax - (row2 + 0.5) / h * (bounds.yMax - bounds.yMin);
+      for (let col = 0; col < w; col++) {
+        const x = bounds.xMin + (col + 0.5) / w * (bounds.xMax - bounds.xMin);
+        values[row2 * w + col] = this.safeEval(fn, { x, y }) ?? NaN;
+      }
+    }
+    const range2 = robustRange(values);
+    if (!range2) return null;
+    const [lo, hi] = range2;
+    return this.rasterImage(
+      key,
+      w,
+      h,
+      (col, row2) => {
+        const v = values[row2 * w + col];
+        if (!Number.isFinite(v)) return null;
+        const [r, g, b] = viridis((v - lo) / (hi - lo));
+        return [r, g, b, 255];
+      },
+      { lo, hi }
+    );
+  }
+  /** Translucent fill of the region where the inequality holds. */
+  renderRegion(item, bounds, w, h, isDark) {
+    const key = this.rasterKey("region", item, bounds, w, h, String(isDark));
+    const fn = item.fn;
+    const [r, g, b] = this.cssColorToRgb(item.color);
+    const alpha = isDark ? 70 : 56;
+    const rel = item.relation;
+    return this.rasterImage(key, w, h, (col, row2) => {
+      const x = bounds.xMin + (col + 0.5) / w * (bounds.xMax - bounds.xMin);
+      const y = bounds.yMax - (row2 + 0.5) / h * (bounds.yMax - bounds.yMin);
+      const v = this.safeEval(fn, { x, y });
+      if (v === null) return null;
+      const inside = rel === "<" ? v < 0 : rel === "<=" ? v <= 0 : rel === ">" ? v > 0 : v >= 0;
+      return inside ? [r, g, b, alpha] : null;
+    });
+  }
+  async copySvg(svg) {
+    try {
+      await navigator.clipboard.writeText(new XMLSerializer().serializeToString(svg));
+      new import_obsidian.Notice("QuickPlot: SVG copied to the clipboard");
+    } catch (err) {
+      new import_obsidian.Notice(`QuickPlot: could not copy SVG (${err.message})`);
+    }
+  }
+  /** Rasterises the plot at 2× and copies it as a PNG, on the note's background color. */
+  async copyPng(svg, svgHeight, isDark) {
+    try {
+      const source = new XMLSerializer().serializeToString(svg);
+      const img = new Image();
+      await new Promise((resolve2, reject) => {
+        img.onload = () => resolve2();
+        img.onerror = () => reject(new Error("the SVG could not be rasterised"));
+        img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
+      });
+      const scale2 = 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = SVG_WIDTH * scale2;
+      canvas.height = svgHeight * scale2;
+      const c = canvas.getContext("2d");
+      if (!c) throw new Error("no canvas");
+      const bg = getComputedStyle(document.body).getPropertyValue("--background-primary").trim() || (isDark ? "#1e1e1e" : "#ffffff");
+      c.fillStyle = bg;
+      c.fillRect(0, 0, canvas.width, canvas.height);
+      c.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve2) => canvas.toBlob(resolve2, "image/png"));
+      if (!blob) throw new Error("PNG encoding failed");
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      new import_obsidian.Notice("QuickPlot: PNG copied to the clipboard");
+    } catch (err) {
+      new import_obsidian.Notice(`QuickPlot: could not copy PNG (${err.message})`);
+    }
+  }
+  /**
+   * Draws implicit curves, inequality boundaries, contours, vector fields, phase portraits and
+   * conformal grids. Returns false for kinds handled elsewhere.
+   */
+  drawExtraItem(item, group, g) {
+    const { ns, bounds, plotHeight, toSvgX, toSvgY, haloColor } = g;
+    const stroke = (d, width2, opts = {}) => {
+      if (!d) return null;
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", opts.color ?? item.color);
+      path.setAttribute("stroke-width", String(width2));
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      if (opts.dash) path.setAttribute("stroke-dasharray", opts.dash);
+      if (opts.opacity !== void 0) path.setAttribute("stroke-opacity", String(opts.opacity));
+      group.appendChild(path);
+      return path;
+    };
+    const width = this.settings.strokeWidth;
+    switch (item.kind) {
+      case "implicit":
+      case "inequality": {
+        if (!item.fn) return true;
+        const { trace: trace2 } = this.sampleField(item.fn, bounds, plotHeight, 320);
+        const lines = trace2(0);
+        const dash = this.getDashArray(item.lineStyle, width);
+        stroke(
+          lines.map((l) => this.polylinePath(l, toSvgX, toSvgY)).join(" "),
+          item.kind === "inequality" ? width * 0.8 : width,
+          { dash }
+        );
+        let best = null;
+        for (const l of lines) for (const p of l) if (!best || p[0] > best[0]) best = p;
+        if (best) item.labelHint = { x: toSvgX(best[0]) - 10, y: toSvgY(best[1]) - 10, anchor: "end" };
+        return true;
+      }
+      case "contour": {
+        if (!item.fn) return true;
+        const { grid, trace: trace2 } = this.sampleField(item.fn, bounds, plotHeight, 200);
+        const levels = item.levels ?? niceLevels(grid.values, 10);
+        for (const level of levels) {
+          const lines = trace2(level);
+          if (lines.length === 0) continue;
+          stroke(lines.map((l) => this.polylinePath(l, toSvgX, toSvgY)).join(" "), 1.6, {
+            dash: this.getDashArray(item.lineStyle, 1.6)
+          });
+          const longest = lines.reduce((a, b) => b.length > a.length ? b : a);
+          if (longest.length < 12) continue;
+          const [lx, ly] = longest[Math.floor(longest.length / 3)];
+          const text = document.createElementNS(ns, "text");
+          text.setAttribute("x", toSvgX(lx).toFixed(1));
+          text.setAttribute("y", (toSvgY(ly) + 5).toFixed(1));
+          text.setAttribute("text-anchor", "middle");
+          text.setAttribute("fill", item.color);
+          text.setAttribute("stroke", haloColor);
+          text.setAttribute("stroke-width", "4");
+          text.setAttribute("paint-order", "stroke fill");
+          text.setAttribute("font-family", TIKZ_FONT_FAMILY);
+          text.setAttribute("font-size", "14");
+          text.textContent = this.formatValue(level);
+          group.appendChild(text);
+        }
+        return true;
+      }
+      case "heatmap":
+        return true;
+      // raster drawn underneath
+      case "vfield": {
+        if (!item.fn || !item.fn2) return true;
+        const { cols, rows } = this.arrowGrid(plotHeight);
+        const arrows = fieldArrows(this.planeField(item), bounds, cols, rows, item.unitArrows === true);
+        stroke(this.arrowsPath(arrows, toSvgX, toSvgY), 1.7);
+        return true;
+      }
+      case "phase": {
+        if (!item.fn || !item.fn2) return true;
+        const field = this.planeField(item);
+        if (item.odeField) {
+          const { cols, rows } = this.arrowGrid(plotHeight);
+          const arrows = fieldArrows(field, bounds, cols, rows, true, 0.6);
+          stroke(this.arrowsPath(arrows, toSvgX, toSvgY), 1.4, { opacity: 0.55 });
+        }
+        for (const s of item.phaseStarts ?? []) {
+          const fwd = traceOrbit(field, s.x, s.y, 1, bounds, 3e-3);
+          const bwd = traceOrbit(field, s.x, s.y, -1, bounds, 3e-3);
+          const orbit = bwd.slice(1).reverse().concat(fwd);
+          stroke(this.polylinePath(orbit, toSvgX, toSvgY), width, { dash: g.dashArray });
+          if (fwd.length > 8) {
+            const k = Math.min(fwd.length - 2, Math.max(4, Math.floor(fwd.length * 0.35)));
+            const [ax, ay] = fwd[k - 3];
+            const [bx, by] = fwd[k];
+            stroke(this.arrowHead(toSvgX(ax), toSvgY(ay), toSvgX(bx), toSvgY(by), 11), width);
+          }
+          const dot2 = document.createElementNS(ns, "circle");
+          dot2.setAttribute("cx", toSvgX(s.x).toFixed(1));
+          dot2.setAttribute("cy", toSvgY(s.y).toFixed(1));
+          dot2.setAttribute("r", String(width * 1.5));
+          dot2.setAttribute("fill", item.color);
+          dot2.setAttribute("stroke", haloColor);
+          dot2.setAttribute("stroke-width", "1.5");
+          group.appendChild(dot2);
+        }
+        return true;
+      }
+      case "cgrid": {
+        if (!item.fn) return true;
+        const { horizontal, vertical } = this.conformalGridLines(item);
+        stroke(horizontal.map((l) => this.brokenPath(l, bounds, toSvgX, toSvgY)).join(" "), 1.6);
+        stroke(vertical.map((l) => this.brokenPath(l, bounds, toSvgX, toSvgY)).join(" "), 1.6, {
+          color: item.secondColor
+        });
+        return true;
+      }
+      default:
+        return false;
+    }
+  }
   getNiceStep(span, targetTicks) {
     const raw = span / targetTicks;
     const mag = Math.pow(10, Math.floor(Math.log10(raw)));
@@ -45708,7 +47530,8 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
   }
   buildSvgElement(items, bounds, isDark, layout, complexItem) {
     const { svgHeight, plotBottom, plotHeight } = layout;
-    const complexMode = complexItem !== null;
+    const complexMode = complexItem !== null || items.some((it) => it.kind === "heatmap");
+    const imaginaryAxis = complexItem !== null || layout.imaginaryTicks === true;
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", `0 0 ${SVG_WIDTH} ${svgHeight}`);
@@ -45759,6 +47582,32 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
         svg.appendChild(img);
       }
     }
+    const heatmaps = [];
+    {
+      const quality = Math.max(0.1, Math.min(1, this.settings.complexQuality || 0.5));
+      const pw = Math.max(16, Math.round(PLOT_WIDTH * quality));
+      const ph = Math.max(16, Math.round(plotHeight * quality));
+      for (const item of items) {
+        let entry = null;
+        if (item.kind === "heatmap" && item.fn) entry = this.renderHeatmap(item, bounds, pw, ph);
+        else if (item.kind === "inequality" && item.fn) {
+          entry = this.renderRegion(item, bounds, pw, ph, isDark);
+        }
+        if (!entry) continue;
+        const img = document.createElementNS(ns, "image");
+        img.setAttribute("x", String(PLOT_LEFT));
+        img.setAttribute("y", String(PLOT_TOP));
+        img.setAttribute("width", String(PLOT_WIDTH));
+        img.setAttribute("height", String(plotHeight));
+        img.setAttribute("preserveAspectRatio", "none");
+        img.setAttribute("href", entry.url);
+        if (item.kind === "inequality") img.setAttribute("image-rendering", "optimizeSpeed");
+        svg.appendChild(img);
+        if (item.kind === "heatmap" && entry.lo !== void 0 && entry.hi !== void 0) {
+          heatmaps.push({ item, lo: entry.lo, hi: entry.hi });
+        }
+      }
+    }
     const xStep = this.getNiceStep(bounds.xMax - bounds.xMin, 6);
     const xTicks = [];
     const firstXTick = Math.ceil(bounds.xMin / xStep) * xStep;
@@ -45782,7 +47631,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     const yExpanded = bounds.yMin < this.settings.defaultYMin || bounds.yMax > this.settings.defaultYMax;
     const yTicks = [];
     if (yExpanded || complexMode || layout.forceYTicks) {
-      const yStep = complexMode ? this.getNiceStep(
+      const yStep = imaginaryAxis ? this.getNiceStep(
         bounds.yMax - bounds.yMin,
         Math.max(3, Math.round(6 * plotHeight / PLOT_WIDTH))
       ) : this.getNiceStep(bounds.yMax - bounds.yMin, 5);
@@ -45818,6 +47667,28 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
           areaPath.setAttribute("stroke-width", "1.4");
           areaPath.setAttribute("stroke-opacity", "0.75");
           areaGroup.appendChild(areaPath);
+        }
+      } else if (item.kind === "riemann" && item.riemannPieces) {
+        const base0 = toSvgY(0);
+        const d = item.riemannPieces.map(
+          (p) => `M ${toSvgX(p.x0).toFixed(2)} ${base0.toFixed(2)} L ${toSvgX(p.x0).toFixed(2)} ${toSvgY(p.h0).toFixed(2)} L ${toSvgX(p.x1).toFixed(2)} ${toSvgY(p.h1).toFixed(2)} L ${toSvgX(p.x1).toFixed(2)} ${base0.toFixed(2)} Z`
+        ).join(" ");
+        const rects = document.createElementNS(ns, "path");
+        rects.setAttribute("d", d);
+        rects.setAttribute("fill", item.color);
+        rects.setAttribute("fill-opacity", isDark ? "0.24" : "0.18");
+        rects.setAttribute("stroke", item.color);
+        rects.setAttribute("stroke-width", "1.3");
+        rects.setAttribute("stroke-linejoin", "round");
+        areaGroup.appendChild(rects);
+        const mid = item.riemannPieces[Math.floor(item.riemannPieces.length / 2)];
+        if (mid) {
+          const top = Math.max(mid.h0, mid.h1, 0);
+          item.labelHint = {
+            x: toSvgX((mid.x0 + mid.x1) / 2),
+            y: toSvgY(top) - 10,
+            anchor: "middle"
+          };
         }
       }
     }
@@ -45891,7 +47762,7 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
       label.setAttribute("fill", axisColor);
       label.setAttribute("font-family", TIKZ_FONT_FAMILY);
       label.setAttribute("font-size", "17");
-      label.textContent = complexMode ? formatImaginaryTick(tick) : this.formatTickLabel(tick);
+      label.textContent = imaginaryAxis ? formatImaginaryTick(tick) : this.formatTickLabel(tick);
       haloTickLabel(label);
       axesGroup.appendChild(label);
     }
@@ -45912,7 +47783,54 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
     plotGroup.setAttribute("clip-path", `url(#${clipId})`);
     for (const item of items) {
       const dashArray = this.getDashArray(item.lineStyle, this.settings.strokeWidth);
-      if (item.kind === "function" && item.fn) {
+      if (this.drawExtraItem(item, plotGroup, {
+        ns,
+        bounds,
+        plotHeight,
+        toSvgX,
+        toSvgY,
+        dashArray,
+        haloColor
+      })) {
+      } else if (item.kind === "ode" && item.fn) {
+        if (item.odeField) {
+          const field = document.createElementNS(ns, "path");
+          field.setAttribute(
+            "d",
+            this.buildSlopeFieldPath(item.fn, bounds, plotHeight, toSvgX, toSvgY)
+          );
+          field.setAttribute("fill", "none");
+          field.setAttribute("stroke", item.color);
+          field.setAttribute("stroke-width", "1.5");
+          field.setAttribute("stroke-opacity", "0.55");
+          field.setAttribute("stroke-linecap", "round");
+          field.classList.add("qp-slope-field");
+          plotGroup.appendChild(field);
+        }
+        item.odeCurves = this.solveOdeItem(item, bounds);
+        for (const curve of item.odeCurves) {
+          if (curve.xs.length < 2) continue;
+          const path = document.createElementNS(ns, "path");
+          path.setAttribute("d", this.curveToPath(curve, toSvgX, toSvgY));
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", item.color);
+          path.setAttribute("stroke-width", String(this.settings.strokeWidth));
+          path.setAttribute("stroke-linecap", "round");
+          path.setAttribute("stroke-linejoin", "round");
+          if (dashArray) path.setAttribute("stroke-dasharray", dashArray);
+          plotGroup.appendChild(path);
+        }
+        for (const s of item.odeStarts ?? []) {
+          const dot2 = document.createElementNS(ns, "circle");
+          dot2.setAttribute("cx", toSvgX(s.x0).toFixed(1));
+          dot2.setAttribute("cy", toSvgY(s.y0).toFixed(1));
+          dot2.setAttribute("r", String(this.settings.strokeWidth * 1.5));
+          dot2.setAttribute("fill", item.color);
+          dot2.setAttribute("stroke", haloColor);
+          dot2.setAttribute("stroke-width", "1.5");
+          plotGroup.appendChild(dot2);
+        }
+      } else if (item.kind === "function" && item.fn) {
         const d = this.sampleFunctionPath(item.fn, bounds, toSvgX, toSvgY);
         if (d) {
           const path = document.createElementNS(ns, "path");
@@ -45968,7 +47886,66 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
         plotGroup.appendChild(circle);
       }
     }
+    for (const item of items) {
+      for (const m of item.markers ?? []) {
+        const dot2 = document.createElementNS(ns, "circle");
+        dot2.setAttribute("cx", toSvgX(m.x).toFixed(1));
+        dot2.setAttribute("cy", toSvgY(m.y).toFixed(1));
+        dot2.setAttribute("r", String(this.settings.strokeWidth * 1.5));
+        dot2.setAttribute("fill", item.color);
+        dot2.setAttribute("stroke", haloColor);
+        dot2.setAttribute("stroke-width", "1.5");
+        plotGroup.appendChild(dot2);
+      }
+    }
     svg.appendChild(plotGroup);
+    if (heatmaps.length > 0) {
+      const { lo, hi } = heatmaps[0];
+      const gradId = `qp-viridis-${Math.random().toString(36).slice(2, 9)}`;
+      const grad = document.createElementNS(ns, "linearGradient");
+      grad.setAttribute("id", gradId);
+      grad.setAttribute("x1", "0");
+      grad.setAttribute("y1", "1");
+      grad.setAttribute("x2", "0");
+      grad.setAttribute("y2", "0");
+      for (let k = 0; k <= 8; k++) {
+        const [r, g, b] = viridis(k / 8);
+        const stop = document.createElementNS(ns, "stop");
+        stop.setAttribute("offset", String(k / 8));
+        stop.setAttribute("stop-color", `rgb(${r}, ${g}, ${b})`);
+        grad.appendChild(stop);
+      }
+      defs.appendChild(grad);
+      const barH = Math.min(140, plotHeight - 40);
+      const barX = PLOT_RIGHT - 30;
+      const barY = PLOT_TOP + 14;
+      const bar = document.createElementNS(ns, "rect");
+      bar.setAttribute("x", String(barX));
+      bar.setAttribute("y", String(barY));
+      bar.setAttribute("width", "12");
+      bar.setAttribute("height", String(barH));
+      bar.setAttribute("fill", `url(#${gradId})`);
+      bar.setAttribute("stroke", haloColor);
+      bar.setAttribute("stroke-width", "1.5");
+      svg.appendChild(bar);
+      for (const [val, y] of [
+        [hi, barY + 6],
+        [lo, barY + barH]
+      ]) {
+        const t = document.createElementNS(ns, "text");
+        t.setAttribute("x", String(barX - 6));
+        t.setAttribute("y", String(y));
+        t.setAttribute("text-anchor", "end");
+        t.setAttribute("fill", axisColor);
+        t.setAttribute("font-family", TIKZ_FONT_FAMILY);
+        t.setAttribute("font-size", "15");
+        t.setAttribute("stroke", haloColor);
+        t.setAttribute("stroke-width", "4");
+        t.setAttribute("paint-order", "stroke fill");
+        t.textContent = this.formatValue(val);
+        svg.appendChild(t);
+      }
+    }
     const labelGroup = document.createElementNS(ns, "g");
     const placedBoxes = [];
     for (const item of items) {
@@ -46081,6 +48058,29 @@ var QuickPlotPlugin = class extends import_obsidian.Plugin {
         y: bestSy - 6,
         anchor: "start"
       };
+    }
+    if (item.labelHint) return item.labelHint;
+    if (item.kind === "function" && item.markers?.length && item.labelAtX === void 0) {
+      const m = item.markers[0];
+      return { x: toSvgX(m.x) + 10, y: toSvgY(m.y) - 12, anchor: "start" };
+    }
+    if (item.kind === "ode") {
+      const curve = item.odeCurves?.find((c) => c.xs.length > 1);
+      if (!curve) {
+        return { x: PLOT_LEFT + PLOT_WIDTH / 2, y: PLOT_TOP + 24, anchor: "middle" };
+      }
+      const yLow = bounds.yMin + ySpan * 0.1;
+      const yHigh = bounds.yMax - ySpan * 0.1;
+      const xLimit = item.labelAtX ?? bounds.xMax - xSpan * 0.06;
+      for (let i2 = curve.xs.length - 1; i2 >= 0; i2--) {
+        const x = curve.xs[i2];
+        const y = curve.ys[i2];
+        if (x > xLimit || y < yLow || y > yHigh) continue;
+        const sx = toSvgX(x);
+        const nearRightEdge = sx > PLOT_RIGHT - 100;
+        return { x: nearRightEdge ? sx - 10 : sx + 8, y: toSvgY(y) - 8, anchor: nearRightEdge ? "end" : "start" };
+      }
+      return null;
     }
     if (item.kind === "function" && item.fn) {
       if (item.labelAtX !== void 0) {
@@ -46341,6 +48341,12 @@ var QuickPlotSettingTab = class extends import_obsidian.PluginSettingTab {
     new import_obsidian.Setting(containerEl).setName("Show hover coordinates").setDesc("Displays live (x, y) cursor coordinates when hovering over a graph.").addToggle(
       (toggle) => toggle.setValue(this.plugin.settings.showHoverCoords).onChange(async (value) => {
         this.plugin.settings.showHoverCoords = value;
+        await this.plugin.saveSettings();
+      })
+    );
+    new import_obsidian.Setting(containerEl).setName("Show export buttons").setDesc("Adds Copy SVG and Copy PNG buttons to the toolbar that appears when hovering over a graph.").addToggle(
+      (toggle) => toggle.setValue(this.plugin.settings.showExportButtons).onChange(async (value) => {
+        this.plugin.settings.showExportButtons = value;
         await this.plugin.saveSettings();
       })
     );

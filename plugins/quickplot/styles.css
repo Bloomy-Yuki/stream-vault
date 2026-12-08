@@ -104,3 +104,34 @@
 	border-radius: 50%;
 	background: conic-gradient(from 90deg, red, magenta, blue, cyan, lime, yellow, red);
 }
+/* Sliders for parameters (`a = 1 [slider: 0..5]`), shown above the plot. */
+.qp-sliders {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 1rem 0 -0.5rem;
+	max-width: var(--qp-max-width, none);
+}
+
+.qp-slider {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 13px;
+}
+
+.qp-slider-name,
+.qp-slider-value {
+	font-family: var(--font-monospace);
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+.qp-slider-value {
+	min-width: 4.5em;
+}
+
+.qp-slider input[type="range"] {
+	flex: 1;
+	max-width: 420px;
+}
