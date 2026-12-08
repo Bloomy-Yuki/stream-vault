@@ -1,0 +1,10 @@
+{
+	"id": "quickplot",
+	"name": "Quickplot",
+	"version": "1.0.2",
+	"minAppVersion": "1.4.0",
+	"description": "A blazing fast, publication-grade SVG plotter for functions, points, and sets.",
+	"author": "pensaci",
+	"authorUrl": "https://github.com/pensaci",
+	"isDesktopOnly": false
+}

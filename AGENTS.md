@@ -8,6 +8,16 @@ This is an Obsidian vault (`.obsidian/`, see `Main.md`) for course notes plus a 
 - `.opencode/skills/`, `.claude/skills/`, and `.agents/skills/` contain relative symlinks to `skills/<name>`. Do not edit through them. A new skill needs a symlink in each of the three folders.
 - `Modules/Mymodules/<Module>/` holds course notes and PDFs. `Assignments/Homework/<attempt>/` holds homework attempts. `Review/Reviews.md` defines the Axolotl flashcard format.
 - `Files/` is the default OCR output folder.
+- `plugins/<name>/` holds the source of modified Obsidian plugins (e.g. QuickPlot with complex plotting, fast `zeta` and `height:`). Edit plugins here, not in `.obsidian/plugins/`.
+
+## Modified plugins
+
+- Build inside `plugins/<name>/` (`npm install` once, then `npm run build`; QuickPlot also has `npm test`).
+- Install by copying the built `main.js`, `styles.css` and `manifest.json` into `.obsidian/plugins/<plugin-id>/`. Never touch that folder's `data.json` (user settings).
+- Obsidian keeps the old build in memory. After installing, tell the user to toggle the plugin in Settings → Community plugins or run "Reload app without saving".
+- Updating a plugin from the community store overwrites the installed modified build. Reinstall from `plugins/<name>/` afterwards.
+- Document user-facing features of a modified plugin in the vault `README.md` (Plotting section for QuickPlot), with a test-view block for each feature.
+- Keep `node_modules/` out of the repo. Don't push to or open PRs against the upstream plugin repos without asking.
 
 ## Commands
 

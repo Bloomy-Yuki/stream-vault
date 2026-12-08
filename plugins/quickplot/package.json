@@ -1,0 +1,21 @@
+{
+	"name": "obsidian-quickplot",
+	"version": "1.0.2",
+	"description": "A blazing fast, publication-grade SVG plotter for functions, points, and sets.",
+	"main": "main.js",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"test": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.mts"
+	},
+	"dependencies": {
+		"mathjs": "^15.3.0"
+	},
+	"devDependencies": {
+		"@types/node": "^20.11.0",
+		"esbuild": "^0.24.0",
+		"obsidian": "latest",
+		"tslib": "^2.6.2",
+		"typescript": "^5.6.2"
+	}
+}

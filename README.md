@@ -32,3 +32,4 @@
 >Speaking of agents, using a harness + Openrouter is in my opinion the best combo ( opencodeGO for lightweight use is good as well ). Opencode provides the ability to define and work with agents/skills and the vault should have some of the basic agents that you might need during your studies.
 >
 >On the subject of OCRing your lecture notes/handwritten notes: the best and cheapest models I have found are Gemini-flash and GPT-Luna, at their latest versions.
+

@@ -1,0 +1,106 @@
+.qp-wrapper {
+	position: relative;
+	width: 100%;
+	margin: 1rem 0;
+	user-select: none;
+	max-width: var(--qp-max-width, none);
+}
+
+.qp-svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+
+.qp-toolbar {
+	position: absolute;
+	top: 6px;
+	right: 8px;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	opacity: 0;
+	transition: opacity 0.15s ease-in-out;
+	pointer-events: none;
+}
+
+.qp-wrapper:hover .qp-toolbar {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.qp-coords {
+	font-family: var(--font-monospace);
+	font-size: 11px;
+	padding: 2px 7px;
+	border-radius: 4px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-muted);
+}
+
+.qp-copy-btn {
+	font-size: 11px;
+	padding: 2px 8px;
+	height: 22px;
+	cursor: pointer;
+	border-radius: 4px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-normal);
+}
+
+.qp-copy-btn:hover {
+	background: var(--background-modifier-hover);
+}
+
+.qp-legend {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 14px;
+	margin-top: 6px;
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.qp-legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-family: var(--font-monospace);
+}
+
+.qp-error {
+	padding: 8px 12px;
+	margin-top: 6px;
+	border-left: 3px solid var(--text-error);
+	background: var(--background-secondary);
+	color: var(--text-error);
+	font-family: var(--font-monospace);
+	font-size: 12px;
+	border-radius: 4px;
+	white-space: pre-wrap;
+}
+
+.qp-legend-swatch {
+	display: inline-block;
+	width: 14px;
+	height: 3px;
+	opacity: 1;
+	background-color: var(--qp-swatch-color);
+}
+
+.qp-legend-swatch.is-area {
+	height: 10px;
+	opacity: 0.45;
+}
+
+/* Hue wheel: red = positive real, matching the domain-coloring hue convention. */
+.qp-legend-swatch.is-complex {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: conic-gradient(from 90deg, red, magenta, blue, cyan, lime, yellow, red);
+}
